@@ -20,7 +20,6 @@ api = Api(app)           #it wraps the app in the api
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
 # db = SQLAlchemy(app)     #creating the database
 db = SQLAlchemy()     #creating the database
-# db.init_app(app)
 
 # Register local services
 app.register_blueprint(health_service.blp)
