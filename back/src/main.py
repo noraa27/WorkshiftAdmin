@@ -1,25 +1,20 @@
-
 from flask import Flask
 from flask_restful import Api
-from flask_sqlalchemy import SQLAlchemy 
-
+from database import db
 
 from services import (
     user_service,
     health_service
 )
 
-# def set_user_class(user_class):
-#     # Define the logic for setting the user class
-#     pass
-
-# set_user_class(User)
-
+# create the app
 app = Flask(__name__)
-api = Api(app)           #it wraps the app in the api
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
-# db = SQLAlchemy(app)     #creating the database
-db = SQLAlchemy()     #creating the database
+# configure the SQLite database, relative to the app instance folder
+app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg2://nora:password@localhost/mydatabase"
+db.init_app(app)
+# create the database
+with app.app_context():
+    db.create_all()
 
 # Register local services
 app.register_blueprint(health_service.blp)

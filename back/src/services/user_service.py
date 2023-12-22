@@ -3,10 +3,6 @@ from flask_jwt_extended import set_access_cookies, create_access_token
 from flask_smorest import abort
 from itsdangerous import SignatureExpired, BadSignature
 
-
-# from models.user.user import User
-# from models.user.user_schema import UserSchema
-
 api_url = '/api' + '/user'
 api_name = 'User'
 api_description = 'User service'
@@ -28,17 +24,24 @@ def all_users():
     return "<h1>Hello World</h1>"
 
 
-@blp.route('/<int:user_id>', methods=['GET'])
-def get_user(user_id):
+@blp.route('/all', methods=['GET'])
+def get_user():
     """
     Returns the user with the given id
     :param user_id: id of the user to be returned
     :return: user with the given id
     """
-    from models.user.user import User
-    from models.user.user_schema import UserSchema
-    from models.user.user import User
-    user = User.query.get(user_id)
-    if user is None:
-        abort(404, message="User not found")
-    return UserSchema().dump(user)
+    from database import User
+    users = User.query.all()
+    return users
+
+@blp.route('/new', methods=['POST'])
+def insert_user(id, name, last_name, password):
+    """
+    Returns the user with the given id
+    :param user_id: id of the user to be returned
+    :return: user with the given id
+    """
+    from database import User
+    user = User.insert().values(id=id, name=name, last_name=last_name, password=password)
+    return user
