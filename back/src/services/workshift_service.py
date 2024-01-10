@@ -36,7 +36,6 @@ def insert_wks(name):
     return jsonify(wks_dict)
 
 
-
 @blp.route('/<int:wks_id>', methods=['GET'])
 def get_wks(wks_id):
     """
@@ -57,6 +56,7 @@ def get_wks(wks_id):
     }
     return jsonify(wks_dict)
 
+
 @blp.route('/all', methods=['GET'])
 def all_workshifts():
     """
@@ -74,6 +74,7 @@ def all_workshifts():
         }
         wksDict.append(wks_dict)
     return wksDict
+
 
 @blp.route('/<int:wks_id>/update/<string:name>', methods=['GET', 'PATCH', 'PUT'])
 def update_team(wks_id, name):

@@ -6,7 +6,8 @@ from services import (
     user_service,
     health_service,
     team_service,
-    workshift_service
+    workshift_service,
+    holiday_service
 )
 
 # create the app
@@ -27,7 +28,7 @@ app.register_blueprint(health_service.blp)
 app.register_blueprint(user_service.blp)
 app.register_blueprint(team_service.blp)
 app.register_blueprint(workshift_service.blp)
-
+app.register_blueprint(holiday_service.blp)
 
 
 if __name__ == "__main__":
