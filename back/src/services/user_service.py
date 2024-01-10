@@ -75,12 +75,16 @@ def insert_user():
     # Add the new user to the database
     db_session.add(user)
     db_session.commit()
-    print(user)
-    return (user)
+    user_dict = {
+        'id': user.id,
+        'name': user.name,
+        'last_name': user.last_name,
+        'password': user.password
+    }
+    return jsonify(user_dict)
 
-
-@blp.route('/<int:user_id>/update', methods=['PATCH', 'PUT'])
-def update_user():
+@blp.route('/<int:user_id>/update/<string:name>', methods=['GET', 'PATCH', 'PUT'])
+def update_user(user_id, name):
     """
     Returns the user with the given id
     :param id: id of the user to be returned
@@ -91,12 +95,20 @@ def update_user():
     """
     from database import User
     from main import db_session
-    # Create a new user instance
-    user = User(id=4, name="john", last_name="smith", password="password")
-    # Add the new user to the database
-    db_session.add(user)
+    # Get the user that is goig to be updated
+    stmt = select(User).where(User.id == str(user_id))
+    res = db_session.execute(statement=stmt)
+    user = res.fetchall()[0][0]
+    # Once we've got the user, we can proceed to the update
+    user.name = name
+    # user.last_name = data.last_name
+    # user.password = data.password
+    # We save the changes
     db_session.commit()
-    print(user)
-    return (user)
-
-
+    user_dict = {
+        'id': user.id,
+        'name': user.name,
+        'last_name': user.last_name,
+        'password': user.password
+    }
+    return jsonify(user_dict)

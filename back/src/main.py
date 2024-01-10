@@ -7,7 +7,6 @@ from services import (
     health_service
 )
 
-
 # create the app
 app = Flask(__name__)
 # configure the SQLite database, relative to the app instance folder
@@ -24,11 +23,7 @@ with app.app_context():
 # Register local services
 app.register_blueprint(health_service.blp)
 app.register_blueprint(user_service.blp)
-# user = User(id=2, name="name2", last_name="last_name", password="password")
-# stmt = user.insert().values(id=1, name="name", last_name="last_name", password="password")
-# with app.app_context():
-#     db.session.add(user)
-#     db.session.commit()
+
 if __name__ == "__main__":
     app.run(debug=True)       # only in dev enviroment
     
