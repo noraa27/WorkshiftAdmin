@@ -31,7 +31,7 @@ def get_user(user_id):
     user = res.fetchall()[0][0]
     print (user)
     user_dict = {
-        'id': user.user_id,
+        'id': user.id,
         'name': user.name,
         'last_name': user.last_name,
         'password': user.password
@@ -60,6 +60,27 @@ def all_users():
 
 @blp.route('/new', methods=['GET', 'POST'])
 def insert_user():
+    """
+    Returns the user with the given id
+    :param id: id of the user to be returned
+    :param name: id of the user to be returned
+    :param last_name: id of the user to be returned
+    :param password: id of the user to be returned
+    :return: user with the given id
+    """
+    from database import User
+    from main import db_session
+    # Create a new user instance
+    user = User(name="john", last_name="smith", password="password")
+    # Add the new user to the database
+    db_session.add(user)
+    db_session.commit()
+    print(user)
+    return (user)
+
+
+@blp.route('/<int:user_id>/update', methods=['PATCH', 'PUT'])
+def update_user():
     """
     Returns the user with the given id
     :param id: id of the user to be returned
