@@ -5,8 +5,6 @@ from flask_smorest import abort
 from itsdangerous import SignatureExpired, BadSignature
 from sqlalchemy import select
 
-from database import UserSchema
-
 api_url = '/api' + '/user'
 api_name = 'User'
 api_description = 'User service'
@@ -28,8 +26,10 @@ def get_user(user_id):
     from sqlalchemy import select
     stmt = select(User).where(User.id == str(user_id))
     res = db_session.execute(statement=stmt)
-    user = res.fetchall()[0][0]
-    print (user)
+    if res: 
+        user = res.fetchall()[0][0]
+        print(user)
+    print (res)
     user_dict = {
         'id': user.id,
         'name': user.name,
@@ -41,12 +41,12 @@ def get_user(user_id):
 @blp.route('/all', methods=['GET'])
 def all_users():
     """
-    Returns the user with the given id
-    :param user_id: id of the user to be returned
+    Returns all the users added to the database
     :return: user with the given id
     """
     from database import User
     users = User.query.all()
+    print(users)
     usersDict = []
     for user in users:
         user_dict = {

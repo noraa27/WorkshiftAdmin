@@ -4,7 +4,8 @@ from database import User, db
 
 from services import (
     user_service,
-    health_service
+    health_service,
+    team_service
 )
 
 # create the app
@@ -23,6 +24,7 @@ with app.app_context():
 # Register local services
 app.register_blueprint(health_service.blp)
 app.register_blueprint(user_service.blp)
+app.register_blueprint(team_service.blp)
 
 if __name__ == "__main__":
     app.run(debug=True)       # only in dev enviroment
