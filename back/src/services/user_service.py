@@ -24,7 +24,7 @@ def get_user(user_id):
     from database import User, db
     from main import db_session
     from sqlalchemy import select
-    stmt = select(User).where(User.id == str(user_id))
+    stmt = select(User).where(User.id == user_id)
     res = db_session.execute(statement=stmt)
     if res: 
         user = res.fetchall()[0][0]
@@ -96,7 +96,7 @@ def update_user(user_id, name):
     from database import User
     from main import db_session
     # Get the user that is goig to be updated
-    stmt = select(User).where(User.id == str(user_id))
+    stmt = select(User).where(User.id == user_id)
     res = db_session.execute(statement=stmt)
     user = res.fetchall()[0][0]
     # Once we've got the user, we can proceed to the update

@@ -37,14 +37,14 @@ def insert_team(name):
 
 
 @blp.route('/<int:team_id>', methods=['GET'])
-def get_user(team_id):
+def get_team(team_id):
     """
     Returns all users in the database
     """
     from database import Team, db
     from main import db_session
     from sqlalchemy import select
-    stmt = select(Team).where(Team.id == str(team_id))
+    stmt = select(Team).where(Team.id == team_id)
     res = db_session.execute(statement=stmt)
     if res: 
         team = res.fetchall()[0][0]
@@ -77,9 +77,9 @@ def all_teams():
 
 
 @blp.route('/<int:team_id>/update/<string:name>', methods=['GET', 'PATCH', 'PUT'])
-def update_user(team_id, name):
+def update_team(team_id, name):
     """
-    Returns the user with the given id
+    Uodates the team with the given id
     :param id: id of the team to be updated
     :param name: name of the user to be updated
     :return: updated team
@@ -87,7 +87,7 @@ def update_user(team_id, name):
     from database import Team
     from main import db_session
     # Get the team that is goig to be updated
-    stmt = select(Team).where(Team.id == str(team_id))
+    stmt = select(Team).where(Team.id == team_id)
     res = db_session.execute(statement=stmt)
     if res:
         team = res.fetchall()[0][0]

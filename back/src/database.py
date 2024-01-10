@@ -31,21 +31,12 @@ class User(db.Model):
     team_id = db.Column(db.Integer, db.ForeignKey('teams.id'))
     team = db.relationship('Team', back_populates='users')
 
-
-# # Team Model
-
-# class Team(db.Model):
-#     """
-#     Team class, representing teams in the company
-#     """
-
-#     __tablename__ = 'Team'
-#     __table_args__ = {'extend_existing': True}
-
-#     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-#     name = db.Column(db.String)
-#     manager_id = db.Column(ForeignKey("User.id")) 
-#     users = db.relationship('User', back_populates='team')  # Define the relationship here
+class Workshift(db.Model):
+    __tablename__ = 'workshifts'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False)
+    starting_hour = db.Column(db.DateTime)
+    ending_hour = db.Column(db.DateTime)
 
 # # Team Schema
 
@@ -56,23 +47,7 @@ class User(db.Model):
 #     manager_id = fields.Integer()
 
 
-# # User Model
 
-# class User(db.Model):
-#     """
-#     User class, representing users from any role in the company
-#     """
-
-#     __tablename__ = 'User'
-#     __table_args__ = {'extend_existing': True}
-
-#     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-#     name= db.Column(db.String)
-#     last_name = db.Column(db.String)
-#     password = db.Column(db.String)
-#     team_id = db.Column(db.Integer, db.ForeignKey('team.id'))
-#     team = db.relationship('Team', back_populates='users')  # Specify back_populates
-    
 # # User Schema
 
 # class UserSchema(Schema):
