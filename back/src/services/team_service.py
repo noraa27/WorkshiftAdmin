@@ -23,7 +23,7 @@ def insert_team(name):
     :return: created team
     """
     from database import Team
-    from main import db_session
+    from app import db_session
     # Create a new user instance
     team = Team(name=name)
     # Add the new user to the database
@@ -42,7 +42,7 @@ def get_team(team_id):
     Returns all users in the database
     """
     from database import Team, db
-    from main import db_session
+    from app import db_session
     from sqlalchemy import select
     stmt = select(Team).where(Team.id == team_id)
     res = db_session.execute(statement=stmt)
@@ -85,7 +85,7 @@ def update_team(team_id, name):
     :return: updated team
     """
     from database import Team
-    from main import db_session
+    from app import db_session
     # Get the team that is goig to be updated
     stmt = select(Team).where(Team.id == team_id)
     res = db_session.execute(statement=stmt)

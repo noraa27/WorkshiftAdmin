@@ -23,7 +23,7 @@ def insert_wks(name):
     :return: created workshift
     """
     from database import Workshift
-    from main import db_session
+    from app import db_session
     # Create a new user instance
     wks = Workshift(name=name)
     # Add the new user to the database
@@ -42,7 +42,7 @@ def get_wks(wks_id):
     Returns the workshift whose id corresponds to the one introduced 
     """
     from database import Workshift, db
-    from main import db_session
+    from app import db_session
     from sqlalchemy import select
     stmt = select(Workshift).where(Workshift.id == wks_id)
     res = db_session.execute(statement=stmt)
@@ -85,7 +85,7 @@ def update_team(wks_id, name):
     :return: updated team
     """
     from database import Workshift
-    from main import db_session
+    from app import db_session
     # Get the team that is goig to be updated
     stmt = select(Workshift).where(Workshift.id == wks_id)
     res = db_session.execute(statement=stmt)

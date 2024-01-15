@@ -1,12 +1,44 @@
-import { Component } from '@angular/core';
+import { HttpClientModule } from '@angular/common/http';
+import { UsersService } from './../users.service';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { Router } from '@angular/router';
+import { first } from 'rxjs';
 
 @Component({
   selector: 'app-add-user',
   standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule, FormsModule, HttpClientModule],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css'
 })
-export class AddUserComponent {
+export class AddUserComponent implements OnInit{
+  angForm : FormGroup;
+
+  constructor(
+    private fb: FormBuilder,
+    private route: Router,
+    private userService:  UsersService
+  ){
+    this.angForm = this.fb.group({
+
+      name: ['', Validators.required]
+
+    })
+  }
+
+  ngOnInit(): void {
+    
+  }
+
+  postdata(forms:any){
+    // this.userService.addUser(this.angForm.value.name).pipe(first()).subscribe( data => {
+    //     this.route.navigate(['all'])
+    // });
+    console.log("Hello from user form")
+    console.log(this.angForm.value)
+
+  }
 
 }

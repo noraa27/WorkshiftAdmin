@@ -24,7 +24,7 @@ def insert_holiday(start_date, end_date):
     :return: created holiday
     """
     from database import Holiday
-    from main import db_session
+    from app import db_session
     # Create a new user instance
     holiday = Holiday(start_date=start_date, end_date=end_date)
     # Add the new user to the database
@@ -43,7 +43,7 @@ def get_holiday(holiday_id):
     Returns the holiday whose id corresponds to the one introduced 
     """
     from database import Holiday, db
-    from main import db_session
+    from app import db_session
     from sqlalchemy import select
     stmt = select(Holiday).where(Holiday.id == holiday_id)
     res = db_session.execute(statement=stmt)
@@ -88,7 +88,7 @@ def update_holiday(holiday_id, start_date, end_date):
     :return: updated team
     """
     from database import Holiday
-    from main import db_session
+    from app import db_session
     # Get the team that is goig to be updated
     stmt = select(Holiday).where(Holiday.id == holiday_id)
     res = db_session.execute(statement=stmt)

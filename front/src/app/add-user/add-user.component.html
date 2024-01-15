@@ -1,5 +1,16 @@
-<div class=""container>
- <div class="row">
-    <div class="md-col-12"> Add User</div>
- </div>    
+<div class="container extra_container">
+    <div class="row">
+       <div class="md-col-12"> Add User</div>
+    </div>    
+    <form [formGroup]="angForm" (Ngsubmit)="postdata(angForm)" autocomplete="off">
+        <div class="row">
+            <div class="col-md-6">User name</div>
+            <div class="col-md-6"><input type="text" class="form-control" name="name" id="name" formControlName="name"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6"><input type="submit" class="btn btn-warning"></div>
+        </div>
+    </form>
+
 </div>

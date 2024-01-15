@@ -14,6 +14,8 @@ from services import (
 app = Flask(__name__)
 # configure the SQLite database, relative to the app instance folder
 app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg2://nora:password@localhost/mydatabase"
+
+api = Api(app)
 db.init_app(app)
 # create the database
 with app.app_context():
@@ -23,7 +25,7 @@ with app.app_context():
     from sqlalchemy.orm import scoped_session, sessionmaker
     db_session = scoped_session(sessionmaker(autocommit=False, autoflush=False, bind=db.engine))
 
-# Register local services
+# Register local service
 app.register_blueprint(health_service.blp)
 app.register_blueprint(user_service.blp)
 app.register_blueprint(team_service.blp)
@@ -32,5 +34,5 @@ app.register_blueprint(holiday_service.blp)
 
 
 if __name__ == "__main__":
-    app.run(debug=True)       # only in dev enviroment
+    app.run(debug=True, host='localhost', port=5000)       # only in dev enviroment
     

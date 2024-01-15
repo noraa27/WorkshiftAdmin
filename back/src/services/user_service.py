@@ -22,7 +22,7 @@ def get_user(user_id):
     Returns all users in the database
     """
     from database import User, db
-    from main import db_session
+    from app import db_session
     from sqlalchemy import select
     stmt = select(User).where(User.id == user_id)
     res = db_session.execute(statement=stmt)
@@ -69,7 +69,7 @@ def insert_user():
     :return: user with the given id
     """
     from database import User
-    from main import db_session
+    from app import db_session
     # Create a new user instance
     user = User(name="john", last_name="smith", password="password")
     # Add the new user to the database
@@ -94,7 +94,7 @@ def update_user(user_id, name):
     :return: user with the given id
     """
     from database import User
-    from main import db_session
+    from app import db_session
     # Get the user that is goig to be updated
     stmt = select(User).where(User.id == user_id)
     res = db_session.execute(statement=stmt)
