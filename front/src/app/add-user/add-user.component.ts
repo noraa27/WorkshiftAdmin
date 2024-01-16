@@ -1,4 +1,4 @@
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { UsersService } from './../users.service';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -11,7 +11,8 @@ import { first } from 'rxjs';
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, HttpClientModule],
   templateUrl: './add-user.component.html',
-  styleUrl: './add-user.component.css'
+  styleUrl: './add-user.component.css',
+  providers: [UsersService]
 })
 export class AddUserComponent implements OnInit{
   angForm : FormGroup;
@@ -19,7 +20,8 @@ export class AddUserComponent implements OnInit{
   constructor(
     private fb: FormBuilder,
     private route: Router,
-    private userService:  UsersService
+    private userService:  UsersService,
+    private httpClient: HttpClient,
   ){
     this.angForm = this.fb.group({
 

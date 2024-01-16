@@ -4,9 +4,9 @@ import { AppRoutingModule } from './app.routes'
 import { AppComponent } from './app.component'
 import { ListUsersComponent } from './list-users/list-users.component';
 import { AddUserComponent } from './add-user/add-user.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { HttpModule } from '@angular/http';
-import { HttpClientModule } from '@angular/common/http';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { UsersService } from './users.service';
 @NgModule({
     declarations: [
         AppComponent,
@@ -19,9 +19,8 @@ import { HttpClientModule } from '@angular/common/http';
         FormsModule,
         ReactiveFormsModule,
         HttpClientModule,
-        HttpModule
     ],
-    providers: [],
+    providers: [HttpClientModule, HttpClient, UsersService],
     bootstrap: [AppComponent]
     })
 
