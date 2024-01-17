@@ -19,7 +19,7 @@ export class ListUsersComponent implements OnInit{
 
   users: any;
 
-  constructor(private UsersService: UsersService) { }
+  constructor(private UsersService: UsersService, private route: Router) { }
 
   ngOnInit(): void {
     
@@ -36,6 +36,10 @@ export class ListUsersComponent implements OnInit{
         this.users = this.users.filter((u: any) => u !== userId);
         console.log(this.users)
     });
+  }
+
+  addUser(): void{
+    this.route.navigate(['add-user']);
   }
 
 }
