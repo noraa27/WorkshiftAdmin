@@ -1,6 +1,7 @@
 from flask import Blueprint, Flask
 from flask_restful import Api
 from database import User, db
+from flask_cors import CORS, cross_origin
 
 from services import (
     user_service,
@@ -12,6 +13,7 @@ from services import (
 
 # create the app
 app = Flask(__name__)
+cors = CORS(app, resources={r"/*": {"origins": "*"}})
 # configure the SQLite database, relative to the app instance folder
 app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg2://nora:password@localhost/mydatabase"
 

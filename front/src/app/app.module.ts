@@ -7,6 +7,8 @@ import { AddUserComponent } from './add-user/add-user.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { UsersService } from './users.service';
+import {CommonModule} from '@angular/common';
+
 @NgModule({
     declarations: [
         AppComponent,
@@ -19,6 +21,7 @@ import { UsersService } from './users.service';
         FormsModule,
         ReactiveFormsModule,
         HttpClientModule,
+        CommonModule
     ],
     providers: [HttpClientModule, HttpClient, UsersService],
     bootstrap: [AppComponent]

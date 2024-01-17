@@ -10,14 +10,16 @@ export class UsersService {
 
   baseUrl:string = "http://localhost:5000/api/user/"
 
-  // constructor() { }
-
   constructor(private httpClient: HttpClient) { }
 
   public addUser(name: any){
-    return this.httpClient.post<any>(this.baseUrl+"new", {name}).pipe(map((User:any) => {
+    return this.httpClient.post<any>(this.baseUrl+"new/"+name, {name}).pipe(map((User:any) => {
         return User;
     }));
-    // console.log("hello from user form")
   }
+
+  public listUsers(){
+    return this.httpClient.get<User[]>(this.baseUrl+'all');
+  }
+
 }

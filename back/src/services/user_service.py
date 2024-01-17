@@ -58,20 +58,19 @@ def all_users():
         usersDict.append(user_dict)
     return usersDict
 
-@blp.route('/new', methods=['GET', 'POST'])
-def insert_user():
+@blp.route('/new/<string:name>', methods=['POST', 'GET'])
+def insert_user(name):
     """
-    Returns the user with the given id
-    :param id: id of the user to be returned
-    :param name: id of the user to be returned
-    :param last_name: id of the user to be returned
-    :param password: id of the user to be returned
+    Add a new user to the application
+    :param name: name of the user to be inserted
+    :param last_name: last_name of the user to be inserted
+    :param password: password of the user to be inserted
     :return: user with the given id
     """
     from database import User
     from app import db_session
     # Create a new user instance
-    user = User(name="john", last_name="smith", password="password")
+    user = User(name=name, last_name="", password="")
     # Add the new user to the database
     db_session.add(user)
     db_session.commit()

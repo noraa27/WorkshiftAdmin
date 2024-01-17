@@ -34,12 +34,17 @@ export class AddUserComponent implements OnInit{
     
   }
 
-  postdata(forms:any){
-    this.userService.addUser(this.angForm.value.name).pipe(first()).subscribe( data => {
-        this.route.navigate(['all'])
+  postdata(form:any){
+    this.userService.addUser(this.angForm.value.name).
+    pipe(first())
+    .subscribe( data => {
+        this.route.navigate(['all']);
+    },
+    error => {
+  
     });
-    console.log("Hello from user form")
-    console.log(this.angForm.value)
+    // console.log("Hello from user form")
+    console.log(this.angForm.value.name)
 
   }
 
