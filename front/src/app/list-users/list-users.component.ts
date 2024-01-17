@@ -11,6 +11,7 @@ import { NgFor } from '@angular/common';
   standalone: true,
   imports: [HttpClientModule, CommonModule],
   templateUrl: './list-users.component.html',
+  template: '<td>EDIT <button (click)="deleteUser(user.id)">Delete</button></td>',
   styleUrl: './list-users.component.css',
   providers: [UsersService]
 })
@@ -27,5 +28,16 @@ export class ListUsersComponent implements OnInit{
        this.users = data
     });
   }
+  
+  deleteUser(userId: any)
+  {
+    this.UsersService.deleteUser(userId)
+    .subscribe(data => {
+        this.users = this.users.filter((u: any) => u !== userId);
+        console.log(this.users)
+    });
+  }
 
 }
+
+

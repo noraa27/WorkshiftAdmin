@@ -28,8 +28,6 @@ def get_user(user_id):
     res = db_session.execute(statement=stmt)
     if res: 
         user = res.fetchall()[0][0]
-        print(user)
-    print (res)
     user_dict = {
         'id': user.id,
         'name': user.name,
@@ -46,7 +44,6 @@ def all_users():
     """
     from database import User
     users = User.query.all()
-    print(users)
     usersDict = []
     for user in users:
         user_dict = {
@@ -110,4 +107,34 @@ def update_user(user_id, name):
         'last_name': user.last_name,
         'password': user.password
     }
+    return jsonify(user_dict)
+
+
+@blp.route('/<int:user_id>/remove', methods=['GET', 'DELETE'])
+def delete_user(user_id):
+    """
+    Returns the deleted user indentified by the given id
+    :param id: id of the user to be deleted
+    :return: deleted user identified by the given id
+    """
+    from database import User
+    from app import db_session
+    # Get the user that is goig to be updated
+    stmt = select(User).where(User.id == user_id)
+    res = db_session.execute(statement=stmt)
+    res = res.fetchall()   # IMPORTANTE: Primero obtenemos la lista y luego se comprueba si está vacia o no
+    if res != []: 
+        user = res[0][0]             
+        user_dict = {
+        'id': user.id,
+        'name': user.name,
+        'last_name': user.last_name,
+        'password': user.password
+        }
+        # Delete the user
+        db_session.delete(user)
+        db_session.commit()
+    else:
+        user_dict={}
+
     return jsonify(user_dict)

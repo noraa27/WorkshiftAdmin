@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { User } from './user.model';
 import { map } from 'rxjs';
@@ -20,6 +20,13 @@ export class UsersService {
 
   public listUsers(){
     return this.httpClient.get<User[]>(this.baseUrl+'all');
+  }
+
+  deleteUser(userId: any)
+  {
+    // const params = new HttpParams().set('id', userId)
+    // console.log('AA'+userId);
+    return this.httpClient.delete(this.baseUrl+userId+'/remove');    
   }
 
 }

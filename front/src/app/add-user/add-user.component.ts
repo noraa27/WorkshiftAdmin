@@ -38,7 +38,7 @@ export class AddUserComponent implements OnInit{
     this.userService.addUser(this.angForm.value.name).
     pipe(first())
     .subscribe( data => {
-        this.route.navigate(['all']);
+        this.route.navigate(['list-users']);
     },
     error => {
   
