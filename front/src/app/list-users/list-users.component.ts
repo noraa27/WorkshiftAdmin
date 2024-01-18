@@ -2,14 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import { first } from 'rxjs';
 import { UsersService } from './../users.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { HttpClientModule } from '@angular/common/http';
 import { NgFor } from '@angular/common';
 
 @Component({
   selector: 'app-list-users',
   standalone: true,
-  imports: [HttpClientModule, CommonModule],
+  imports: [HttpClientModule, CommonModule,  RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-users.component.html',
   template: '<td>EDIT <button (click)="deleteUser(user.id)">Delete</button></td>',
   styleUrl: './list-users.component.css',
@@ -33,8 +33,15 @@ export class ListUsersComponent implements OnInit{
   {
     this.UsersService.deleteUser(userId)
     .subscribe(data => {
-        this.users = this.users.filter((u: any) => u !== userId);
-        console.log(this.users)
+        // this.route.navigate(['list-users']);
+        // this.users = this.users.filter((u: any) => u !== userId);
+        // console.log(this.users)
+        setTimeout(() => {
+          this.UsersService.listUsers()
+          .subscribe((data:any) => {
+            this.users = data;
+          });
+        },6000);
     });
   }
 

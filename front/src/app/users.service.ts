@@ -29,4 +29,14 @@ export class UsersService {
     return this.httpClient.delete(this.baseUrl+userId+'/remove');    
   }
 
+
+  getUserbyId(id: number){
+    return this.httpClient.get<User>(this.baseUrl+id);
+  }
+
+  updateUser(user :any){
+    console.log('AA' + user.id)
+    return this.httpClient.put<User>(this.baseUrl+user.id+'/update/'+user.name, user);
+  }
+
 }
