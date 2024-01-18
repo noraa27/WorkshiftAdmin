@@ -62,13 +62,13 @@ export class EditUserComponent implements OnInit{
   }
 
   editData(angForm:any){
-    console.log("hola " + angForm.value.id)
+    // console.log("hola " + angForm.value.id)
     this.userService.updateUser(angForm.value)
     .subscribe(
       (res: any) => {
         this.user = res;
         this.success = 'Updated successfully';
-        console.log(this.user)
+        // console.log(this.user)
         this.route.navigate(['/list-users'])
       },
       (err: any) => this.error = err

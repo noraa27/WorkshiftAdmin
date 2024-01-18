@@ -35,7 +35,7 @@ export class UsersService {
   }
 
   updateUser(user :any){
-    console.log('AA' + user.id)
+    // console.log('AA' + user.id)
     return this.httpClient.put<User>(this.baseUrl+user.id+'/update/'+user.name, user);
   }
 
