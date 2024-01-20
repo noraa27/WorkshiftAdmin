@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule, routes } from './app.routes'
 import { AppComponent } from './app.component'
@@ -8,9 +8,12 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { UsersService } from './users.service';
 import {CommonModule} from '@angular/common';
-import { RouterLink, RouterModule, RouterOutlet } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { EditUserComponent } from './edit-user/edit-user.component';
-
+import { MatToolbarModule } from '@angular/material/toolbar';
+import {Component} from '@angular/core';
+import {MatIconModule} from '@angular/material/icon';
+import {MatButtonModule} from '@angular/material/button';
 
 @NgModule({
     declarations: [
@@ -20,16 +23,19 @@ import { EditUserComponent } from './edit-user/edit-user.component';
         EditUserComponent
     ],
     imports: [ 
+        RouterModule.forRoot(routes),
         BrowserModule,
         AppRoutingModule,
         FormsModule,
         ReactiveFormsModule,
         HttpClientModule,
-        CommonModule,
-        RouterModule.forRoot(routes),
-        RouterOutlet,
-        RouterLink
+        CommonModule,    
+        Component,
+        MatIconModule,
+        MatButtonModule,
+        MatToolbarModule,
     ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
     providers: [HttpClientModule, HttpClient, UsersService],
     bootstrap: [AppComponent]
     })
