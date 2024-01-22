@@ -14,6 +14,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import {Component} from '@angular/core';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
+import {MatMenuModule} from '@angular/material/menu';
 
 @NgModule({
     declarations: [
@@ -34,6 +35,7 @@ import {MatButtonModule} from '@angular/material/button';
         MatIconModule,
         MatButtonModule,
         MatToolbarModule,
+        MatMenuModule,
     ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     providers: [HttpClientModule, HttpClient, UsersService],
