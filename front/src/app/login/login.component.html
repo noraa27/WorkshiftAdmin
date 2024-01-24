@@ -1,0 +1,57 @@
+<h2 class="horizontal-center primary-color-800">Login</h2>
+<form novalidate class="form-container" [formGroup]="loginForm" (ngSubmit)="login()">
+  <div class="form-wrapper primary-label">
+    <mat-label class="primary-label">Username or email</mat-label>
+    <mat-form-field>
+      <input
+        matInput
+        class="form__input"
+        type="email"
+        formControlName="email"
+        name="email"
+        email
+        required
+        data-test-id="email-input"
+      />
+      <!-- <mat-error *ngIf="loginForm.get('email')?.hasError('email')">
+        {{ 'LoginComponent.Email-format-error' | translate }}
+      </mat-error>
+      <mat-error *ngIf="loginForm.get('email')?.hasError('required')">
+        {{ 'LoginComponent.Email-required-error' | translate }}
+      </mat-error> -->
+    </mat-form-field>
+  </div>
+  <div class="form-wrapper">
+    <mat-label class="primary-label">Password</mat-label>
+    <mat-form-field>
+      <input
+        matInput
+        class="form__input"
+        type="password"
+        formControlName="password"
+        name="password"
+        required
+        data-test-id="password-input"
+      />
+      <!-- <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+        {{ 'LoginComponent.Password-error' | translate }}
+      </mat-error> -->
+    </mat-form-field>
+    <a class="text-btn horizontal-end" data-cy="forgot-password-button" routerLink="/forgot-password">
+      ¿Olvidó la contraseña?
+    </a>
+  </div>
+  <div>
+    <mat-checkbox formControlName="remember">
+      Recordarme
+    </mat-checkbox>
+  </div>
+  <div class="horizontal-center">
+    <button mat-button class="btn--primary btn--lg" type="submit" data-test-id="login-button" appLoadingButton>
+      Login
+    </button>
+  </div>
+  <!-- <div class="horizontal-center">
+    <asl-google-signin-button type="standard" shape="pill" size="large" theme="outline"></asl-google-signin-button>
+  </div> -->
+</form>

@@ -12,8 +12,8 @@ export class UsersService {
 
   constructor(private httpClient: HttpClient) { }
 
-  public addUser(name: any){
-    return this.httpClient.post<any>(this.baseUrl+"new/"+name, {name}).pipe(map((User:any) => {
+  public addUser(data: any){
+    return this.httpClient.post<any>(this.baseUrl+"new", {data}).pipe(map((User:any) => {
         return User;
     }));
   }

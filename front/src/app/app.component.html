@@ -11,7 +11,7 @@
       </button>
       <mat-menu #menu="matMenu" [overlapTrigger]="false">
         <span (mouseleave)="menuTrigger.closeMenu()">
-          <button mat-menu-item>
+          <button mat-menu-item routerLink="/list-users">
             <mat-icon>home</mat-icon>
             <span>Home</span>
           </button>
@@ -23,11 +23,11 @@
             <mat-icon>insert_comment</mat-icon>
             <span>Requests</span>
           </button>
-          <button mat-menu-item>
+          <button mat-menu-item routerLink="/profile">
             <mat-icon>account_circle</mat-icon>
             <span>Profile</span>
           </button>
-          <button mat-menu-item>
+          <button mat-menu-item routerLink="/login">
             <mat-icon style=color:#b23b3b;>exit_to_app</mat-icon>
             <span>Logout</span>
           </button>

@@ -1,10 +1,11 @@
+from enum import Enum as PythonEnum
 from typing import List
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import ForeignKey 
+from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum
 from sqlalchemy.orm import DeclarativeBase
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship
-from marshmallow import fields, Schema
+# from marshmallow import fields, Schema
 
 class Base(DeclarativeBase):
   pass
@@ -18,33 +19,43 @@ db = SQLAlchemy()
 
 class Team(db.Model):
     __tablename__ = 'teams'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255), nullable=False)
-    users = db.relationship('User', back_populates='team')
+    id = Column(Integer, primary_key=True)
+    name = Column(String(255), nullable=False)
+    users = relationship('User', back_populates='team')
+
+class AccountStatus(PythonEnum):
+    # Possible status for an user account
+    ACTIVATED = 'ACTIVATED'
+    DISABLED = 'DISABLED'
 
 class User(db.Model):
     __tablename__ = 'users'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255), nullable=False)
-    last_name = db.Column(db.String(255), nullable=False)
-    password = db.Column(db.String(255), nullable=False)
-    team_id = db.Column(db.Integer, db.ForeignKey('teams.id'))
-    team = db.relationship('Team', back_populates='users')
+    id = Column(Integer, primary_key=True)
+    dni = Column(String(255), unique=True, nullable=False)
+    name = Column(String(255), nullable=False)
+    last_name = Column(String(255), nullable=False)
+    date_of_birth = Column(DateTime, nullable= False)
+    mail = Column(String(255), nullable=False)    
+    password = Column(String(255), nullable=False)
+    phone = Column(String(15), nullable=False)
+    account_status = Column(Enum(AccountStatus))
+    team_id = Column(Integer, ForeignKey('teams.id'))
+    team = relationship('Team', back_populates='users')
 
 class Workshift(db.Model):
     __tablename__ = 'workshifts'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255), nullable=False)
-    starting_hour = db.Column(db.DateTime)
-    ending_hour = db.Column(db.DateTime)
+    id = Column(Integer, primary_key=True)
+    name = Column(String(255), nullable=False)
+    starting_hour = Column(DateTime)
+    ending_hour = Column(DateTime)
 
 
 class Holiday(db.Model):
     __tablename__ = 'holidays'
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
-    start_date = db.Column(db.DateTime)
-    end_date = db.Column(db.DateTime)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id'))
+    start_date = Column(DateTime)
+    end_date = Column(DateTime)
 
 
 # # Team Schema

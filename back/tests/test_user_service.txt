@@ -1,0 +1,10 @@
+curl -X POST "http://localhost:5000/api/user/new" -H "Content-Type: application/json" -d '{
+    "dni": "00000000C",
+    "name": "pepe",
+    "last_name": "pepito",
+    "date_of_birth": "22/08/1998",
+    "mail": "pepe@mail.com",
+    "password": "secret",
+    "phone": "123456789",
+    "account_status": 1
+}'

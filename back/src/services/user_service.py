@@ -30,9 +30,14 @@ def get_user(user_id):
         user = res.fetchall()[0][0]
     user_dict = {
         'id': user.id,
+        'dni': user.dni,
         'name': user.name,
         'last_name': user.last_name,
-        'password': user.password
+        'date_of_birth': user.date_of_birth,
+        'mail': user.mail,
+        'phone': user.phone,
+        'account_status': user.account_status,
+        'team_id': user.team_id
     }
     return jsonify(user_dict)
 
@@ -55,8 +60,9 @@ def all_users():
         usersDict.append(user_dict)
     return usersDict
 
-@blp.route('/new/<string:name>', methods=['POST', 'GET'])
-def insert_user(name):
+@blp.route('/new', methods=['POST', 'GET'])
+# @blp.arguments(UserCreateSchema)
+def insert_user():
     """
     Add a new user to the application
     :param name: name of the user to be inserted
@@ -67,20 +73,35 @@ def insert_user(name):
     from database import User
     from app import db_session
     # Create a new user instance
-    user = User(name=name, last_name="", password="")
+    user = User()
+    user_data = request.json
+    user.name = user_data.get('name')
+    user.dni = user_data.get('dni')
+    user.last_name = user_data.get('last_name')
+    user.date_of_birth = user_data.get('date_of_birth')
+    user.mail = user_data.get('mail')
+    user.password = user_data.get('password')    
+    user.phone = user_data.get('phone')
+    user.team_id = 1
     # Add the new user to the database
     db_session.add(user)
     db_session.commit()
     user_dict = {
         'id': user.id,
+        'dni': user.dni,
         'name': user.name,
         'last_name': user.last_name,
-        'password': user.password
+        'date_of_birth': user.date_of_birth,
+        'mail': user.mail,
+        'password': user.password,
+        'phone': user.phone,
+        'account_status': user.account_status
     }
-    return jsonify(user_dict)
+    print(user_dict)
+    return jsonify({'user': user_dict})
 
-@blp.route('/<int:user_id>/update/<string:name>', methods=['GET', 'PATCH', 'PUT'])
-def update_user(user_id, name):
+@blp.route('/<int:user_id>/update', methods=['GET', 'PATCH', 'PUT'])
+def update_user(user_id, user_data):
     """
     Returns the user with the given id
     :param id: id of the user to be returned
@@ -95,10 +116,16 @@ def update_user(user_id, name):
     stmt = select(User).where(User.id == user_id)
     res = db_session.execute(statement=stmt)
     user = res.fetchall()[0][0]
-    # Once we've got the user, we can proceed to the update
-    user.name = name
-    # user.last_name = data.last_name
-    # user.password = data.password
+    # Once we've got the user data, we can proceed to the update
+    user_data = request.json
+    user.name = user_data.get('name')
+    user.dni = user_data.get('dni')
+    user.last_name = user_data.get('last_name')
+    user.date_of_birth = user_data.get('date_of_birth')
+    user.mail = user_data.get('mail')
+    user.password = user_data.get('password')    
+    user.phone = user_data.get('phone')
+    user.team_id = user_data.get('team_id')
     # We save the changes
     db_session.commit()
     user_dict = {
