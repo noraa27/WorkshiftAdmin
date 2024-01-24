@@ -1,7 +1,7 @@
 from enum import Enum as PythonEnum
 from typing import List
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum
+from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum, Table
 from sqlalchemy.orm import DeclarativeBase
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship
@@ -21,7 +21,7 @@ class Team(db.Model):
     __tablename__ = 'teams'
     id = Column(Integer, primary_key=True)
     name = Column(String(255), nullable=False)
-    users = relationship('User', back_populates='team')
+    members = relationship('User', secondary='user_team_association', back_populates='teams')
 
 class AccountStatus(PythonEnum):
     # Possible status for an user account
@@ -39,12 +39,18 @@ class User(db.Model):
     password = Column(String(255), nullable=False)
     phone = Column(String(15), nullable=False)
     account_status = Column(Enum(AccountStatus))
-    team_id = Column(Integer, ForeignKey('teams.id'))
-    team = relationship('Team', back_populates='users')
+    teams = relationship('Team', secondary='user_team_association', back_populates='members')
+
+# Association Table
+class user_team_association(db.Model): 
+    __tablename__ = 'user_team_association'
+    user_id = Column(Integer, ForeignKey('users.id'), primary_key=True)
+    team_id = Column(Integer, ForeignKey('teams.id'), primary_key=True)
 
 class Workshift(db.Model):
     __tablename__ = 'workshifts'
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id')) 
     name = Column(String(255), nullable=False)
     starting_hour = Column(DateTime)
     ending_hour = Column(DateTime)

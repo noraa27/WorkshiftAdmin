@@ -1,0 +1,17 @@
+curl -X POST "http://localhost:5000/api/workshift/new" -H "Content-Type: application/json" -d '{
+    "name": "Mornning",
+    "starting_hour": "01-01-01 08:00:00",
+    "ending_hour": "01-01-01 16:00:00" 
+}'
+
+curl -X POST "http://localhost:5000/api/workshift/new" -H "Content-Type: application/json" -d '{
+    "name": "Afternoon",
+    "starting_hour": "01-01-01 16:00:00",
+    "ending_hour": "01-01-01 22:00:00"
+}'
+
+curl -X PUT "http://localhost:5000/api/workshift/3/update" -H "Content-Type: application/json" -d '{
+    "name": "Afternoon",
+    "starting_hour": "01-01-01 17:00:00",
+    "ending_hour": "01-01-01 23:00:00"
+}'

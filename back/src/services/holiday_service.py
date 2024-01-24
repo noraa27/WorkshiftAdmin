@@ -16,22 +16,29 @@ blp = Blueprint(
 )
 
 # Example: http://127.0.0.1:5000/api/holiday/new/'23-01-2012'/'25-01-2013'
-@blp.route('/new/<string:start_date>/<string:end_date>', methods=['GET', 'POST'])
-def insert_holiday(start_date, end_date):
+@blp.route('/new', methods=['GET', 'POST'])
+def insert_holiday():
     """
     Adds a new holiday to the database
     :param name: name of the holiday to be inserted
     :return: created holiday
     """
-    from database import Holiday
+    from database import Holiday, User
     from app import db_session
-    # Create a new user instance
-    holiday = Holiday(start_date=start_date, end_date=end_date)
-    # Add the new user to the database
+    # Create a new holiday instance
+    holiday = Holiday()
+    # Get the data to be inserted
+    holiday_data = request.json
+    # Asign the data
+    holiday.user_id = holiday_data.get('user_id')
+    holiday.start_date = holiday_data.get('start_date')
+    holiday.end_date = holiday_data.get('end_date')
+    # Add the new holiday to the database
     db_session.add(holiday)
     db_session.commit()
     holiday_dict = {
         'id': holiday.id,
+        'user_id': holiday.user_id,
         'start_date': holiday.start_date,
         'end_date': holiday.end_date
     }
@@ -47,15 +54,17 @@ def get_holiday(holiday_id):
     from sqlalchemy import select
     stmt = select(Holiday).where(Holiday.id == holiday_id)
     res = db_session.execute(statement=stmt)
-    if res: 
-        holiday = res.fetchall()[0][0]
-        print(holiday)
-    print (res)
-    holiday_dict = {
-        'id': holiday.id,
-        'start_date': holiday.start_date,
-        'end_date': holiday.end_date
-    }
+    aux = res.fetchall()
+    if aux != []: 
+        holiday = aux[0][0]
+        holiday_dict = {
+            'id': holiday.id,
+            'user_id': holiday.user_id,
+            'start_date': holiday.start_date,
+            'end_date': holiday.end_date
+        }
+    else:
+        holiday_dict = {}
     return jsonify(holiday_dict)
 
 
@@ -67,24 +76,24 @@ def all_holidays():
     """
     from database import Holiday
     holidays = Holiday.query.all()
-    print(holidays)
     holidaysDict = []
-    for holiday in holidays:
-        holiday_dict = {
-        'id': holiday.id,
-        'start_date': holiday.start_date,
-        'end_date': holiday.end_date
-        }
-        holidaysDict.append(holiday_dict)
+    if holidays != []:
+        for holiday in holidays:
+            holiday_dict = {
+            'id': holiday.id,
+            'user_id': holiday.user_id,
+            'start_date': holiday.start_date,
+            'end_date': holiday.end_date
+            }
+            holidaysDict.append(holiday_dict)
     return holidaysDict
 
 
-@blp.route('/<int:holiday_id>/update/<string:start_date>/<string:end_date>', methods=['GET', 'PATCH', 'PUT'])
-def update_holiday(holiday_id, start_date, end_date):
+@blp.route('/<int:holiday_id>/update', methods=['GET', 'PATCH', 'PUT'])
+def update_holiday(holiday_id):
     """
-    Uodates the team with the given id
+    Updates the team with the given id
     :param id: id of the team to be updated
-    :param name: name of the user to be updated
     :return: updated team
     """
     from database import Holiday
@@ -92,16 +101,49 @@ def update_holiday(holiday_id, start_date, end_date):
     # Get the team that is goig to be updated
     stmt = select(Holiday).where(Holiday.id == holiday_id)
     res = db_session.execute(statement=stmt)
-    if res:
-        holiday = res.fetchall()[0][0]
-    # Once we've got the team, we can proceed to the update
-    holiday.start_date = start_date
-    holiday.end_date = end_date
-    # We save the changes
-    db_session.commit()
-    holiday_dict = {
+    aux = res.fetchall()
+    holiday_data = request.json
+    if aux != []:
+        holiday = aux[0][0]
+        # Once we've got the team, we can proceed to the update
+        holiday.start_date = holiday_data.get('start_date')
+        holiday.end_date = holiday_data.get('end_date')
+        # We save the changes
+        db_session.commit()
+        holiday_dict = {
+            'id': holiday.id,
+            'start_date': holiday.start_date,
+            'end_date': holiday.end_date
+        }
+    else:
+        holiday_dict = {}
+    return jsonify(holiday_dict)
+
+
+@blp.route('/<int:holiday_id>/remove', methods=['GET', 'DELETE'])
+def delete_holiday(holiday_id):
+    """
+    Returns the deleted holiday indentified by the given id
+    :param id: id of the holiday to be deleted
+    :return: deleted holiday identified by the given id
+    """
+    from database import Holiday
+    from app import db_session
+    # Get the holiday that is goig to be updated
+    stmt = select(Holiday).where(Holiday.id == holiday_id)
+    res = db_session.execute(statement=stmt)
+    res = res.fetchall()   # IMPORTANTE: Primero obtenemos la lista y luego se comprueba si está vacia o no
+    if res != []: 
+        holiday = res[0][0]             
+        holiday_dict = {
         'id': holiday.id,
         'start_date': holiday.start_date,
-        'end_date': holiday.end_date
-    }
+        'end_date': holiday.end_date,
+        }
+        # Delete the holiday
+        db_session.delete(holiday)
+        db_session.commit()
+    else:
+        holiday_dict={}
+
     return jsonify(holiday_dict)

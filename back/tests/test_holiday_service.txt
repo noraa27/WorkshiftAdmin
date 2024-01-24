@@ -1,0 +1,18 @@
+
+curl -X POST "http://localhost:5000/api/holiday/new" -H "Content-Type: application/json" -d '{
+    "user_id": 1,
+    "start_date": "25-01-2023",
+    "end_date": "29-01-23" 
+}'
+
+curl -X POST "http://localhost:5000/api/holiday/new" -H "Content-Type: application/json" -d '{
+    "user_id": 2,
+    "start_date": "25-01-2023",
+    "end_date": "29-01-23" 
+}'
+
+curl -X PUT "http://localhost:5000/api/holiday/2/update" -H "Content-Type: application/json" -d '{
+    "user_id": 2,
+    "start_date": "25-01-2023",
+    "end_date": "01-02-23" 
+}'

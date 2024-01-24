@@ -1,3 +1,13 @@
 curl -X POST "http://localhost:5000/api/team/new" -H "Content-Type: application/json" -d '{
-    "name": "pepe",
+    "name": "Workers"
 }'
+
+
+curl -X POST "http://localhost:5000/api/team/new" -H "Content-Type: application/json" -d '{
+    "name": "Managers"
+}'
+
+curl -X PUT "http://localhost:5000/api/team/2/update" -H "Content-Type: application/json" -d '{
+    "name": "Bussines"
+}'
+

@@ -15,23 +15,27 @@ blp = Blueprint(
     import_name=__name__,
 )
 
-@blp.route('/new/<string:name>', methods=['GET', 'POST'])
-def insert_team(name):
+@blp.route('/new', methods=['GET', 'POST'])
+def insert_team():
     """
     Adds a new team to the database
-    :param name: name of the team to be inserted
     :return: created team
     """
     from database import Team
     from app import db_session
-    # Create a new user instance
-    team = Team(name=name)
-    # Add the new user to the database
+    # Create a new team instance
+    team = Team()
+    # Get the data to be inserted
+    team_data = request.json
+    # Asign the data
+    team.name = team_data.get('name')
+    team.members = []    # we initialize team users to empty
+    # Add the new team to the database
     db_session.add(team)
     db_session.commit()
     team_dict = {
         'id': team.id,
-        'name': team.name,
+        'name': team.name
     }
     return jsonify(team_dict)
 
@@ -39,21 +43,23 @@ def insert_team(name):
 @blp.route('/<int:team_id>', methods=['GET'])
 def get_team(team_id):
     """
-    Returns all users in the database
+    Returns all teams in the database
     """
     from database import Team, db
     from app import db_session
     from sqlalchemy import select
     stmt = select(Team).where(Team.id == team_id)
     res = db_session.execute(statement=stmt)
-    if res: 
-        team = res.fetchall()[0][0]
-        print(team)
-    print (res)
-    team_dict = {
-        'id': team.id,
-        'name': team.name
-    }
+    aux = res.fetchall()
+    if aux != []: 
+        team = aux[0][0]
+        team_dict = {
+            'id': team.id,
+            'name': team.name,
+            'members': team.members
+        }
+    else: 
+        team_dict = {}
     return jsonify(team_dict)
 
 
@@ -65,23 +71,23 @@ def all_teams():
     """
     from database import Team
     teams = Team.query.all()
-    print(teams)
-    teamsDict = []
-    for team in teams:
-        team_dict = {
-        'id': team.id,
-        'name': team.name,
-        }
-        teamsDict.append(team_dict)
-    return teamsDict
+    teamsDict = []    
+    if teams != []:
+        for team in teams:
+            team_dict = {
+            'id': team.id,
+            'name': team.name,
+            'members': team.members
+            }
+            teamsDict.append(team_dict)
+    return jsonify(teamsDict)
 
 
-@blp.route('/<int:team_id>/update/<string:name>', methods=['GET', 'PATCH', 'PUT'])
-def update_team(team_id, name):
+@blp.route('/<int:team_id>/update', methods=['GET', 'PATCH', 'PUT'])
+def update_team(team_id):
     """
-    Uodates the team with the given id
+    Updates the team with the given id
     :param id: id of the team to be updated
-    :param name: name of the user to be updated
     :return: updated team
     """
     from database import Team
@@ -89,14 +95,48 @@ def update_team(team_id, name):
     # Get the team that is goig to be updated
     stmt = select(Team).where(Team.id == team_id)
     res = db_session.execute(statement=stmt)
-    if res:
-        team = res.fetchall()[0][0]
-    # Once we've got the team, we can proceed to the update
-    team.name = name
-    # We save the changes
-    db_session.commit()
-    team_dict = {
+    aux = res.fetchall()
+    if aux != []:
+        team = aux[0][0]
+        # Once we've got the team, we can proceed to the update
+        team_data = request.json
+        team.name = team_data.get('name')
+        # We save the changes
+        db_session.commit()
+        team_dict = {
+            'id': team.id,
+            'name': team.name,
+            'members': team.members
+        }
+    else:
+        team_dict = {}
+    return jsonify(team_dict)
+
+
+@blp.route('/<int:team_id>/remove', methods=['GET', 'DELETE'])
+def delete_team(team_id):
+    """
+    Returns the deleted team indentified by the given id
+    :param id: id of the team to be deleted
+    :return: deleted team identified by the given id
+    """
+    from database import Team
+    from app import db_session
+    # Get the team that is goig to be updated
+    stmt = select(Team).where(Team.id == team_id)
+    res = db_session.execute(statement=stmt)
+    res = res.fetchall()   # IMPORTANTE: Primero obtenemos la lista y luego se comprueba si está vacia o no
+    if res != []: 
+        team = res[0][0]             
+        team_dict = {
         'id': team.id,
         'name': team.name,
-    }
+        'members': team.members
+        }
+        # Delete the team
+        db_session.delete(team)
+        db_session.commit()
+    else:
+        team_dict={}
+
     return jsonify(team_dict)

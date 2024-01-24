@@ -21,6 +21,8 @@ api = Api(app)
 db.init_app(app)
 # create the database
 with app.app_context():
+    # To delete all:  (uncomment the following line). WARNNING: You will lose ALL the data
+    # db.drop_all()
     db.create_all()
     from sqlalchemy import create_engine
     engine = create_engine("sqlite://", echo=True)
