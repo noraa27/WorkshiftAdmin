@@ -8,3 +8,15 @@ curl -X POST "http://localhost:5000/api/user/new" -H "Content-Type: application/
     "phone": "123456789",
     "account_status": 1
 }'
+
+
+curl -X PUT "http://localhost:5000/api/user/1/update" -H "Content-Type: application/json" -d '{
+    "dni": "00000000C",
+    "name": "pepe",
+    "last_name": "pepi",
+    "date_of_birth": "22/08/1998",
+    "mail": "pepe@mail.com",
+    "password": "secret",
+    "phone": "123456789",
+    "account_status": 1
+}'

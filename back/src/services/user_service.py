@@ -61,7 +61,6 @@ def all_users():
     return usersDict
 
 @blp.route('/new', methods=['POST', 'GET'])
-# @blp.arguments(UserCreateSchema)
 def insert_user():
     """
     Add a new user to the application
@@ -101,7 +100,7 @@ def insert_user():
     return jsonify({'user': user_dict})
 
 @blp.route('/<int:user_id>/update', methods=['GET', 'PATCH', 'PUT'])
-def update_user(user_id, user_data):
+def update_user(user_id):
     """
     Returns the user with the given id
     :param id: id of the user to be returned
@@ -115,25 +114,30 @@ def update_user(user_id, user_data):
     # Get the user that is goig to be updated
     stmt = select(User).where(User.id == user_id)
     res = db_session.execute(statement=stmt)
-    user = res.fetchall()[0][0]
-    # Once we've got the user data, we can proceed to the update
-    user_data = request.json
-    user.name = user_data.get('name')
-    user.dni = user_data.get('dni')
-    user.last_name = user_data.get('last_name')
-    user.date_of_birth = user_data.get('date_of_birth')
-    user.mail = user_data.get('mail')
-    user.password = user_data.get('password')    
-    user.phone = user_data.get('phone')
-    user.team_id = user_data.get('team_id')
-    # We save the changes
-    db_session.commit()
-    user_dict = {
-        'id': user.id,
-        'name': user.name,
-        'last_name': user.last_name,
-        'password': user.password
-    }
+    print(res)
+    user = res.fetchall()
+    if user != []:
+        user = user[0][0]
+        # Once we've got the user data, we can proceed to the update
+        user_data = request.json
+        user.name = user_data.get('name')
+        user.dni = user_data.get('dni')
+        user.last_name = user_data.get('last_name')
+        user.date_of_birth = user_data.get('date_of_birth')
+        user.mail = user_data.get('mail')
+        user.password = user_data.get('password')    
+        user.phone = user_data.get('phone')
+        user.team_id = user_data.get('team_id')
+        # We save the changes
+        db_session.commit()
+        user_dict = {
+            'id': user.id,
+            'name': user.name,
+            'last_name': user.last_name,
+            'password': user.password
+        }
+    else:
+        user_dict = {}
     return jsonify(user_dict)
 
 
