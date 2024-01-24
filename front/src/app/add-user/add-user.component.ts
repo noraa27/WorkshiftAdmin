@@ -25,7 +25,12 @@ export class AddUserComponent implements OnInit{
   ){
     this.angForm = this.fb.group({
 
-      name: ['', Validators.required]
+      name: ['', Validators.required],
+      lastName: ['', Validators.required],
+      dni: ['', Validators.required],
+      dateOfBirth: ['', Validators.required],
+      mail: ['', Validators.required],
+      phone: ['', Validators.required]
 
     })
   }
@@ -35,7 +40,8 @@ export class AddUserComponent implements OnInit{
   }
 
   postdata(form:any){
-    this.userService.addUser(this.angForm.value.name).
+    this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, 
+      this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.mail, this.angForm.value.phone).
     pipe(first())
     .subscribe( data => {
         this.route.navigate(['list-users']);

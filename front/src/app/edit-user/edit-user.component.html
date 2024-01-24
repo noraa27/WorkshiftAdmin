@@ -1,12 +1,36 @@
 <div class="container extra_container">
     <div class="row">
-       <div class="md-col-12"> Add User</div>
-    </div>    
-    <form  [formGroup]="angForm" (ngSubmit)="editData(angForm)" autocomplete="off">
-    <input type="hidden" name="id" formControlName="id">
+       <strong><br><div class="md-col-12"> Add User</div><br></strong>
+    </div>   
+    <form  [formGroup]="angForm" (ngSubmit)="editData(angForm)" autocomplete="on">
         <div class="row">
-            <div class="col-md-6">User name</div>
+            <div class="col-md-6">Name</div>
             <div class="col-md-6"><input type="text" class="form-control" name="name" id="name" formControlName="name"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Last name</div>
+            <div class="col-md-6"><input type="text" class="form-control" name="lastName" id="lastName" formControlName="lastName"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">DNI</div>
+            <div class="col-md-6"><input type="text" class="form-control" name="dni" id="dni" formControlName="dni"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Date of birth</div>
+            <div class="col-md-6"><input type="date" class="form-control" name="dateOfBirth" id="dateOfBirth" formControlName="dateOfBirth"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Mail</div>
+            <div class="col-md-6"><input type="email" class="form-control" name="mail" id="mail" formControlName="mail"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Phone</div>
+            <div class="col-md-6"><input type="phone" class="form-control" name="phone" id="phone" formControlName="phone"></div>
         </div>
 
         <div class="row">

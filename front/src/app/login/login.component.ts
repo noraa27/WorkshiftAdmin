@@ -36,12 +36,13 @@ export class LoginComponent implements OnInit, OnDestroy {
       // private authService: AuthService,
       private route: ActivatedRoute,
       private inj: Injector,
-      private matDialog: MatDialog
+      private matDialog: MatDialog, 
+      private fb: FormBuilder
     ) {
-      this.loginForm = new FormGroup({
+      this.loginForm = this.fb.group({
         email: new FormControl('', Validators.required),
         password: new FormControl('', Validators.required),
-        remember: new FormControl(true, Validators.required)
+        remember: [false]
       });
     }
   

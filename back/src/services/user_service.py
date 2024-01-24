@@ -22,20 +22,22 @@ def insert_user():
     Add a new user to the application
     :return: insertes user 
     """
-    from database import User, Team
+    from database import User, Team, AccountStatus
     from app import db_session
     # Create a new user instance
     user = User()
     # Get the data to be inserted
     user_data = request.json
+    print(user_data)
     # Asign the data
     user.name = user_data.get('name')
     user.dni = user_data.get('dni')
-    user.last_name = user_data.get('last_name')
-    user.date_of_birth = user_data.get('date_of_birth')
+    user.last_name = user_data.get('lastName')
+    user.date_of_birth = user_data.get('dateOfBirth')
     user.mail = user_data.get('mail')
-    user.password = user_data.get('password')    
+    user.password = "xxx"    
     user.phone = user_data.get('phone')
+    user.account_status = "ACTIVATED"
     #Get the team
     stmt = select(Team).where(Team.id == 1)
     res = db_session.execute(statement=stmt)
@@ -55,8 +57,7 @@ def insert_user():
         'mail': user.mail,
         'password': user.password,
         'phone': user.phone,
-        'teams': user.teams,
-        'account_status': user.account_status
+        'teams': user.teams
     }
     return jsonify({'user': user_dict})
 
@@ -82,7 +83,6 @@ def get_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': user.account_status,
             'teams': user.teams
         }
     else: 
@@ -109,7 +109,6 @@ def all_users():
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': user.account_status,
             'teams': user.teams
             }
             usersDict.append(user_dict)
@@ -134,10 +133,10 @@ def update_user(user_id):
         user_data = request.json
         user.name = user_data.get('name')
         user.dni = user_data.get('dni')
-        user.last_name = user_data.get('last_name')
-        user.date_of_birth = user_data.get('date_of_birth')
+        user.last_name = user_data.get('lastName')
+        user.date_of_birth = user_data.get('dateOfBirth')
         user.mail = user_data.get('mail')
-        user.password = user_data.get('password')    
+        user.password = "xxx" 
         user.phone = user_data.get('phone')
         # We save the changes
         db_session.commit()
@@ -149,8 +148,7 @@ def update_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': user.account_status,
-            'team_id': user.team_id
+            'account_status': "ACTIVATED"
         }
     else:
         user_dict = {}
@@ -180,8 +178,7 @@ def delete_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': user.account_status,
-            'team_id': user.team_id
+            'account_status': "DISABLED"
         }
         # Delete the user
         db_session.delete(user)

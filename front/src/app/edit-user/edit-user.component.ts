@@ -33,7 +33,12 @@ export class EditUserComponent implements OnInit{
     this.angForm = this.fb.group({
       
       id: [''],
-      name: ['', Validators.required]
+      name: ['', Validators.required],
+      lastName: ['', Validators.required],
+      dni: ['', Validators.required],
+      dateOfBirth: ['', Validators.required],
+      mail: ['', Validators.required],
+      phone: ['', Validators.required]
 
     })
 
@@ -52,8 +57,6 @@ export class EditUserComponent implements OnInit{
      (res:any) => {
       this.user = res;
       this.angForm.patchValue(this.user)
-      // console.log("hola")
-      // console.log(this.user.name);
      },
      (err) => {
         this.error = err;
@@ -62,13 +65,13 @@ export class EditUserComponent implements OnInit{
   }
 
   editData(angForm:any){
-    // console.log("hola " + angForm.value.id)
-    this.userService.updateUser(angForm.value)
+    console.log(this.user.id)
+    this.userService.updateUser(this.user.id, this.angForm.value.name,
+      this.angForm.value.lastName, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.mail, this.angForm.value.phone)
     .subscribe(
       (res: any) => {
         this.user = res;
         this.success = 'Updated successfully';
-        // console.log(this.user)
         this.route.navigate(['/list-users'])
       },
       (err: any) => this.error = err

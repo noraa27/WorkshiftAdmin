@@ -5,7 +5,6 @@ from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum, Tabl
 from sqlalchemy.orm import DeclarativeBase
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship
-# from marshmallow import fields, Schema
 
 class Base(DeclarativeBase):
   pass
