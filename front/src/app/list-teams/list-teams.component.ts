@@ -22,6 +22,7 @@ export class ListTeamsComponent implements OnInit{
     this.teamService.listTeams()
     .subscribe((data: any) => {
        this.teams = data
+       console.log(this.teams)
     });
   }
 

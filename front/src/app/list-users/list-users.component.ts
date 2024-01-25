@@ -26,6 +26,7 @@ export class ListUsersComponent implements OnInit{
     this.UsersService.listUsers()
     .subscribe((data: any) => {
        this.users = data
+       console.log(data)
     });
   }
   

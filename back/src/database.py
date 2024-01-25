@@ -21,15 +21,16 @@ class Team(db.Model):
     name = Column(String(255), nullable=False)
     members = relationship('User', secondary='user_team_association', back_populates='teams')
 
-    def to_dict(team):
+    def members_to_dict(team):
         members_names = []
         for user in team.members:
             members_names.append(user.name + " " + user.last_name)
         return {
-            'id': team.id,
-            'name': team.name,
             'members': members_names
         }
+
+    def to_str(team):
+        return team.name
 
 class AccountStatus(PythonEnum):
     # Possible status for an user account
@@ -48,6 +49,19 @@ class User(db.Model):
     phone = Column(String(15), nullable=False)
     account_status = Column(Enum(AccountStatus))
     teams = relationship('Team', secondary='user_team_association', back_populates='members')
+
+    def get_teams(id):
+        from sqlalchemy import select
+        from app import db_session
+        stmt = select(User).where(User.id == id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        teams_dicts = []
+        if aux != []:         
+            user = aux[0][0]            
+            for team in user.teams:
+                teams_dicts.append(Team.to_str(team))    
+        return teams_dicts
 
 # Association Table
 class user_team_association(db.Model): 

@@ -6,6 +6,7 @@
         <th>DNI</th>
         <th>Date of birth</th>
         <th>Mail</th>
+        <th>Teams</th>
         <th>Action</th>
     </thead>
 
@@ -16,6 +17,7 @@
             <td>{{user.dni}}</td>
             <td>{{user.date_of_birth}}</td>
             <td>{{user.mail}}</td>
+            <td>{{user.teams}}</td>
             <td> 
                 <a [routerLink]="['/edit-user/', user.id]">EDIT</a>    |
                 <button (click)="deleteUser(user.id)">Delete</button>

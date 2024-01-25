@@ -2,12 +2,14 @@
     <table class="table">
         <thead>
             <th>Name</th>
+            <th>Members</th>
             <th>Action</th>
         </thead>
     
         <tbody>
             <tr *ngFor="let team of teams">
                 <td>{{team.name}}</td>
+                <td>{{team.members.members}}</td>
                 <td> 
                     <a [routerLink]="['/edit-team/', team.id]">EDIT</a>    |
                     <button (click)="deleteTeam(team.id)">Delete</button>

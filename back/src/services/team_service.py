@@ -35,7 +35,8 @@ def insert_team():
     db_session.commit()
     team_dict = {
         'id': team.id,
-        'name': team.name
+        'name': team.name,
+        'members': []
     }
     return jsonify(team_dict)
 
@@ -56,7 +57,7 @@ def get_team(team_id):
         team_dict = {
             'id': team.id,
             'name': team.name,
-            'members': team.members
+            'members': Team.members_to_dict(team)
         }
     else: 
         team_dict = {}
@@ -77,7 +78,7 @@ def all_teams():
             team_dict = {
             'id': team.id,
             'name': team.name,
-            'members': team.members
+            'members': Team.members_to_dict(team)
             }
             teamsDict.append(team_dict)
     return jsonify(teamsDict)
@@ -106,7 +107,7 @@ def update_team(team_id):
         team_dict = {
             'id': team.id,
             'name': team.name,
-            'members': team.members
+            'members': Team.members_to_dict(team)
         }
     else:
         team_dict = {}
@@ -131,7 +132,7 @@ def delete_team(team_id):
         team_dict = {
         'id': team.id,
         'name': team.name,
-        'members': team.members
+        'members': Team.members_to_dict(team)
         }
         # Delete the team
         db_session.delete(team)

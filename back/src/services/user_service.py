@@ -58,7 +58,7 @@ def insert_user():
         'mail': user.mail,
         'password': user.password,
         'phone': user.phone,
-        'teams': team_dict
+        'teams': User.get_teams(user.id)
     }
     return jsonify({'user': user_dict})
 
@@ -84,8 +84,9 @@ def get_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'teams': user.teams
+            'teams': User.get_teams(user.id)
         }
+        print(User.get_teams(user_id))
     else: 
         user_dict = {}
     return jsonify(user_dict)
@@ -97,9 +98,18 @@ def all_users():
     Returns all the users added to the database
     :return: user with the given id
     """
-    from database import User
+    from database import User, Team
+    from app import db_session
     users = User.query.all()
     usersDict = []
+    #Get the team
+    # stmt = select(Team).where(Team.user_id == user.id)
+    # res = db_session.execute(statement=stmt)
+    # # aux = res.fetchall()
+    # if aux != []:         
+    #     team = aux[0][0]
+    #     user.teams.append(team)
+    #     team_dict = Team.to_dict(team)
     if users != []:
         for user in users:
             user_dict = {
@@ -110,7 +120,7 @@ def all_users():
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'teams': user.teams
+            'teams': User.get_teams(user.id)
             }
             usersDict.append(user_dict)
     return jsonify(usersDict)
@@ -149,14 +159,15 @@ def update_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': "ACTIVATED"
+            'account_status': "ACTIVATED",
+            'teams': User.get_teams(user.id)
         }
         print(user_dict)
     else:
         user_dict = {}
     return jsonify(user_dict)
 
-
+#  UPDATE
 @blp.route('/<int:user_id>/remove', methods=['GET', 'DELETE'])
 def delete_user(user_id):
     """
@@ -180,7 +191,8 @@ def delete_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': "DISABLED"
+            'account_status': "DISABLED",
+            'teams': User.get_teams(user.id)
         }
         # Delete the user
         db_session.delete(user)
