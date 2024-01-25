@@ -30,16 +30,16 @@ def insert_wks():
     wks_data = request.json
     # Asign the data
     wks.name = wks_data.get('name')
-    wks.starting_hour = wks_data.get('starting_hour')
-    wks.ending_hour = wks_data.get('ending_hour')
+    wks.starting_hour = wks_data.get('startingHour')
+    wks.ending_hour = wks_data.get('endingHour')
     # Add the new workshift to the database
     db_session.add(wks)
     db_session.commit()
     wks_dict = {
         'id': wks.id,
         'name': wks.name,
-        'starting_hour': wks.starting_hour,
-        'ending_hour': wks.ending_hour
+        'starting_hour': str(wks.starting_hour),
+        'ending_hour': str(wks.ending_hour)
     }
     return jsonify(wks_dict)
 
@@ -60,8 +60,8 @@ def get_wks(wks_id):
         wks_dict = {
             'id': wks.id,
             'name': wks.name,
-            'starting_hour': wks.starting_hour,
-            'ending_hour': wks.ending_hour
+            'starting_hour': str(wks.starting_hour),
+            'ending_hour': str(wks.ending_hour)
         }
     else:
         wks_dict = {}
@@ -82,8 +82,8 @@ def all_workshifts():
             wks_dict = {
             'id': wks.id,
             'name': wks.name,
-            'starting_hour': wks.starting_hour,
-            'ending_hour': wks.ending_hour
+            'starting_hour': str(wks.starting_hour),
+            'ending_hour': str(wks.ending_hour)
             }
             wksDict.append(wks_dict)
     return wksDict
@@ -107,15 +107,15 @@ def update_wks(wks_id):
         wks_data = request.json 
         # Once we've got the team, we can proceed to the update
         wks.name = wks_data.get('name')
-        wks.starting_hour = wks_data.get('starting_hour')
-        wks.ending_hour = wks_data.get('ending_hour')
+        wks.starting_hour = wks_data.get('startingHour')
+        wks.ending_hour = wks_data.get('endingHour')
         # We save the changes
         db_session.commit()
         wks_dict = {
             'id': wks.id,
             'name': wks.name,
-            'starting_hour': wks.starting_hour,
-            'ending_hour': wks.ending_hour
+            'starting_hour': str(wks.starting_hour),
+            'ending_hour': str(wks.ending_hour)
         }
     else:
         wks_dict = {}
@@ -140,8 +140,8 @@ def delete_wks(wks_id):
         wks_dict = {
         'id': wks.id,
         'name': wks.name,
-        'starting_hour': wks.starting_hour,
-        'ending_hour': wks.ending_hour
+        'starting_hour': str(wks.starting_hour),
+        'ending_hour': str(wks.ending_hour)
         }
         # Delete the user
         db_session.delete(wks)

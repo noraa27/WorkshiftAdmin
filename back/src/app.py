@@ -1,6 +1,6 @@
-from flask import Blueprint, Flask
+from flask import Flask
 from flask_restful import Api
-from database import User, db
+from database import db
 from flask_cors import CORS, cross_origin
 
 from services import (

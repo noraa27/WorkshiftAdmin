@@ -1,7 +1,6 @@
 from enum import Enum as PythonEnum
-from typing import List
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum, Table
+from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum, Table, Time
 from sqlalchemy.orm import DeclarativeBase
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship
@@ -21,6 +20,16 @@ class Team(db.Model):
     id = Column(Integer, primary_key=True)
     name = Column(String(255), nullable=False)
     members = relationship('User', secondary='user_team_association', back_populates='teams')
+
+    def to_dict(team):
+        members_names = []
+        for user in team.members:
+            members_names.append(user.name + " " + user.last_name)
+        return {
+            'id': team.id,
+            'name': team.name,
+            'members': members_names
+        }
 
 class AccountStatus(PythonEnum):
     # Possible status for an user account
@@ -51,9 +60,8 @@ class Workshift(db.Model):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id')) 
     name = Column(String(255), nullable=False)
-    starting_hour = Column(DateTime)
-    ending_hour = Column(DateTime)
-
+    starting_hour = Column(Time)
+    ending_hour = Column(Time)
 
 class Holiday(db.Model):
     __tablename__ = 'holidays'

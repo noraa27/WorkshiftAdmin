@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing'
-import { UsersService } from './users.service';
+import { UsersService } from '../services/users.service';
 
 describe('UsersService', () => {
   let httpClient: HttpClient;

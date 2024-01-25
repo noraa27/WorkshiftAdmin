@@ -1,6 +1,6 @@
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { UsersService } from './../users.service';
-import { Component, OnInit } from '@angular/core';
+import { UsersService } from '../../services/users.service';
+import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Router } from '@angular/router';
@@ -14,7 +14,7 @@ import { first } from 'rxjs';
   styleUrl: './add-user.component.css',
   providers: [UsersService]
 })
-export class AddUserComponent implements OnInit{
+export class AddUserComponent{
   angForm : FormGroup;
 
   constructor(
@@ -35,10 +35,6 @@ export class AddUserComponent implements OnInit{
     })
   }
 
-  ngOnInit(): void {
-    
-  }
-
   postdata(form:any){
     this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, 
       this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.mail, this.angForm.value.phone).
@@ -49,9 +45,7 @@ export class AddUserComponent implements OnInit{
     error => {
   
     });
-    // console.log("Hello from user form")
-    console.log(this.angForm.value.name)
 
-  }
+  } 
 
 }

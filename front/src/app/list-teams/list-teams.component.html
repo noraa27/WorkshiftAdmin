@@ -1,0 +1,20 @@
+<div class="container">
+    <table class="table">
+        <thead>
+            <th>Name</th>
+            <th>Action</th>
+        </thead>
+    
+        <tbody>
+            <tr *ngFor="let team of teams">
+                <td>{{team.name}}</td>
+                <td> 
+                    <a [routerLink]="['/edit-team/', team.id]">EDIT</a>    |
+                    <button (click)="deleteTeam(team.id)">Delete</button>
+                </td>
+            </tr>
+            <tr><button (click)="addTeam()">ADD NEW TEAM</button></tr>    
+        </tbody>
+        
+    </table>
+    </div>

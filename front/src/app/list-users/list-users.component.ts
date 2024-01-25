@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import { first } from 'rxjs';
-import { UsersService } from './../users.service';
+import { UsersService } from '../../services/users.service';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { HttpClientModule } from '@angular/common/http';
 import { NgFor } from '@angular/common';
@@ -33,9 +33,6 @@ export class ListUsersComponent implements OnInit{
   {
     this.UsersService.deleteUser(userId)
     .subscribe(data => {
-        // this.route.navigate(['list-users']);
-        // this.users = this.users.filter((u: any) => u !== userId);
-        // console.log(this.users)
         setTimeout(() => {
           this.UsersService.listUsers()
           .subscribe((data:any) => {

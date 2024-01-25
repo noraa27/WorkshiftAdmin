@@ -13,7 +13,6 @@ export class UsersService {
   constructor(private httpClient: HttpClient) { }
 
   public addUser(name: any, lastName: any, dni: any, dateOfBirth: any, mail: any, phone: any){
-    console.log(name,lastName,dni,dateOfBirth,mail,phone)
     return this.httpClient.post<any>(this.baseUrl+"new", {name,lastName,dni,dateOfBirth,mail,phone}).pipe(map((User:any) => {
         return User;
     }));
@@ -25,8 +24,6 @@ export class UsersService {
 
   deleteUser(userId: any)
   {
-    // const params = new HttpParams().set('id', userId)
-    // console.log('AA'+userId);
     return this.httpClient.delete(this.baseUrl+userId+'/remove');    
   }
 
@@ -36,7 +33,6 @@ export class UsersService {
   }
 
   updateUser(userID: any, name: any, lastName: any, dni: any, dateOfBirth: any, mail: any, phone: any){
-    // console.log('AA' + user.id)
     return this.httpClient.put<User>(this.baseUrl+userID+'/update', {name, lastName, dni, dateOfBirth, mail, phone});
   }
 

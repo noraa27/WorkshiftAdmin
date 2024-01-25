@@ -22,7 +22,7 @@ def insert_user():
     Add a new user to the application
     :return: insertes user 
     """
-    from database import User, Team, AccountStatus
+    from database import User, Team
     from app import db_session
     # Create a new user instance
     user = User()
@@ -42,9 +42,10 @@ def insert_user():
     stmt = select(Team).where(Team.id == 1)
     res = db_session.execute(statement=stmt)
     aux = res.fetchall()
-    if aux != []: 
+    if aux != []:         
         team = aux[0][0]
-        user.teams.add(team)
+        user.teams.append(team)
+        team_dict = Team.to_dict(team)
     # Add the new user to the database
     db_session.add(user)
     db_session.commit()
@@ -57,7 +58,7 @@ def insert_user():
         'mail': user.mail,
         'password': user.password,
         'phone': user.phone,
-        'teams': user.teams
+        'teams': team_dict
     }
     return jsonify({'user': user_dict})
 
@@ -150,6 +151,7 @@ def update_user(user_id):
             'phone': user.phone,
             'account_status': "ACTIVATED"
         }
+        print(user_dict)
     else:
         user_dict = {}
     return jsonify(user_dict)

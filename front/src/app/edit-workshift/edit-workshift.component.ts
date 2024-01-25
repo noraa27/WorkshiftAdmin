@@ -1,0 +1,76 @@
+import { HttpClientModule } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
+import { WorkshiftService } from '../../services/workshift.service';
+
+@Component({
+  selector: 'app-edit-workshift',
+  standalone: true,
+  imports: [ReactiveFormsModule, FormsModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
+  templateUrl: './edit-workshift.component.html',
+  styleUrl: './edit-workshift.component.css',
+  providers: [WorkshiftService]
+})
+export class EditWorkshiftComponent implements OnInit{
+
+  angForm : FormGroup;
+  crd: any;
+  error: any;
+  subscription: any;
+  workshift: any;
+  id: any;
+  success: any;
+
+  constructor(
+    private fb: FormBuilder,
+    private route: Router,
+    private workshiftService:  WorkshiftService,
+    private activateRoute: ActivatedRoute
+  ){
+    
+    this.angForm = this.fb.group({
+      
+      id: [''],
+      name: ['', Validators.required],
+      startingHour: ['', Validators.required],
+      endingHour: ['', Validators.required],
+    })
+
+    this.subscription = this.activateRoute.paramMap
+    .subscribe(params => {
+      this.id = params.get('id');
+    })
+  }
+
+  ngOnInit(): void {
+    this.getWorkshift(this.id)
+  }
+
+  getWorkshift(id: number): void{
+    this.workshiftService.getWorkshiftById(id).subscribe(
+     (res:any) => {
+      this.workshift = res;
+      this.angForm.patchValue(this.workshift)
+     },
+     (err) => {
+        this.error = err;
+     }
+    );
+  }
+
+  editData(angForm:any){
+    this.workshiftService.updateWorkshift(this.workshift.id, this.angForm.value.name,
+      this.angForm.value.startingHour, this.angForm.value.endingHour)
+    .subscribe(
+      (res: any) => {
+        this.workshift = res;
+        this.success = 'Updated successfully';
+        this.route.navigate(['/list-workshifts'])
+      },
+      (err: any) => this.error = err
+    );
+  }
+
+}

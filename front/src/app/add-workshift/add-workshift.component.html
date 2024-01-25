@@ -1,0 +1,27 @@
+<div class="container extra_container">
+    <div class="row">
+       <strong><br><div class="md-col-12"> Add Workshift</div><br></strong>
+    </div>   
+    <form  [formGroup]="angForm" (ngSubmit)="postdata(angForm)" autocomplete="off">
+        <div class="row">
+            <div class="col-md-6">Name</div>
+            <div class="col-md-6"><input type="text" class="form-control" name="name" id="name" formControlName="name"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Starting hour</div>
+            <div class="col-md-6"><input type="time" class="form-control" name="starting_hour" id="starting_hour" formControlName="startingHour"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Ending hour</div>
+            <div class="col-md-6"><input type="time" class="form-control" name="ending_hour" id="ending_hour" formControlName="endingHour"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6"><input type="submit" class="btn btn-warning" name="submit"></div>
+        </div>
+    </form>
+
+</div>
+<!-- #form="ngForm" -->

@@ -1,5 +1,5 @@
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { UsersService } from './../users.service';
+import { UsersService } from '../../services/users.service';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
@@ -65,7 +65,6 @@ export class EditUserComponent implements OnInit{
   }
 
   editData(angForm:any){
-    console.log(this.user.id)
     this.userService.updateUser(this.user.id, this.angForm.value.name,
       this.angForm.value.lastName, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.mail, this.angForm.value.phone)
     .subscribe(

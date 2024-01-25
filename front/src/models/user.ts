@@ -1,4 +1,4 @@
-import { autoserializeAs, autoserializeAsArray, deserializeAs, serializeAs } from 'dcerialize';
+import { autoserializeAs } from 'dcerialize';
 
 export class User{
    /**
