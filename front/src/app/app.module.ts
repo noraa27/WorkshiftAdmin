@@ -15,6 +15,7 @@ import {Component} from '@angular/core';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
+import { ToastrModule } from 'ngx-toastr';
 
 @NgModule({
     declarations: [
@@ -36,6 +37,7 @@ import {MatMenuModule} from '@angular/material/menu';
         MatButtonModule,
         MatToolbarModule,
         MatMenuModule,
+        ToastrModule
     ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     providers: [HttpClientModule, HttpClient, UsersService],

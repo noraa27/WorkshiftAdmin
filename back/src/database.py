@@ -1,6 +1,7 @@
+from audioop import error
 from enum import Enum as PythonEnum
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum, Table, Time
+from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum, Time, select
 from sqlalchemy.orm import DeclarativeBase
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship
@@ -21,16 +22,54 @@ class Team(db.Model):
     name = Column(String(255), nullable=False)
     members = relationship('User', secondary='user_team_association', back_populates='teams')
 
-    def members_to_dict(team):
+    def get_team_by_id(id):
+        from app import db_session
+        stmt = select(Team).where(Team.id == id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []: 
+            team = aux[0][0]
+        else: team = None
+        return team
+        
+
+    def members_to_dict(id):
+        team = Team.get_team_by_id(id)
         members_names = []
-        for user in team.members:
-            members_names.append(user.name + " " + user.last_name)
+        if team != None:
+            for user in team.members:
+                members_names.append(user.name + " " + user.last_name)
+        else:
+            error("No existe el team")
         return {
             'members': members_names
         }
 
-    def to_str(team):
-        return team.name
+    def to_str(id):
+        team = Team.get_team_by_id(id)
+        str = ""
+        if team != None:
+            str = team.name
+        else: 
+            error("No existe el team")
+        return str
+    
+    # Returns True if the user identifued by useer_id is member of the team identified by team_id
+    def is_member(team_id, user_id):  
+        team = Team.get_team_by_id(team_id)
+        is_member = False
+        if team != None:
+            for member in team.members:
+                if(member.id == user_id):
+                    is_member = True
+        return is_member
+    
+
+    def delete_member(team_id, user_id):
+        from app import db_session
+        Team.get_team_by_id(team_id).members.remove(User.get_user_by_id(user_id))
+        # Save changes to the database
+        db_session.commit()
 
 class AccountStatus(PythonEnum):
     # Possible status for an user account
@@ -51,17 +90,29 @@ class User(db.Model):
     teams = relationship('Team', secondary='user_team_association', back_populates='members')
 
     def get_teams(id):
-        from sqlalchemy import select
+        user = User.get_user_by_id(id)   
+        teams_dicts = [] 
+        if user != None:    
+            for team in user.teams:
+                teams_dicts.append(Team.to_str(team.id))    
+        return teams_dicts
+    
+
+    def get_user_by_id(id):
         from app import db_session
         stmt = select(User).where(User.id == id)
         res = db_session.execute(statement=stmt)
         aux = res.fetchall()
-        teams_dicts = []
-        if aux != []:         
-            user = aux[0][0]            
-            for team in user.teams:
-                teams_dicts.append(Team.to_str(team))    
-        return teams_dicts
+        if aux != []: 
+            user = aux[0][0]
+        else: user = None
+        return user
+    
+
+    def delete_user_from_teams(user_id):
+        user = User.get_user_by_id(id)
+        for team in user.teams:
+            Team.delete_member(team.id, id)
 
 # Association Table
 class user_team_association(db.Model): 

@@ -1,3 +1,4 @@
+from audioop import error
 import json
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import set_access_cookies, create_access_token
@@ -49,18 +50,16 @@ def get_team(team_id):
     from database import Team, db
     from app import db_session
     from sqlalchemy import select
-    stmt = select(Team).where(Team.id == team_id)
-    res = db_session.execute(statement=stmt)
-    aux = res.fetchall()
-    if aux != []: 
-        team = aux[0][0]
+    team = Team.get_team_by_id(team_id)
+    team_dict = {}
+    if team:
         team_dict = {
             'id': team.id,
             'name': team.name,
             'members': Team.members_to_dict(team)
         }
     else: 
-        team_dict = {}
+        print("Error: Team doesn't exist")
     return jsonify(team_dict)
 
 
@@ -78,7 +77,7 @@ def all_teams():
             team_dict = {
             'id': team.id,
             'name': team.name,
-            'members': Team.members_to_dict(team)
+            'members': Team.members_to_dict(team.id)
             }
             teamsDict.append(team_dict)
     return jsonify(teamsDict)
@@ -94,11 +93,9 @@ def update_team(team_id):
     from database import Team
     from app import db_session
     # Get the team that is goig to be updated
-    stmt = select(Team).where(Team.id == team_id)
-    res = db_session.execute(statement=stmt)
-    aux = res.fetchall()
-    if aux != []:
-        team = aux[0][0]
+    team = Team.get_team_by_id(team_id)
+    team_dict = {}
+    if team:
         # Once we've got the team, we can proceed to the update
         team_data = request.json
         team.name = team_data.get('name')
@@ -107,10 +104,10 @@ def update_team(team_id):
         team_dict = {
             'id': team.id,
             'name': team.name,
-            'members': Team.members_to_dict(team)
+            'members': Team.members_to_dict(team.id)
         }
     else:
-        team_dict = {}
+        print("Error: Team doesn't exist")
     return jsonify(team_dict)
 
 
@@ -124,11 +121,9 @@ def delete_team(team_id):
     from database import Team
     from app import db_session
     # Get the team that is goig to be updated
-    stmt = select(Team).where(Team.id == team_id)
-    res = db_session.execute(statement=stmt)
-    res = res.fetchall()   # IMPORTANTE: Primero obtenemos la lista y luego se comprueba si está vacia o no
-    if res != []: 
-        team = res[0][0]             
+    team = Team.get_team_by_id(team_id)
+    team_dict = {}
+    if team:             
         team_dict = {
         'id': team.id,
         'name': team.name,
@@ -138,6 +133,92 @@ def delete_team(team_id):
         db_session.delete(team)
         db_session.commit()
     else:
-        team_dict={}
+        print("Error: Team doesn't exist")
 
+    return jsonify(team_dict)
+
+
+@blp.route('<int:team_id>/insert_member/<int:user_id>', methods=['GET', 'POST'])
+def insert_member(team_id, user_id):
+    """
+    Adds a new member to the team
+    :return: created team
+    """
+    from database import Team, User
+    from app import db_session
+    team_dict = {}
+    # Get the team that is goig to be updated
+    team = Team.get_team_by_id(team_id)
+    if team:
+        user = User.get_user_by_id(user_id)
+        if user: 
+            team.members.append(user)      
+        else:
+            print("Error: no existe el usuario")
+        # Save the changes to the database
+        db_session.commit()
+        team_dict = {
+            'id': team.id,
+            'name': team.name,
+            'members': Team.members_to_dict(team_id)
+        }
+    else:
+        print("Error: no existe el equipo")
+    return jsonify(team_dict)
+
+
+@blp.route('<int:team_id>/delete_member/<int:user_id>', methods=['GET', 'POST'])
+def delete_member(team_id, user_id):
+    """
+    Adds a new member to the team
+    :return: created team
+    """
+    from database import Team, User
+    from app import db_session
+    team_dict = {}
+    # Get the team that is goig to be updated
+    team = Team.get_team_by_id(team_id)
+    if team:
+        if Team.is_member(team_id, user_id):
+            Team.delete_member(team_id, user_id)
+        else:
+            print("Error: el usuario no es miembro del equipo")
+        team_dict = {
+            'id': team.id,
+            'name': team.name,
+            'members': Team.members_to_dict(team_id)
+        }
+    else:
+        error("Error: no existe el equipo")
+    return jsonify(team_dict)
+
+
+@blp.route('<int:team_id_1>/move_member/<int:user_id>/to/<int:team_id_2>', methods=['GET', 'POST'])
+def move_member(team_id_1, user_id, team_id_2):
+    """
+    Adds a new member to the team
+    :return: created team
+    """
+    from database import Team, User
+    from app import db_session
+    team_dict = {}
+    # Get the team that is goig to be updated
+    source_team = Team.get_team_by_id(team_id_1)
+    destiny_team = Team.get_team_by_id(team_id_2)
+    if source_team and destiny_team:
+        if Team.is_member(team_id_1, user_id):
+            user = User.get_user_by_id(user_id)
+            source_team.members.remove(user)
+            destiny_team.members.append(user)
+            # Save the changes to the database
+            db_session.commit()
+        else:
+            print("Error: el usuario no es miembro del equipo")
+        team_dict = {
+            'id': destiny_team.id,
+            'name': destiny_team.name,
+            'members': Team.members_to_dict(team_id_2)
+        }
+    else:
+        error("Error: no existe el equipo")
     return jsonify(team_dict)
