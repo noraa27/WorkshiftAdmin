@@ -60,6 +60,35 @@ def insert_user():
     return jsonify({'user': user_dict})
 
 
+@blp.route('', methods=['GET', 'POST'])
+def get_user_by_name():
+    """
+    Returns all users in the database
+    """
+    from database import User, db
+    from app import db_session
+    from sqlalchemy import select
+    data = request.json 
+    name = data.get('name')
+    print(name)
+    user = User.get_user_by_name(name)
+    if user != None:      
+        user_dict = {
+            'id': user.id,
+            'dni': user.dni,
+            'name': user.name,
+            'last_name': user.last_name,
+            'date_of_birth': user.date_of_birth,
+            'mail': user.mail,
+            'phone': user.phone,
+            'teams': User.get_teams(user.id),
+            'password': user.password
+        }
+    else: 
+        user_dict = {}
+    return jsonify(user_dict)
+
+
 @blp.route('/<int:user_id>', methods=['GET'])
 def get_user(user_id):
     """
@@ -78,7 +107,8 @@ def get_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'teams': User.get_teams(user.id)
+            'teams': User.get_teams(user.id),
+            'password': user.password
         }
         print(User.get_teams(user_id))
     else: 
@@ -107,7 +137,8 @@ def all_users():
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
-            'account_status': str(user.account_status)
+            'account_status': str(user.account_status),
+            'password': user.password
             }
             usersDict.append(user_dict)
     return jsonify(usersDict)
@@ -173,7 +204,8 @@ def delete_user(user_id):
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': 'DISABLED'
+            'account_status': 'DISABLED',
+            'password': user.password
         }
         User.delete_user_from_teams(user_id)
         # Delete the user

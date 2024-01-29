@@ -52,3 +52,7 @@ curl -X PUT "http://localhost:5000/api/user/2/update" -H "Content-Type: applicat
     "phone": "123456780",
     "account_status": "ACTIVATED"
 }'
+
+curl -X GET "http://localhost:5000/api/user" -H "Content-Type: application/json" -d '{
+    "name": "Test"
+}'

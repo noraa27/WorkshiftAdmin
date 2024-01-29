@@ -108,6 +108,16 @@ class User(db.Model):
         else: user = None
         return user
     
+    def get_user_by_name(name):
+        from app import db_session
+        stmt = select(User).where(User.name == name)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []: 
+            user = aux[0][0]
+        else: user = None
+        return user
+    
 
     def delete_user_from_teams(user_id):
         user = User.get_user_by_id(id=user_id)

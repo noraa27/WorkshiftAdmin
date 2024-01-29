@@ -22,6 +22,7 @@
     "@angular/router": "^17.0.0",
     "dcerialize": "^3.6.8",
     "http": "^0.0.1-security",
+    "material": "^0.7.9",
     "ngx-toastr": "^18.0.0",
     "router": "^1.3.8",
     "rxjs": "~7.8.0",
