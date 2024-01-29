@@ -1,3 +1,4 @@
+from sre_parse import TYPE_FLAGS
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import set_access_cookies, create_access_token
 from flask_smorest import abort
@@ -39,13 +40,9 @@ def insert_user():
     user.phone = user_data.get('phone')
     user.account_status = "ACTIVATED"
     #Get the team
-    stmt = select(Team).where(Team.id == 1)
-    res = db_session.execute(statement=stmt)
-    aux = res.fetchall()
-    if aux != []:         
-        team = aux[0][0]
+    team = Team.get_team_by_id(id=1)
+    if team:         
         user.teams.append(team)
-        team_dict = Team.to_str(team)
     # Add the new user to the database
     db_session.add(user)
     db_session.commit()
@@ -109,7 +106,8 @@ def all_users():
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'teams': User.get_teams(user.id)
+            'teams': User.get_teams(user.id),
+            'account_status': str(user.account_status)
             }
             usersDict.append(user_dict)
     return jsonify(usersDict)
@@ -165,19 +163,21 @@ def delete_user(user_id):
     # Get the user that is goig to be deleted
     user = User.get_user_by_id(user_id)
     if user != None:         
+        user.account_status = 'DISABLED'
+        print(str(user.account_status))
         user_dict = {
-        'id': user.id,
+            'id': user.id,
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
-            'account_status': "DISABLED"
+            'account_status': 'DISABLED'
         }
         User.delete_user_from_teams(user_id)
         # Delete the user
-        db_session.delete(user)
+        # db_session.delete(user)
         db_session.commit()
     else:
         user_dict={}

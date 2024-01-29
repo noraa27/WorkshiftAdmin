@@ -52,11 +52,8 @@ def get_wks(wks_id):
     from database import Workshift
     from app import db_session
     from sqlalchemy import select
-    stmt = select(Workshift).where(Workshift.id == wks_id)
-    res = db_session.execute(statement=stmt)
-    aux = res.fetchall()
-    if aux != []: 
-        wks = aux[0][0]
+    wks = Workshift.get_workshift_by_id(wks_id)
+    if wks != []: 
         wks_dict = {
             'id': wks.id,
             'name': wks.name,
@@ -99,11 +96,8 @@ def update_wks(wks_id):
     from database import Workshift
     from app import db_session
     # Get the team that is goig to be updated
-    stmt = select(Workshift).where(Workshift.id == wks_id)
-    res = db_session.execute(statement=stmt)
-    aux = res.fetchall()
-    if aux:
-        wks = aux[0][0]
+    wks = Workshift.get_workshift_by_id(wks_id)
+    if wks:
         wks_data = request.json 
         # Once we've got the team, we can proceed to the update
         wks.name = wks_data.get('name')
@@ -131,12 +125,9 @@ def delete_wks(wks_id):
     """
     from database import Workshift
     from app import db_session
-    # Get the user that is goig to be updated
-    stmt = select(Workshift).where(Workshift.id == wks_id)
-    res = db_session.execute(statement=stmt)
-    res = res.fetchall()   # IMPORTANTE: Primero obtenemos la lista y luego se comprueba si está vacia o no
-    if res != []: 
-        wks = res[0][0]             
+    # Get the user that is goig to be deleted
+    wks = Workshift.get_workshift_by_id(wks_id)
+    if wks != None:           
         wks_dict = {
         'id': wks.id,
         'name': wks.name,

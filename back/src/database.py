@@ -110,9 +110,9 @@ class User(db.Model):
     
 
     def delete_user_from_teams(user_id):
-        user = User.get_user_by_id(id)
+        user = User.get_user_by_id(id=user_id)
         for team in user.teams:
-            Team.delete_member(team.id, id)
+            Team.delete_member(team.id, user_id)
 
 # Association Table
 class user_team_association(db.Model): 
@@ -128,12 +128,34 @@ class Workshift(db.Model):
     starting_hour = Column(Time)
     ending_hour = Column(Time)
 
+    def get_workshift_by_id(id):
+        from app import db_session
+        stmt = select(Workshift).where(Workshift.id == id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []: 
+            wks = aux[0][0]
+        else: wks = None
+        return wks
+    
+
 class Holiday(db.Model):
     __tablename__ = 'holidays'
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id'))
     start_date = Column(DateTime)
     end_date = Column(DateTime)
+
+
+    def get_holiday_by_id(id):
+        from app import db_session
+        stmt = select(Holiday).where(Holiday.id == id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []: 
+            holiday = aux[0][0]
+        else: holiday = None
+        return holiday
 
 
 # # Team Schema

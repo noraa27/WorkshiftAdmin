@@ -52,11 +52,8 @@ def get_holiday(holiday_id):
     from database import Holiday, db
     from app import db_session
     from sqlalchemy import select
-    stmt = select(Holiday).where(Holiday.id == holiday_id)
-    res = db_session.execute(statement=stmt)
-    aux = res.fetchall()
-    if aux != []: 
-        holiday = aux[0][0]
+    holiday = Holiday.get_holiday_by_id(holiday_id)
+    if holiday != None: 
         holiday_dict = {
             'id': holiday.id,
             'user_id': holiday.user_id,
@@ -99,12 +96,9 @@ def update_holiday(holiday_id):
     from database import Holiday
     from app import db_session
     # Get the team that is goig to be updated
-    stmt = select(Holiday).where(Holiday.id == holiday_id)
-    res = db_session.execute(statement=stmt)
-    aux = res.fetchall()
+    holiday = Holiday.get_holiday_by_id(holiday_id)
     holiday_data = request.json
-    if aux != []:
-        holiday = aux[0][0]
+    if holiday != None:
         # Once we've got the team, we can proceed to the update
         holiday.start_date = holiday_data.get('start_date')
         holiday.end_date = holiday_data.get('end_date')
@@ -129,12 +123,9 @@ def delete_holiday(holiday_id):
     """
     from database import Holiday
     from app import db_session
-    # Get the holiday that is goig to be updated
-    stmt = select(Holiday).where(Holiday.id == holiday_id)
-    res = db_session.execute(statement=stmt)
-    res = res.fetchall()   # IMPORTANTE: Primero obtenemos la lista y luego se comprueba si está vacia o no
-    if res != []: 
-        holiday = res[0][0]             
+    # Get the holiday that is goig to be deleted
+    holiday = Holiday.get_holiday_by_id(holiday_id)
+    if holiday != None:           
         holiday_dict = {
         'id': holiday.id,
         'start_date': holiday.start_date,
