@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import {MatCheckboxModule} from '@angular/material/checkbox';
 
 import { AuthService } from '../../services/auth.service';
 import { HttpClientModule } from '@angular/common/http';
@@ -16,7 +17,7 @@ import { HttpClientModule } from '@angular/common/http';
 @Component({
   selector: 'app-login',
   standalone:true,
-  imports: [ReactiveFormsModule, FormsModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, HttpClientModule],
+  imports: [ReactiveFormsModule, FormsModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, HttpClientModule, MatCheckboxModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -33,6 +34,11 @@ export class LoginComponent implements OnInit, OnDestroy{
     * User data
     */
     userdata:any;
+    /**
+    * Remember control
+    */
+    rememberControl:boolean = false;
+
   
     /**
      * Indicator that the component is destroyed
@@ -74,12 +80,11 @@ export class LoginComponent implements OnInit, OnDestroy{
         this.authService.getUserByUsername(this.loginForm.value.username).subscribe(
           res => {
             this.userdata = res;
-            console.log(this.userdata);
-            if(this.userdata.password === this.loginForm.value.password){
+            if(this.userdata.password === this.loginForm.value.password && this.userdata.status === 'AccountStatus.ACTIVATED'){
                sessionStorage.setItem('username', this.userdata.name)
                this.router.navigate(['/profile'])
             }else{
-              // this.toastr.error("Invalid credentials");
+              console.log("Wrong credentials")
             }
           })
       } else {
@@ -89,7 +94,10 @@ export class LoginComponent implements OnInit, OnDestroy{
         // this.toastr.warning("Please enter valid data")
       }
     }
-  
+
+    remember(checked: boolean): void{
+      this.rememberControl = checked;
+    }  
 
 }
 

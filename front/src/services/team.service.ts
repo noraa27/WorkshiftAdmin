@@ -13,8 +13,8 @@ export class TeamsService {
   constructor(private httpClient: HttpClient) { }
 
   public addTeam(name: any){
-    return this.httpClient.post<any>(this.baseUrl+"new", {name}).pipe(map((User:any) => {
-        return User;
+    return this.httpClient.post<any>(this.baseUrl+"new", {name}).pipe(map((Team:any) => {
+        return Team;
     }));
   }
 
@@ -34,6 +34,19 @@ export class TeamsService {
 
   updateTeam(teamID: any, name: any){
     return this.httpClient.put<Team>(this.baseUrl+teamID+'/update', {name});
+  }
+
+  addMember(teamID: number, userID: number){
+    const endpoint = `${this.baseUrl}${teamID}/insert_member/${userID}`;
+    // console.log(endpoint)
+    const requestData={}
+    return this.httpClient.post(endpoint, requestData);
+    // console.log("hello from service")
+    // return this.httpClient.post<any>(this.baseUrl+teamID+'/insert_member'+userID,{})
+  //   .pipe(map((Team:any) => {
+  //     return Team;
+  // }));;
+    // <Team>(this.baseUrl+teamID+'/insert_member/',{userID});
   }
 
 //   AÑADIR: 

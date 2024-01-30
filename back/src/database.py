@@ -81,12 +81,14 @@ class User(db.Model):
     id = Column(Integer, primary_key=True)
     dni = Column(String(255), unique=True, nullable=False)
     name = Column(String(255), nullable=False)
+    username = Column(String(255), nullable=False, unique=True)
     last_name = Column(String(255), nullable=False)
     date_of_birth = Column(DateTime, nullable= False)
-    mail = Column(String(255), nullable=False)    
+    mail = Column(String(255), nullable=False, unique=True)    
     password = Column(String(255), nullable=False)
     phone = Column(String(15), nullable=False)
     account_status = Column(Enum(AccountStatus))
+    # Ensure that a User is associated with at least one Team
     teams = relationship('Team', secondary='user_team_association', back_populates='members')
 
     def get_teams(id):
@@ -108,9 +110,9 @@ class User(db.Model):
         else: user = None
         return user
     
-    def get_user_by_name(name):
+    def get_user_by_username(username):
         from app import db_session
-        stmt = select(User).where(User.name == name)
+        stmt = select(User).where(User.username == username)
         res = db_session.execute(statement=stmt)
         aux = res.fetchall()
         if aux != []: 

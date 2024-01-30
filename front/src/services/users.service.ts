@@ -12,8 +12,8 @@ export class UsersService {
 
   constructor(private httpClient: HttpClient) { }
 
-  public addUser(name: any, lastName: any, dni: any, dateOfBirth: any, mail: any, phone: any){
-    return this.httpClient.post<any>(this.baseUrl+"new", {name,lastName,dni,dateOfBirth,mail,phone}).pipe(map((User:any) => {
+  public addUser(name: any, lastName: any, username: any, mail: any ,password: any, dni: any, dateOfBirth: any, phone: any){
+    return this.httpClient.post<any>(this.baseUrl+"new", { name, lastName, username, mail, password, dni, dateOfBirth, phone }).pipe(map((User:any) => {
         return User;
     }));
   }
@@ -32,8 +32,8 @@ export class UsersService {
     return this.httpClient.get<User>(this.baseUrl+id);
   }
 
-  updateUser(userID: any, name: any, lastName: any, dni: any, dateOfBirth: any, mail: any, phone: any){
-    return this.httpClient.put<User>(this.baseUrl+userID+'/update', {name, lastName, dni, dateOfBirth, mail, phone});
+  updateUser(userID: any, name: any, lastName: any, username: any, mail: any, password: any, dni: any, dateOfBirth: any, phone: any){
+    return this.httpClient.put<User>(this.baseUrl+userID+'/update', { name, lastName, username,  mail, password, dni, dateOfBirth, phone });
   }
 
 }

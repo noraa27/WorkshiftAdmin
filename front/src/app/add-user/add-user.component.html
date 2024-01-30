@@ -5,32 +5,42 @@
     <form  [formGroup]="angForm" (ngSubmit)="postdata(angForm)" autocomplete="off">
         <div class="row">
             <div class="col-md-6">Name</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="name" id="name" formControlName="name"></div>
+            <div class="col-md-6"><input type="text" class="form-control" formControlName="name"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">Last name</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="last_name" id="last_name" formControlName="lastName"></div>
+            <div class="col-md-6"><input type="text" class="form-control" formControlName="lastName"></div>
         </div>
 
         <div class="row">
-            <div class="col-md-6">DNI</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="dni" id="dni" formControlName="dni"></div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6">Date of birth</div>
-            <div class="col-md-6"><input type="date" class="form-control" name="date_of_birth" id="date_of_birth" formControlName="dateOfBirth"></div>
+            <div class="col-md-6">Username</div>
+            <div class="col-md-6"><input type="text" class="form-control" formControlName="username"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">Mail</div>
-            <div class="col-md-6"><input type="email" class="form-control" name="mail" id="mail" formControlName="mail"></div>
+            <div class="col-md-6"><input type="email" class="form-control" formControlName="mail"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Password</div>
+            <div class="col-md-6"><input type="password" class="form-control" formControlName="password"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">DNI</div>
+            <div class="col-md-6"><input type="text" class="form-control" formControlName="dni"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">Date of birth</div>
+            <div class="col-md-6"><input type="date" class="form-control" formControlName="dateOfBirth"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">Phone</div>
-            <div class="col-md-6"><input type="phone" class="form-control" name="phone" id="phone" formControlName="phone"></div>
+            <div class="col-md-6"><input type="phone" class="form-control" formControlName="phone"></div>
         </div>
 
         <div class="row">

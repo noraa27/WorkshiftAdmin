@@ -8,11 +8,12 @@ import { NgFor } from '@angular/common';
 import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
 import { User } from '../../models/user';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-list-users',
   standalone: true,
-  imports: [HttpClientModule, CommonModule,  RouterModule, RouterLink, RouterOutlet, MatTableModule, MatPaginatorModule],
+  imports: [HttpClientModule, CommonModule,  RouterModule, RouterLink, RouterOutlet, MatTableModule, MatPaginatorModule, MatButtonModule],
   templateUrl: './list-users.component.html',
   template: '<td>EDIT <button (click)="deleteUser(user.id)">Delete</button></td>',
   styleUrl: './list-users.component.css',
@@ -22,12 +23,14 @@ export class ListUsersComponent implements OnInit{
 
   users = new MatTableDataSource<User>();
 
-  displayedColumns: string[] = ['name', 'lastName', 'dni', 'dateOfBirth', 'mail', 'teams'];
+  displayedColumns: string[] = ['username', 'name', 'lastName', 'dni', 'dateOfBirth', 'mail', 'teams', 'action'];
 
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  constructor(private UsersService: UsersService, private route: Router) { }
+  constructor(private UsersService: UsersService, private route: Router) {
+    this.users.filter = '';
+   }
 
   ngOnInit(): void {    
     this.loadData();
@@ -57,6 +60,20 @@ export class ListUsersComponent implements OnInit{
   addUser(): void{
     this.route.navigate(['add-user']);
   }
+
+
+  // Custom filter predicate to filter across all columns
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    // this.users.filter = filterValue.trim().toLowerCase();
+    this.users.filterPredicate = (data: User, filter: string) => {
+      const values = Object.values(data).map(value => value.toString().toLowerCase());
+      return values.some(value => value.includes(filter));
+    };
+    this.users.filter = filterValue;
+  }
+
+
 
 }
 

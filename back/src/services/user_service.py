@@ -23,7 +23,7 @@ def insert_user():
     Add a new user to the application
     :return: insertes user 
     """
-    from database import User, Team
+    from database import User, Team, AccountStatus
     from app import db_session
     # Create a new user instance
     user = User()
@@ -32,13 +32,14 @@ def insert_user():
     print(user_data)
     # Asign the data
     user.name = user_data.get('name')
-    user.dni = user_data.get('dni')
     user.last_name = user_data.get('lastName')
-    user.date_of_birth = user_data.get('dateOfBirth')
+    user.username = user_data.get('username')
     user.mail = user_data.get('mail')
-    user.password = "xxx"    
+    user.password = user_data.get('password')
+    user.dni = user_data.get('dni')
+    user.date_of_birth = user_data.get('dateOfBirth')
     user.phone = user_data.get('phone')
-    user.account_status = "ACTIVATED"
+    user.account_status = AccountStatus.ACTIVATED
     #Get the team
     team = Team.get_team_by_id(id=1)
     if team:         
@@ -51,17 +52,19 @@ def insert_user():
         'dni': user.dni,
         'name': user.name,
         'last_name': user.last_name,
+        'username': user.username,
         'date_of_birth': user.date_of_birth,
         'mail': user.mail,
         'password': user.password,
         'phone': user.phone,
-        'teams': User.get_teams(user.id)
+        'teams': User.get_teams(user.id),
+        'status': str(user.account_status)
     }
     return jsonify({'user': user_dict})
 
 
 @blp.route('', methods=['GET', 'POST'])
-def get_user_by_name():
+def get_user_by_username():
     """
     Returns all users in the database
     """
@@ -71,18 +74,20 @@ def get_user_by_name():
     data = request.json 
     name = data.get('name')
     print(name)
-    user = User.get_user_by_name(name)
+    user = User.get_user_by_username(name)
     if user != None:      
         user_dict = {
             'id': user.id,
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
+            'username': user.username,
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
-            'password': user.password
+            'password': user.password,
+            'status': str(user.account_status)
         }
     else: 
         user_dict = {}
@@ -104,6 +109,7 @@ def get_user(user_id):
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
+            'username': user.usename,
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
@@ -122,9 +128,9 @@ def all_users():
     Returns all the users added to the database
     :return: user with the given id
     """
-    from database import User, Team
+    from database import User, Team, AccountStatus
     from app import db_session
-    users = User.query.all()
+    users = User.query.filter(User.account_status == AccountStatus.ACTIVATED)
     usersDict = []
     if users != []:
         for user in users:
@@ -133,6 +139,7 @@ def all_users():
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
+            'username': user.username, 
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
@@ -160,9 +167,10 @@ def update_user(user_id):
         user.name = user_data.get('name')
         user.dni = user_data.get('dni')
         user.last_name = user_data.get('lastName')
+        user.username = user_data.get('username')
         user.date_of_birth = user_data.get('dateOfBirth')
         user.mail = user_data.get('mail')
-        user.password = "xxx" 
+        user.password = user_data.get('password')
         user.phone = user_data.get('phone')
         # We save the changes
         db_session.commit()
@@ -171,6 +179,7 @@ def update_user(user_id):
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
+            'username': user.usename,
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,

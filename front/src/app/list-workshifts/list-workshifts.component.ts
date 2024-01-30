@@ -8,20 +8,21 @@ import { NgFor } from '@angular/common';
 import { WorkshiftService } from '../../services/workshift.service';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-list-workshifts',
   standalone: true,
-  imports: [HttpClientModule, CommonModule,  RouterModule, RouterLink, RouterOutlet, MatTableModule, MatPaginatorModule],
+  imports: [HttpClientModule, CommonModule,  RouterModule, RouterLink, RouterOutlet, MatTableModule, MatPaginatorModule, MatButtonModule],
   templateUrl: './list-workshifts.component.html',
   styleUrl: './list-workshifts.component.css',
   providers: [WorkshiftService]
 })
 export class ListWorkshiftsComponent implements OnInit{
 
-  workshifts: any;
+  workshifts = new MatTableDataSource<Workshift>();
 
-  displayedColumns: string[] = ['name', 'startingHour', 'endingHour'];
+  displayedColumns: string[] = ['name', 'startingHour', 'endingHour', 'action'];
 
   paginator: MatPaginator;
 
@@ -35,7 +36,6 @@ export class ListWorkshiftsComponent implements OnInit{
     this.workshiftService.listWorkshifts().subscribe((data) => {
       this.workshifts = new MatTableDataSource<Workshift>(data);
       this.workshifts.paginator = this.paginator;
-      console.log(data)
     });
   }
 
@@ -54,6 +54,17 @@ export class ListWorkshiftsComponent implements OnInit{
 
   addWorkshift(): void{
     this.route.navigate(['add-workshift']);
+  }
+
+  // Custom filter predicate to filter across all columns
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    // this.workshifts.filter = filterValue.trim().toLowerCase();
+    this.workshifts.filterPredicate = (data: Workshift, filter: string) => {
+      const values = Object.values(data).map(value => value.toString().toLowerCase());
+      return values.some(value => value.includes(filter));
+    };
+    this.workshifts.filter = filterValue;
   }
 
 }

@@ -35,9 +35,11 @@ export class EditUserComponent implements OnInit{
       id: [''],
       name: ['', Validators.required],
       lastName: ['', Validators.required],
+      username: ['', Validators.required],
+      mail: ['', Validators.required],
+      password: ['', Validators.required],
       dni: ['', Validators.required],
       dateOfBirth: ['', Validators.required],
-      mail: ['', Validators.required],
       phone: ['', Validators.required]
 
     })
@@ -66,7 +68,7 @@ export class EditUserComponent implements OnInit{
 
   editData(angForm:any){
     this.userService.updateUser(this.user.id, this.angForm.value.name,
-      this.angForm.value.lastName, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.mail, this.angForm.value.phone)
+      this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone)
     .subscribe(
       (res: any) => {
         this.user = res;

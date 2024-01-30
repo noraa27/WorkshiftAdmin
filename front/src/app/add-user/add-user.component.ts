@@ -27,17 +27,19 @@ export class AddUserComponent{
 
       name: ['', Validators.required],
       lastName: ['', Validators.required],
-      dni: ['', Validators.required],
-      dateOfBirth: ['', Validators.required],
+      username: ['', Validators.required],
       mail: ['', Validators.required],
+      password: ['', Validators.required],
+      dni: ['', Validators.required],
+      dateOfBirth: ['', Validators.required],      
       phone: ['', Validators.required]
 
     })
   }
 
   postdata(form:any){
-    this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, 
-      this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.mail, this.angForm.value.phone).
+    this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, 
+      this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone).
     pipe(first())
     .subscribe( data => {
         this.route.navigate(['list-users']);

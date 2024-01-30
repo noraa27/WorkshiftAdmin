@@ -1,27 +1,6 @@
-<!-- <div class="container">
-    <table class="table">
-        <thead>
-            <th>Name</th>
-            <th>Members</th>
-            <th>Action</th>
-        </thead>
-    
-        <tbody>
-            <tr *ngFor="let team of teams">
-                <td>{{team.name}}</td>
-                <td>{{team.members.members}}</td>
-                <td> 
-                    <a [routerLink]="['/edit-team/', team.id]">EDIT</a>    |
-                    <button (click)="deleteTeam(team.id)">Delete</button>
-                </td>
-            </tr>
-            <tr><button (click)="addTeam()">ADD NEW TEAM</button></tr>    
-        </tbody>
-        
-    </table>
-    </div> -->
-
-<div class="mat-elevation-z8"></div>
+<div class="mat-elevation-z8"></div><br>
+<input type="text" placeholder="Search..." (input)="applyFilter($event)" [ngStyle]="{'padding': '10px', 'margin-bottom': '10px', 'border': '1px solid #ccc', 'border-radius': '5px'}" />
+<br><br>
 <table mat-table [dataSource]="teams" class="mat-elevation-z8">
 
     <!--- Note that these columns can be defined in any order.
@@ -29,24 +8,64 @@
 
     <!-- Name Column -->
     <ng-container matColumnDef="name">
-    <th mat-header-cell *matHeaderCellDef> Name </th>
-    <td mat-cell *matCellDef="let team"> {{team.name}} </td>
+        <th mat-header-cell *matHeaderCellDef> Name </th>
+        <td mat-cell *matCellDef="let team"> {{team.name}} </td>
     </ng-container>  
     <!-- Members Column -->
     <ng-container matColumnDef="members">
-    <th mat-header-cell *matHeaderCellDef> Members </th>
-    <td mat-cell *matCellDef="let team"> {{team.members.members}} </td>
+        <th mat-header-cell *matHeaderCellDef> Members </th>
+        <td mat-cell *matCellDef="let team"> {{team.members.members}} </td>
     </ng-container>
-    <!-- Action Column -->
-    <!-- <ng-container matColumnDef="action">
-        <th mat-header-cell *matHeaderCellDef> Actions </th>
-        <td mat-cell *matCellDef="let user"> {{user.dni}} </td> -->
-    <!-- </ng-container> -->
+    <!-- Add member column -->
+    <ng-container matColumnDef="add-member">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let team"> 
+            <mat-form-field>
+                <mat-label>Select a user</mat-label>
+                <!-- <input type="text" placeholder="Search..." (input)="applyFilter($event)" [ngStyle]="{'padding': '5px', 'margin-bottom': '5px', 'border': '1px solid #ccc', 'border-radius': '3px'}" /> -->
+                <mat-select [(ngModel)]="selectedUser">
+                    <mat-option *ngFor="let user of users" [value]="user.id" >{{ user.name }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <button mat-raised-button color="primary" (click)="addMember(team.id, selectedUser)">Add member</button>
+        </td>
+    </ng-container>
+    <!-- Action column -->
+    <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef>Action</th>
+        <td mat-cell *matCellDef="let team"> 
+            <button mat-raised-button color="primary" [routerLink]="['/edit-team/', team.id]">Edit</button><br>
+            <button mat-raised-button color="primary" (click)="deleteTeam(team.id)">Delete</button>
+        </td>
+    </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 
-    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+    <!-- <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator> -->
 </table>
   
-  
+<button mat-raised-button color="primary" [routerLink]="['/add-team']">Add new team</button>
+
+
+
+   <!-- Select member column -->
+    <!-- <th mat-header-cell *matHeaderCellDef> Members </th> -->
+    <!-- <td> -->
+    <!-- <mat-form-field>
+        <mat-label>Select a user</mat-label>
+        <mat-select>
+            @for (user of users; track user) {
+            <mat-option [value]="user.id">{{user.name}}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field> -->
+    <!-- </td> -->
+
+
+    <!-- <mat-form-field>
+                <mat-label>Select a user</mat-label>
+                <mat-select >
+                    <mat-option *ngFor="let user of users" [value]="user.id" >{{ user.name }}</mat-option>
+                </mat-select>
+            </mat-form-field> -->
