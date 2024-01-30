@@ -42,30 +42,7 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 
-    <!-- <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator> -->
+    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
 </table>
   
 <button mat-raised-button color="primary" [routerLink]="['/add-team']">Add new team</button>
-
-
-
-   <!-- Select member column -->
-    <!-- <th mat-header-cell *matHeaderCellDef> Members </th> -->
-    <!-- <td> -->
-    <!-- <mat-form-field>
-        <mat-label>Select a user</mat-label>
-        <mat-select>
-            @for (user of users; track user) {
-            <mat-option [value]="user.id">{{user.name}}</mat-option>
-            }
-        </mat-select>
-    </mat-form-field> -->
-    <!-- </td> -->
-
-
-    <!-- <mat-form-field>
-                <mat-label>Select a user</mat-label>
-                <mat-select >
-                    <mat-option *ngFor="let user of users" [value]="user.id" >{{ user.name }}</mat-option>
-                </mat-select>
-            </mat-form-field> -->
