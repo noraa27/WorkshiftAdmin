@@ -34,6 +34,7 @@ def insert_user():
     user.name = user_data.get('name')
     user.last_name = user_data.get('lastName')
     user.username = user_data.get('username')
+    print(user.username)
     user.mail = user_data.get('mail')
     user.password = user_data.get('password')
     user.dni = user_data.get('dni')
@@ -103,34 +104,64 @@ def get_user(user_id):
     from app import db_session
     from sqlalchemy import select
     user = User.get_user_by_id(user_id)
+    username = user.username
+    print(username)
     if user != None:      
         user_dict = {
             'id': user.id,
             'dni': user.dni,
             'name': user.name,
-            'last_name': user.last_name,
-            'username': user.usename,
-            'date_of_birth': user.date_of_birth,
+            'lastName': user.last_name,
+            'username': user.username,
+            'dateOfBirth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
             'password': user.password
         }
-        print(User.get_teams(user_id))
     else: 
         user_dict = {}
     return jsonify(user_dict)
+
+
+@blp.route('/all-activated', methods=['GET'])
+def all_users_activated():
+    """
+    Returns all the users added to the database
+    :return: all activated users
+    """
+    from database import User, Team, AccountStatus
+    from app import db_session
+    users = User.query.filter(User.account_status == AccountStatus.ACTIVATED)
+    usersDict = []
+    if users != []:
+        for user in users:
+            user_dict = {
+            'id': user.id,
+            'dni': user.dni,
+            'name': user.name,
+            'last_name': user.last_name,
+            'username': user.username, 
+            'date_of_birth': user.date_of_birth,
+            'mail': user.mail,
+            'phone': user.phone,
+            'teams': User.get_teams(user.id),
+            'account_status': str(user.account_status),
+            'password': user.password
+            }
+            usersDict.append(user_dict)
+    return jsonify(usersDict)
 
 
 @blp.route('/all', methods=['GET'])
 def all_users():
     """
     Returns all the users added to the database
-    :return: user with the given id
+    :return: all users activated and disabled
     """
     from database import User, Team, AccountStatus
     from app import db_session
-    users = User.query.filter(User.account_status == AccountStatus.ACTIVATED)
+    users = User.query.all()
     usersDict = []
     if users != []:
         for user in users:
@@ -164,6 +195,7 @@ def update_user(user_id):
     if user != None:
         # Once we've got the user data, we can proceed to the update
         user_data = request.json
+        print(user_data)
         user.name = user_data.get('name')
         user.dni = user_data.get('dni')
         user.last_name = user_data.get('lastName')
@@ -179,7 +211,7 @@ def update_user(user_id):
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
-            'username': user.usename,
+            'username': user.username,
             'date_of_birth': user.date_of_birth,
             'mail': user.mail,
             'phone': user.phone,

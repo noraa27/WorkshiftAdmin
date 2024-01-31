@@ -19,12 +19,17 @@ export class User{
   /**
    * User last name
    */
-  @autoserializeAs(() => String, 'last_name') lastName?: string;
+  @autoserializeAs(() => String, 'lastName') lastName?: string;
+
+  /**
+   * User last name
+   */
+  @autoserializeAs(() => String, 'username') username?: string;
 
   /**
    * User date of birth
    */
-  @autoserializeAs(() => Date, 'date_of_birth') dateOfBirth?: Date;
+  @autoserializeAs(() => Date, 'dateOfBirth') dateOfBirth?: Date;
 
   /**
    * User Email

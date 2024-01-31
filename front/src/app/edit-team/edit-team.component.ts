@@ -45,7 +45,6 @@ export class EditTeamComponent implements OnInit{
 
   ngOnInit(): void {
     this.getTeam(this.id)
-
   }
 
   getTeam(id: number): void{

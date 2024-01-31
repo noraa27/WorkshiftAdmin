@@ -44,6 +44,8 @@ export class EditUserComponent implements OnInit{
 
     })
 
+    // You can use ActivatedRoute to access route parameters. 
+    // For example, if your route has a parameter named id, you can access it like this:
     this.subscription = this.activateRoute.paramMap
     .subscribe(params => {
       this.id = params.get('id');
@@ -58,6 +60,7 @@ export class EditUserComponent implements OnInit{
     this.userService.getUserbyId(id).subscribe(
      (res:any) => {
       this.user = res;
+      console.log(res)
       this.angForm.patchValue(this.user)
      },
      (err) => {
@@ -67,7 +70,7 @@ export class EditUserComponent implements OnInit{
   }
 
   editData(angForm:any){
-    this.userService.updateUser(this.user.id, this.angForm.value.name,
+    this.userService.updateUser(this.angForm.value.id, this.angForm.value.name,
       this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone)
     .subscribe(
       (res: any) => {

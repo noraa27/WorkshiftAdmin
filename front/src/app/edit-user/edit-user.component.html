@@ -5,17 +5,17 @@
     <form  [formGroup]="angForm" (ngSubmit)="editData(angForm)" autocomplete="off">
         <div class="row">
             <div class="col-md-6">Name</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="name" id="name" formControlName="name"></div>
+            <div class="col-md-6"><input type="text" class="form-control" formControlName="name"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">Last name</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="lastName" id="lastName" formControlName="lastName"></div>
+            <div class="col-md-6"><input type="text" class="form-control"  formControlName="lastName"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">Username</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="lastName" id="lastName" formControlName="username"></div>
+            <div class="col-md-6"><input type="text" class="form-control" formControlName="username"></div>
         </div>
 
         <div class="row">
@@ -30,17 +30,17 @@
 
         <div class="row">
             <div class="col-md-6">DNI</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="dni" id="dni" formControlName="dni"></div>
+            <div class="col-md-6"><input type="text" class="form-control" formControlName="dni"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">Date of birth</div>
-            <div class="col-md-6"><input type="date" class="form-control" name="dateOfBirth" id="dateOfBirth" formControlName="dateOfBirth"></div>
+            <div class="col-md-6"><input type="date" class="form-control" formControlName="dateOfBirth"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">Phone</div>
-            <div class="col-md-6"><input type="phone" class="form-control" name="phone" id="phone" formControlName="phone"></div>
+            <div class="col-md-6"><input type="phone" class="form-control" formControlName="phone"></div>
         </div>
 
         <div class="row">

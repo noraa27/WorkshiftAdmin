@@ -77,8 +77,15 @@ export class ListTeamsComponent implements OnInit{
   }
 
   addMember(teamID: number, userID: number){
-    console.log(userID)
-    this.teamService.addMember(teamID, userID)
+    console.log("TEAM ID ", teamID, " USER ID ", userID)
+    this.teamService.addMember(teamID, userID).subscribe(
+      (response) => {
+        console.log('Add member successful:', response);
+      },
+      (error) => {
+        console.error('Error adding member:', error);
+      }
+    );;
   }
 
 }

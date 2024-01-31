@@ -37,16 +37,14 @@ export class TeamsService {
   }
 
   addMember(teamID: number, userID: number){
-    const endpoint = `${this.baseUrl}${teamID}/insert_member/${userID}`;
-    // console.log(endpoint)
-    const requestData={}
-    return this.httpClient.post(endpoint, requestData);
-    // console.log("hello from service")
-    // return this.httpClient.post<any>(this.baseUrl+teamID+'/insert_member'+userID,{})
-  //   .pipe(map((Team:any) => {
-  //     return Team;
-  // }));;
-    // <Team>(this.baseUrl+teamID+'/insert_member/',{userID});
+    console.log("Hola desde add member")
+    const url = this.baseUrl+teamID+'/insert_member/'+userID;
+    console.log(url)
+    return this.httpClient.post(url,{});
+    // return this.httpClient.request(this.baseUrl+teamID+'/insert_member/'+userID, {});
+  }
+
+
   }
 
 //   AÑADIR: 
@@ -55,4 +53,3 @@ export class TeamsService {
 // Eliminar usuario de un team
 // Mover usuario de un team a otro
 
-}

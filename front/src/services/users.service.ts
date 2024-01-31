@@ -19,7 +19,7 @@ export class UsersService {
   }
 
   public listUsers(){
-    return this.httpClient.get<User[]>(this.baseUrl+'all');
+    return this.httpClient.get<User[]>(this.baseUrl+'all-activated');
   }
 
   deleteUser(userId: any)
@@ -33,7 +33,13 @@ export class UsersService {
   }
 
   updateUser(userID: any, name: any, lastName: any, username: any, mail: any, password: any, dni: any, dateOfBirth: any, phone: any){
+    console.log("USERID", userID)
+    if(userID){
     return this.httpClient.put<User>(this.baseUrl+userID+'/update', { name, lastName, username,  mail, password, dni, dateOfBirth, phone });
+    }
+    else{
+      return null
+    }
   }
 
 }

@@ -19,7 +19,7 @@ db = SQLAlchemy()
 class Team(db.Model):
     __tablename__ = 'teams'
     id = Column(Integer, primary_key=True)
-    name = Column(String(255), nullable=False)
+    name = Column(String(255), nullable=False, unique=True)
     members = relationship('User', secondary='user_team_association', back_populates='teams')
 
     def get_team_by_id(id):

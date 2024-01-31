@@ -56,7 +56,7 @@ def get_team(team_id):
         team_dict = {
             'id': team.id,
             'name': team.name,
-            'members': Team.members_to_dict(team)
+            'members': Team.members_to_dict(team.id)
         }
     else: 
         print("Error: Team doesn't exist")
@@ -127,7 +127,7 @@ def delete_team(team_id):
         team_dict = {
         'id': team.id,
         'name': team.name,
-        'members': Team.members_to_dict(team)
+        'members': Team.members_to_dict(team.id)
         }
         # Delete the team
         db_session.delete(team)
