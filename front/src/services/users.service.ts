@@ -42,4 +42,10 @@ export class UsersService {
     }
   }
 
+  // Returns true if the user is logged in
+  isLogged(){
+    return sessionStorage.getItem('username') != null;
+  } 
+
 }
+ 

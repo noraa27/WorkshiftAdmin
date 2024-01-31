@@ -11,9 +11,10 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { EditUserComponent } from './edit-user/edit-user.component';
 import { Component } from '@angular/core';
-import { ToastrModule } from 'ngx-toastr';
+import { ToastrModule, ToastrService } from 'ngx-toastr';
 import { MaterialModule } from './material.module';
 import { AuthService } from '../services/auth.service';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
     declarations: [
@@ -32,7 +33,8 @@ import { AuthService } from '../services/auth.service';
         CommonModule,    
         Component,
         MaterialModule,
-        ToastrModule
+        BrowserAnimationsModule,
+        ToastrModule.forRoot(), // ToastrModule added
     ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     providers: [UsersService, AuthService],

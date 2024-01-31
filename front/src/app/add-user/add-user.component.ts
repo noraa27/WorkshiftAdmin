@@ -1,10 +1,12 @@
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { UsersService } from '../../services/users.service';
-import { Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Router } from '@angular/router';
 import { first } from 'rxjs';
+import { ToastrService, provideToastr } from 'ngx-toastr';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
 @Component({
   selector: 'app-add-user',
@@ -22,6 +24,7 @@ export class AddUserComponent{
     private route: Router,
     private userService:  UsersService,
     private httpClient: HttpClient,
+    private toastr: ToastrService
   ){
     this.angForm = this.fb.group({
 
@@ -37,7 +40,10 @@ export class AddUserComponent{
     })
   }
 
-  postdata(form:any){
+  postdata(){
+    if(this.angForm.valid){
+      this.toastr.success('Datos introducidos')
+    }
     this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, 
       this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone).
     pipe(first())
