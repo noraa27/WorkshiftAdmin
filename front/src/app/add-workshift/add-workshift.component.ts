@@ -1,15 +1,15 @@
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Router } from '@angular/router';
-import { first } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
 import { WorkshiftService } from '../../services/workshift.service';
+import { MaterialModule } from '../material.module';
 
 @Component({
   selector: 'app-add-workshift',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule],
+  imports: [HttpClientModule, MaterialModule],
   templateUrl: './add-workshift.component.html',
   styleUrl: './add-workshift.component.css',
   providers: [WorkshiftService]
@@ -23,6 +23,7 @@ export class AddWorkshiftComponent {
     private route: Router,
     private workshiftService:  WorkshiftService,
     private httpClient: HttpClient,
+    private toastr: ToastrService
   ){
     this.angForm = this.fb.group({
 
@@ -33,17 +34,17 @@ export class AddWorkshiftComponent {
   }
 
   postdata(form:any){
-    this.workshiftService.addWorkshift(this.angForm.value.name, this.angForm.value.startingHour, 
-      this.angForm.value.endingHour).
-    pipe(first())
-    .subscribe( data => {
-        this.route.navigate(['list-workshifts']);
-    },
-    error => {
-  
-    });
-
-}
-
+    if(this.angForm.valid){
+      this.workshiftService.addWorkshift(this.angForm.value.name, this.angForm.value.startingHour, 
+        this.angForm.value.endingHour).
+      subscribe( res => {
+          this.toastr.success('Turno añadido correctamente')
+          this.route.navigate(['list-workshifts']);
+      })
+    }
+    else{
+      this.toastr.warning('Introducir datos');
+    }
+  }
 
 }

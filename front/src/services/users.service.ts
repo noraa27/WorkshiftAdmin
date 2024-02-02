@@ -7,8 +7,12 @@ import { map } from 'rxjs';
   providedIn: 'root'
 })
 export class UsersService {
+  // canActivate(arg0: any, arg1: any): boolean | import("@angular/router").UrlTree | import("rxjs").Observable<boolean | import("@angular/router").UrlTree> | Promise<boolean | import("@angular/router").UrlTree> {
+  //   throw new Error("Method not implemented.");
+  // }
 
   baseUrl:string = "http://localhost:5000/api/user/"
+  canActivate: any;
 
   constructor(private httpClient: HttpClient) { }
 

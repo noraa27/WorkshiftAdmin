@@ -1,15 +1,16 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { TeamsService } from '../../services/team.service';
-import { first } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
 
 
 @Component({
   selector: 'app-add-team',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule],
+  imports: [MaterialModule, HttpClientModule],
   templateUrl: './add-team.component.html',
   styleUrl: './add-team.component.css',
   providers: [TeamsService]
@@ -22,6 +23,7 @@ export class AddTeamComponent{
     private route: Router,
     private teamService:  TeamsService,
     private httpClient: HttpClient,
+    private toastr: ToastrService
   ){
     this.angForm = this.fb.group({
       id: [],
@@ -30,14 +32,16 @@ export class AddTeamComponent{
   }
 
   postdata(form:any){
-    this.teamService.addTeam(this.angForm.value.name).
-    pipe(first())
-    .subscribe( data => {
-        this.route.navigate(['list-teams']);
-    },
-    error => {
-  
-    });
+    if(this.angForm.valid){
+      this.teamService.addTeam(this.angForm.value.name).
+        subscribe( res => {
+          this.toastr.success('Equipo añadido correctamente')
+          this.route.navigate(['list-teams']);
+      })
+    }
+    else{
+      this.toastr.warning('Introducir datos')
+    }    
   }
 
 }

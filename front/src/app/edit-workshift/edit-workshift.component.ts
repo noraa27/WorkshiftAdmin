@@ -1,14 +1,16 @@
 import { HttpClientModule } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
 import { WorkshiftService } from '../../services/workshift.service';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
+
 
 @Component({
   selector: 'app-edit-workshift',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './edit-workshift.component.html',
   styleUrl: './edit-workshift.component.css',
   providers: [WorkshiftService]
@@ -27,7 +29,8 @@ export class EditWorkshiftComponent implements OnInit{
     private fb: FormBuilder,
     private route: Router,
     private workshiftService:  WorkshiftService,
-    private activateRoute: ActivatedRoute
+    private activateRoute: ActivatedRoute,
+    private toastr: ToastrService
   ){
     
     this.angForm = this.fb.group({
@@ -61,16 +64,20 @@ export class EditWorkshiftComponent implements OnInit{
   }
 
   editData(angForm:any){
-    this.workshiftService.updateWorkshift(this.workshift.id, this.angForm.value.name,
-      this.angForm.value.startingHour, this.angForm.value.endingHour)
-    .subscribe(
-      (res: any) => {
-        this.workshift = res;
-        this.success = 'Updated successfully';
-        this.route.navigate(['/list-workshifts'])
-      },
-      (err: any) => this.error = err
-    );
+    if(this.angForm.valid){
+      this.workshiftService.updateWorkshift(this.workshift.id, this.angForm.value.name,
+        this.angForm.value.startingHour, this.angForm.value.endingHour)
+      .subscribe(
+        res => {
+          this.workshift = res;
+          this.toastr.success('Actualizado correctamente');
+          this.route.navigate(['/list-workshifts'])
+        }
+      );
+    }
+    else{
+      this.toastr.warning('Introducir datos')
+    }    
   }
 
 }

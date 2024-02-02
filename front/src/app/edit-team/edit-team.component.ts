@@ -1,15 +1,16 @@
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
 import { TeamsService } from '../../services/team.service';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
 
 
 @Component({
   selector: 'app-edit-team',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './edit-team.component.html',
   styleUrl: './edit-team.component.css',
   providers: [TeamsService]
@@ -28,7 +29,8 @@ export class EditTeamComponent implements OnInit{
     private fb: FormBuilder,
     private route: Router,
     private teamService:  TeamsService,
-    private activateRoute: ActivatedRoute
+    private activateRoute: ActivatedRoute,
+    private toastr: ToastrService
   ){
     
     this.angForm = this.fb.group({
@@ -60,16 +62,19 @@ export class EditTeamComponent implements OnInit{
   }
 
   editData(angForm:any){
-    this.teamService.updateTeam(this.team.id, this.angForm.value.name)
-    .subscribe(
-      (res: any) => {
-        this.team = res;
-        this.success = 'Updated successfully';
-        this.route.navigate(['/list-teams'])
-      },
-      (err: any) => this.error = err
-    );
+    if(this.angForm.valid){
+      this.teamService.updateTeam(this.team.id, this.angForm.value.name)
+      .subscribe(
+        res => {
+          this.team = res;
+          this.toastr.success('Actualizado correctamente');
+          this.route.navigate(['/list-teams'])
+        }
+      );
+    }
+    else{
+      this.toastr.warning('Introducir datos');
+    }
   }
-
 
 }

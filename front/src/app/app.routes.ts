@@ -11,6 +11,7 @@ import { AddWorkshiftComponent } from './add-workshift/add-workshift.component';
 import { ListWorkshiftsComponent } from './list-workshifts/list-workshifts.component';
 import { EditWorkshiftComponent } from './edit-workshift/edit-workshift.component';
 import { ProfileComponent } from './profile/profile.component';
+import { authGuard } from './guard/auth.guard';
 
 export const routes: Routes = [
     { path: 'list-users', component: ListUsersComponent },
@@ -23,7 +24,7 @@ export const routes: Routes = [
     { path: 'add-workshift', component: AddWorkshiftComponent },
     { path: 'list-workshifts', component: ListWorkshiftsComponent },
     { path: 'edit-workshift/:id', component: EditWorkshiftComponent },
-    { path: 'profile', component: ProfileComponent },
+    { path: 'profile', component: ProfileComponent},
     
 ];
 

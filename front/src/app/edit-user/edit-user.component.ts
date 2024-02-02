@@ -1,14 +1,15 @@
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 import { UsersService } from '../../services/users.service';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
 
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './edit-user.component.html',
   styleUrl: './edit-user.component.css',
   providers: [UsersService]
@@ -27,7 +28,8 @@ export class EditUserComponent implements OnInit{
     private fb: FormBuilder,
     private route: Router,
     private userService:  UsersService,
-    private activateRoute: ActivatedRoute
+    private activateRoute: ActivatedRoute,
+    private toastr: ToastrService
   ){
     
     this.angForm = this.fb.group({
@@ -70,17 +72,20 @@ export class EditUserComponent implements OnInit{
   }
 
   editData(angForm:any){
-    this.userService.updateUser(this.angForm.value.id, this.angForm.value.name,
-      this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone)
-    .subscribe(
-      (res: any) => {
-        this.user = res;
-        this.success = 'Updated successfully';
-        this.route.navigate(['/list-users'])
-      },
-      (err: any) => this.error = err
-    );
+    if(this.angForm.valid){
+      this.userService.updateUser(this.angForm.value.id, this.angForm.value.name,
+        this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone)
+      .subscribe(
+        res => {
+          this.user = res;
+          this.toastr.success('Actualizado correctamente')
+          this.route.navigate(['/list-users'])
+        }
+      );
+    }
+    else{
+      this.toastr.warning('Introducir datos')
+    }    
   }
-
 
 }

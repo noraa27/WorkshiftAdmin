@@ -1,17 +1,15 @@
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { UsersService } from '../../services/users.service';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Router } from '@angular/router';
-import { first } from 'rxjs';
-import { ToastrService, provideToastr } from 'ngx-toastr';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
 
 @Component({
   selector: 'app-add-user',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule],
+  imports: [MaterialModule, HttpClientModule],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css',
   providers: [UsersService]
@@ -42,18 +40,16 @@ export class AddUserComponent{
 
   postdata(){
     if(this.angForm.valid){
-      this.toastr.success('Datos introducidos')
+      this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, 
+        this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone).
+      subscribe( res => {
+          this.toastr.success('Usuario añadido correctamente');          
+          this.route.navigate(['list-users']);
+      });
     }
-    this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, 
-      this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone).
-    pipe(first())
-    .subscribe( data => {
-        this.route.navigate(['list-users']);
-    },
-    error => {
-  
-    });
-
+    else{
+      this.toastr.warning('Introducir datos');
+    }
   } 
 
 }

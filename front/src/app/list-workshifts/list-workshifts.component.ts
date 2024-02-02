@@ -1,19 +1,18 @@
 import { Workshift } from './../../models/workshift';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import {CommonModule} from '@angular/common';
-import { first } from 'rxjs';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { HttpClientModule } from '@angular/common/http';
-import { NgFor } from '@angular/common';
 import { WorkshiftService } from '../../services/workshift.service';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatButtonModule } from '@angular/material/button';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
 
 @Component({
   selector: 'app-list-workshifts',
   standalone: true,
-  imports: [HttpClientModule, CommonModule,  RouterModule, RouterLink, RouterOutlet, MatTableModule, MatPaginatorModule, MatButtonModule],
+  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-workshifts.component.html',
   styleUrl: './list-workshifts.component.css',
   providers: [WorkshiftService]
@@ -26,7 +25,7 @@ export class ListWorkshiftsComponent implements OnInit{
 
   paginator: MatPaginator;
 
-  constructor(private workshiftService: WorkshiftService, private route: Router) { }
+  constructor(private workshiftService: WorkshiftService, private route: Router, private toastr: ToastrService) { }
 
   ngOnInit(): void {    
     this.loadData();
@@ -47,8 +46,9 @@ export class ListWorkshiftsComponent implements OnInit{
           this.workshiftService.listWorkshifts()
           .subscribe((data:any) => {
             this.workshifts = data;
+            this.toastr.success('Turno borrado correctamente')
           });
-        },6000);
+        },1000);        
     });
   }
 

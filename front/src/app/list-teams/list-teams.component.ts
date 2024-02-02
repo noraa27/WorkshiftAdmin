@@ -1,20 +1,19 @@
+import { ToastrService } from 'ngx-toastr';
 import { UsersService } from './../../services/users.service';
 import { TeamsService } from './../../services/team.service';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { Team } from '../../models/team';
-import { MatButtonModule } from '@angular/material/button';
-import { MatSelectModule } from '@angular/material/select';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MaterialModule } from '../material.module';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-list-teams',
   standalone: true,
-  imports: [HttpClientModule, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, RouterLink, RouterOutlet, MatTableModule, MatPaginatorModule, MatButtonModule, MatSelectModule],
+  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-teams.component.html',
   styleUrl: './list-teams.component.css', 
   providers: [TeamsService, UsersService]
@@ -25,13 +24,13 @@ export class ListTeamsComponent implements OnInit{
 
   users: any;
 
-  selectedUser: number = 0;
+  selectedUser: number;
 
   displayedColumns: string[] = ['name', 'members', 'add-member','action'];
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  constructor(private teamService: TeamsService, private userService: UsersService, private route: Router) { }
+  constructor(private teamService: TeamsService, private userService: UsersService, private route: Router, private toastr: ToastrService) { }
 
   ngOnInit(): void {    
     this.loadData();
@@ -55,8 +54,9 @@ export class ListTeamsComponent implements OnInit{
           this.teamService.listTeams()
           .subscribe((data:any) => {
             this.teams = data;
+            this.toastr.success('Equipo borrado correctamente')
           });
-        },6000);
+        },1000);
     });
   }
 
@@ -77,10 +77,14 @@ export class ListTeamsComponent implements OnInit{
   }
 
   addMember(teamID: number, userID: number){
-    console.log("TEAM ID ", teamID, " USER ID ", userID)
+    // console.log("TEAM ID ", teamID, " USER ID ", userID)
     this.teamService.addMember(teamID, userID).subscribe(
-      (response) => {
-        console.log('Add member successful:', response);
+      response => {
+        setTimeout(() => {
+          this.loadData()
+          this.toastr.success('Miembro añadido')
+        },1000)
+        // console.log('Add member successful:', response);
       },
       (error) => {
         console.error('Error adding member:', error);

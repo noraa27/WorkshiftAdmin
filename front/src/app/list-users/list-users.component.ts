@@ -1,19 +1,18 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import {CommonModule} from '@angular/common';
-import { first } from 'rxjs';
 import { UsersService } from '../../services/users.service';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { HttpClientModule } from '@angular/common/http';
-import { NgFor } from '@angular/common';
-import {MatTableDataSource, MatTableModule} from '@angular/material/table';
-import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatPaginator} from '@angular/material/paginator';
 import { User } from '../../models/user';
-import { MatButtonModule } from '@angular/material/button';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
 
 @Component({
   selector: 'app-list-users',
   standalone: true,
-  imports: [HttpClientModule, CommonModule,  RouterModule, RouterLink, RouterOutlet, MatTableModule, MatPaginatorModule, MatButtonModule],
+  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-users.component.html',
   template: '<td>EDIT <button (click)="deleteUser(user.id)">Delete</button></td>',
   styleUrl: './list-users.component.css',
@@ -28,7 +27,7 @@ export class ListUsersComponent implements OnInit{
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  constructor(private UsersService: UsersService, private route: Router) {
+  constructor(private UsersService: UsersService, private route: Router, private toastr: ToastrService) {
     this.users.filter = '';
    }
 
@@ -52,9 +51,11 @@ export class ListUsersComponent implements OnInit{
           this.UsersService.listUsers()
           .subscribe((data:any) => {
             this.users = data;
+            this.toastr.success('Usuario borrado correctamente')
           });
-        },6000);
+        },1000);        
     });
+
   }
 
   addUser(): void{
@@ -73,8 +74,4 @@ export class ListUsersComponent implements OnInit{
     this.users.filter = filterValue;
   }
 
-
-
 }
-
-
