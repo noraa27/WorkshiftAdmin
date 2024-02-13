@@ -38,8 +38,8 @@ def insert_wks():
     wks_dict = {
         'id': wks.id,
         'name': wks.name,
-        'starting_hour': str(wks.starting_hour),
-        'ending_hour': str(wks.ending_hour)
+        'starting_hour': str(wks.starting_hour.strftime('%H:%M')),
+        'ending_hour': str(wks.ending_hour.strftime('%H:%M'))
     }
     return jsonify(wks_dict)
 
@@ -57,8 +57,8 @@ def get_wks(wks_id):
         wks_dict = {
             'id': wks.id,
             'name': wks.name,
-            'starting_hour': str(wks.starting_hour),
-            'ending_hour': str(wks.ending_hour)
+            'starting_hour': str(wks.starting_hour.strftime('%H:%M')),
+            'ending_hour': str(wks.ending_hour.strftime('%H:%M'))
         }
     else:
         wks_dict = {}
@@ -79,8 +79,8 @@ def all_workshifts():
             wks_dict = {
             'id': wks.id,
             'name': wks.name,
-            'starting_hour': str(wks.starting_hour),
-            'ending_hour': str(wks.ending_hour)
+            'starting_hour': str(wks.starting_hour.strftime('%H:%M')),
+            'ending_hour': str(wks.ending_hour.strftime('%H:%M'))
             }
             wksDict.append(wks_dict)
     return wksDict
@@ -108,8 +108,8 @@ def update_wks(wks_id):
         wks_dict = {
             'id': wks.id,
             'name': wks.name,
-            'starting_hour': str(wks.starting_hour),
-            'ending_hour': str(wks.ending_hour)
+            'starting_hour': str(wks.starting_hour.strftime('%H:%M')),
+            'ending_hour': str(wks.ending_hour.strftime('%H:%M'))
         }
     else:
         wks_dict = {}
@@ -131,8 +131,8 @@ def delete_wks(wks_id):
         wks_dict = {
         'id': wks.id,
         'name': wks.name,
-        'starting_hour': str(wks.starting_hour),
-        'ending_hour': str(wks.ending_hour)
+        'starting_hour': str(wks.starting_hour.strftime('%H:%M')),
+        'ending_hour': str(wks.ending_hour.strftime('%H:%M'))
         }
         # Delete the user
         db_session.delete(wks)

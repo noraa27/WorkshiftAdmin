@@ -37,11 +37,8 @@ export class TeamsService {
   }
 
   addMember(teamID: number, userID: number){
-    console.log("Hola desde add member")
-    const url = this.baseUrl+teamID+'/insert_member/'+userID;
-    console.log(url)
+    const url = this.baseUrl+teamID+'/insert_member/'+userID
     return this.httpClient.post(url,{});
-    // return this.httpClient.request(this.baseUrl+teamID+'/insert_member/'+userID, {});
   }
 
 

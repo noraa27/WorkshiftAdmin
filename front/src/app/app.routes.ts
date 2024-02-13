@@ -1,4 +1,4 @@
-import { Component, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { ListUsersComponent } from './list-users/list-users.component';
 import { AddUserComponent } from './add-user/add-user.component';
@@ -11,20 +11,21 @@ import { AddWorkshiftComponent } from './add-workshift/add-workshift.component';
 import { ListWorkshiftsComponent } from './list-workshifts/list-workshifts.component';
 import { EditWorkshiftComponent } from './edit-workshift/edit-workshift.component';
 import { ProfileComponent } from './profile/profile.component';
-import { authGuard } from './guard/auth.guard';
+import { AuthGuard } from './auth.guard';
 
 export const routes: Routes = [
-    { path: 'list-users', component: ListUsersComponent },
+    { path: '', component: ProfileComponent },
+    { path: 'list-users', component: ListUsersComponent, canActivate: [AuthGuard]},
     { path: 'add-user', component: AddUserComponent },
-    { path: 'edit-user/:id', component: EditUserComponent },
+    { path: 'edit-user/:id', component: EditUserComponent, canActivate: [AuthGuard] },
     { path: 'login', component: LoginComponent },
-    { path: 'add-team', component: AddTeamComponent },
-    { path: 'list-teams', component: ListTeamsComponent },
-    { path: 'edit-team/:id', component: EditTeamComponent },
-    { path: 'add-workshift', component: AddWorkshiftComponent },
-    { path: 'list-workshifts', component: ListWorkshiftsComponent },
-    { path: 'edit-workshift/:id', component: EditWorkshiftComponent },
-    { path: 'profile', component: ProfileComponent},
+    { path: 'add-team', component: AddTeamComponent, canActivate: [AuthGuard] },
+    { path: 'list-teams', component: ListTeamsComponent, canActivate: [AuthGuard] },
+    { path: 'edit-team/:id', component: EditTeamComponent, canActivate: [AuthGuard] },
+    { path: 'add-workshift', component: AddWorkshiftComponent, canActivate: [AuthGuard] },
+    { path: 'list-workshifts', component: ListWorkshiftsComponent, canActivate: [AuthGuard] },
+    { path: 'edit-workshift/:id', component: EditWorkshiftComponent, canActivate: [AuthGuard] },
+    { path: 'profile', component: ProfileComponent, canActivate:[AuthGuard]},
     
 ];
 

@@ -3,8 +3,8 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { WorkshiftService } from '../../services/workshift.service';
 import { MaterialModule } from '../material.module';
+import { WorkshiftService } from '../services/workshift.service';
 
 @Component({
   selector: 'app-add-workshift',

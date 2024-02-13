@@ -16,6 +16,7 @@
         <div class="row">
             <div class="col-md-6">Username</div>
             <div class="col-md-6"><input type="text" class="form-control" formControlName="username"></div>
+            <div style="color: darkred;" *ngIf="angForm.get('username').errors?.['checkUsername']">Username already in use</div>  
         </div>
 
         <div class="row">
@@ -26,13 +27,14 @@
 
         <div class="row">
             <div class="col-md-6">Password</div>
-            <div class="col-md-6"><input type="password" class="form-control" formControlName="newPassword"></div>
+            <div class="col-md-6"><input type="password" class="form-control" formControlName="password"></div>
         </div>
 
         <div class="row">
             <div class="col-md-6">DNI</div>
             <div class="col-md-6"><input class="form-control" formControlName="dni"></div>
             <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['pattern']">Incorrect format</div>  
+            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkDNI']">DNI already in use</div>  
         </div>
 
         <div class="row">

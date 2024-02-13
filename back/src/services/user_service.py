@@ -1,8 +1,10 @@
+from datetime import datetime
 from sre_parse import TYPE_FLAGS
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import set_access_cookies, create_access_token
 from flask_smorest import abort
 from itsdangerous import SignatureExpired, BadSignature
+from numpy import integer
 from sqlalchemy import select
 
 
@@ -29,12 +31,10 @@ def insert_user():
     user = User()
     # Get the data to be inserted
     user_data = request.json
-    print(user_data)
     # Asign the data
     user.name = user_data.get('name')
     user.last_name = user_data.get('lastName')
     user.username = user_data.get('username')
-    print(user.username)
     user.mail = user_data.get('mail')
     user.password = user_data.get('password')
     user.dni = user_data.get('dni')
@@ -54,7 +54,7 @@ def insert_user():
         'name': user.name,
         'last_name': user.last_name,
         'username': user.username,
-        'date_of_birth': user.date_of_birth,
+        'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
         'mail': user.mail,
         'password': user.password,
         'phone': user.phone,
@@ -64,7 +64,7 @@ def insert_user():
     return jsonify({'user': user_dict})
 
 
-@blp.route('', methods=['GET', 'POST'])
+@blp.route('', methods=['GET', 'POST', 'PUT'])
 def get_user_by_username():
     """
     Returns all users in the database
@@ -73,8 +73,7 @@ def get_user_by_username():
     from app import db_session
     from sqlalchemy import select
     data = request.json 
-    name = data.get('name')
-    print(name)
+    name = data.get('username')
     user = User.get_user_by_username(name)
     if user != None:      
         user_dict = {
@@ -83,7 +82,7 @@ def get_user_by_username():
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username,
-            'date_of_birth': user.date_of_birth,
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -104,8 +103,6 @@ def get_user(user_id):
     from app import db_session
     from sqlalchemy import select
     user = User.get_user_by_id(user_id)
-    username = user.username
-    print(username)
     if user != None:      
         user_dict = {
             'id': user.id,
@@ -113,7 +110,7 @@ def get_user(user_id):
             'name': user.name,
             'lastName': user.last_name,
             'username': user.username,
-            'dateOfBirth': user.date_of_birth,
+            'dateOfBirth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -134,7 +131,7 @@ def all_users_activated():
     from app import db_session
     users = User.query.filter(User.account_status == AccountStatus.ACTIVATED)
     usersDict = []
-    if users != []:
+    if users != []:        
         for user in users:
             user_dict = {
             'id': user.id,
@@ -142,7 +139,7 @@ def all_users_activated():
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username, 
-            'date_of_birth': user.date_of_birth,
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -171,7 +168,7 @@ def all_users():
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username, 
-            'date_of_birth': user.date_of_birth,
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -195,7 +192,6 @@ def update_user(user_id):
     if user != None:
         # Once we've got the user data, we can proceed to the update
         user_data = request.json
-        print(user_data)
         user.name = user_data.get('name')
         user.dni = user_data.get('dni')
         user.last_name = user_data.get('lastName')
@@ -212,7 +208,7 @@ def update_user(user_id):
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username,
-            'date_of_birth': user.date_of_birth,
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
             'mail': user.mail,
             'phone': user.phone,
             'account_status': "ACTIVATED",
@@ -236,13 +232,12 @@ def delete_user(user_id):
     user = User.get_user_by_id(user_id)
     if user != None:         
         user.account_status = 'DISABLED'
-        print(str(user.account_status))
         user_dict = {
             'id': user.id,
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
-            'date_of_birth': user.date_of_birth,
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
             'mail': user.mail,
             'phone': user.phone,
             'account_status': 'DISABLED',
@@ -256,3 +251,27 @@ def delete_user(user_id):
         user_dict={}
 
     return jsonify(user_dict)
+
+@blp.route('username_availability', methods=['GET', 'POST'])
+def check_if_username_available() -> bool:
+    from database import User
+    data = request.json
+    if(User.check_if_username_available(data.get('username'))):
+        print('------------true')
+        return jsonify(True)
+    else:
+        print('-----------false')
+        return jsonify(False)
+    
+@blp.route('dni_availability', methods=['GET', 'POST'])
+def check_if_dni_available() -> bool:
+    from database import User
+    data = request.json
+    print(data)
+    if(User.check_if_dni_available(data.get('dni'))):
+        print('------------true')
+        return jsonify(True)
+    else:
+        print('-----------false')
+        return jsonify(False)
+    

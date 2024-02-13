@@ -120,14 +120,40 @@ class User(db.Model):
         else: user = None
         return user
     
+    def get_user_by_dni(dni):
+        from app import db_session
+        stmt = select(User).where(User.dni == dni)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []: 
+            user = aux[0][0]
+        else: user = None
+        return user
+    
 
     def delete_user_from_teams(user_id):
         user = User.get_user_by_id(id=user_id)
         for team in user.teams:
             Team.delete_member(team.id, user_id)
 
+
+    def check_if_username_available(username): #Returns True if the username is available and False in case is in use
+        user = User.get_user_by_username(username=username)
+        if user:
+            return False
+        else:
+            return True 
+        
+    def check_if_dni_available(dni):
+        user = User.get_user_by_dni(dni=dni)
+        if user:
+            return False
+        else:
+            return True 
+               
+
 # Association Table
-class user_team_association(db.Model): 
+class user_team_association(db.Model): #Returns True if the dni is available and False in case is in use
     __tablename__ = 'user_team_association'
     user_id = Column(Integer, ForeignKey('users.id'), primary_key=True)
     team_id = Column(Integer, ForeignKey('teams.id'), primary_key=True)

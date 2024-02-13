@@ -1,14 +1,14 @@
 import { ToastrService } from 'ngx-toastr';
-import { UsersService } from './../../services/users.service';
-import { TeamsService } from './../../services/team.service';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Team } from '../../models/team';
+import { Team } from '../models/team';
 import { MaterialModule } from '../material.module';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
+import { UsersService } from '../services/users.service';
+import { TeamsService } from '../services/team.service';
 
 @Component({
   selector: 'app-list-teams',
@@ -77,14 +77,12 @@ export class ListTeamsComponent implements OnInit{
   }
 
   addMember(teamID: number, userID: number){
-    // console.log("TEAM ID ", teamID, " USER ID ", userID)
     this.teamService.addMember(teamID, userID).subscribe(
       response => {
         setTimeout(() => {
           this.loadData()
           this.toastr.success('Miembro añadido')
         },1000)
-        // console.log('Add member successful:', response);
       },
       (error) => {
         console.error('Error adding member:', error);

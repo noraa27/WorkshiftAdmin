@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { TeamsService } from '../../services/team.service';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
+import { TeamsService } from '../services/team.service';
 
 
 @Component({

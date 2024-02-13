@@ -1,7 +1,9 @@
 <mat-toolbar color="primary" class="navbar">
     <span class="fill-remaining-space">WKSAdmin</span>
     <span class="fill-remaining-space">
-      <button
+      <div *ngIf="isMenuRequired">
+      <div>
+        <button
         mat-icon-button
         [matMenuTriggerFor]="menu"
         #menuTrigger="matMenuTrigger"
@@ -9,7 +11,8 @@
       >
         <mat-icon>menu</mat-icon>
       </button>
-      <mat-menu #menu="matMenu" [overlapTrigger]="false">
+      </div>     
+      <mat-menu  #menu="matMenu" [overlapTrigger]="false">
         <span (mouseleave)="menuTrigger.closeMenu()">
           <button mat-menu-item routerLink="/list-users">
             <mat-icon>home</mat-icon>
@@ -41,6 +44,7 @@
           </button>
         </span>
       </mat-menu>
+    </div> 
     </span>
   </mat-toolbar>
   
@@ -53,6 +57,7 @@
     <button mat-menu-item>My holiday requests</button>
     <button mat-menu-item>My workshift change requests</button>
   </mat-menu>
+
   
 <!-- <button mat-button >Action</button> -->
 <!-- <mat-menu>

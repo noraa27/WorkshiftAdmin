@@ -1,12 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, DoCheck } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { RouterModule } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
-import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +14,20 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent {
+export class AppComponent implements DoCheck {
   title = 'front';
+  isMenuRequired = false;
+  // menuTrigger: any; // You can replace 'any' with the correct type if you have it
+
+  constructor(private router: Router){}
+
+  ngDoCheck(): void {
+    let currentURL = this.router.url;
+    if(currentURL == '/login'){
+      this.isMenuRequired = false;
+    }else{
+      this.isMenuRequired = true;
+    }
+    
+  }
 }

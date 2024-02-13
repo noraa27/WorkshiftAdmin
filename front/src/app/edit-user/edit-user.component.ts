@@ -1,10 +1,10 @@
 import { HttpClientModule } from '@angular/common/http';
-import { UsersService } from '../../services/users.service';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
+import { UsersService } from '../services/users.service';
 
 @Component({
   selector: 'app-edit-user',
@@ -20,7 +20,7 @@ export class EditUserComponent implements OnInit{
   crd: any;
   error: any;
   subscription: any;
-  user: any;
+  user: any = {};
   id: any;
   success: any;
 
@@ -52,6 +52,7 @@ export class EditUserComponent implements OnInit{
     .subscribe(params => {
       this.id = params.get('id');
     })
+    this.user.dateOfBirth = new Date(); // Assuming this is how you get the date of birth
   }
 
   ngOnInit(): void {

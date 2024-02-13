@@ -1,33 +1,26 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { Injector, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { Subject } from 'rxjs';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { FormControl, FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {MatCheckboxModule} from '@angular/material/checkbox';
-
-import { AuthService } from '../../services/auth.service';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone:true,
-  imports: [ReactiveFormsModule, FormsModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, HttpClientModule, MatCheckboxModule],
+  imports: [ReactiveFormsModule, FormsModule, FormsModule, MatFormFieldModule, MatInputModule,
+     MatButtonModule, MatIconModule, HttpClientModule, MatCheckboxModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers:[AuthService]
 })
-export class LoginComponent implements OnInit, OnDestroy{
-    /**
-   * Login form
-   */
-    public loginForm: FormGroup;
+export class LoginComponent{
 
     loggedIn!: boolean;
     /**
@@ -37,61 +30,45 @@ export class LoginComponent implements OnInit, OnDestroy{
     /**
     * Remember control
     */
-    rememberControl:boolean = false;
-
-  
-    /**
-     * Indicator that the component is destroyed
-     * @private
-     */
-    private destroyed = new Subject();
-  
-    // translateService: TranslateService | undefined;
-  
+    rememberControl:boolean = false;  
     constructor(
-      private authService: AuthService,
-      private route: ActivatedRoute,
-      private inj: Injector,
-      private matDialog: MatDialog, 
+      private service: AuthService,
       private fb: FormBuilder,
-      // private toastr: ToastrService,
-      private router: Router
+      private toastr: ToastrService,
+      private router: Router,
+      private http: HttpClient
     ) {
-      this.loginForm = this.fb.group({
-        username: new FormControl('', Validators.required),
-        password: new FormControl('', Validators.required)
-      });
+      sessionStorage.clear();
     }
+  
 
-    ngOnInit(): void {
-    }
-  
-    ngOnDestroy(): void {
-      this.destroyed.next(null);
-      this.destroyed.complete();
-    }
-  
+    loginForm = this.fb.group({
+      username: new FormControl('', Validators.required),
+      password: new FormControl('', Validators.required)
+    });
     /**
      * Method used by user in order to be signed up in the platform
      */
     login(): void {
-      // this.translateService = this.inj.get(TranslateService);
       if (this.loginForm.valid) {
-        this.authService.getUserByUsername(this.loginForm.value.username).subscribe(
+        this.service.getUserByUsername(this.loginForm.value.username).subscribe(
           res => {
-            this.userdata = res;
-            if(this.userdata.password === this.loginForm.value.password && this.userdata.status === 'AccountStatus.ACTIVATED'){
-               sessionStorage.setItem('username', this.userdata.name)
-               this.router.navigate(['/profile'])
+            this.userdata = res;  
+            if(this.userdata.password === this.loginForm.value.password){
+              if(this.userdata.status === 'AccountStatus.ACTIVATED'){
+                sessionStorage.setItem('username', this.userdata.username)
+                this.router.navigate(['/profile'])
+              }
+              else{
+                this.toastr.warning("Usuario incativo")
+              }                            
             }else{
-              console.log("Wrong credentials")
+            this.toastr.warning("Credenciales incorrectas")
             }
+            
           })
-      } else {
-        // this.snackBarService.present(
-        //   this.translateService?.instant('AuthService.Incorrect-email-password'),
-        // );
-        // this.toastr.warning("Please enter valid data")
+      }else {
+        this.toastr.warning("Introducir credenciales")
       }
     }
 

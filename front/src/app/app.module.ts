@@ -6,15 +6,13 @@ import { AppComponent } from './app.component'
 import { ListUsersComponent } from './list-users/list-users.component';
 import { AddUserComponent } from './add-user/add-user.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-import { UsersService } from '../services/users.service';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { EditUserComponent } from './edit-user/edit-user.component';
 import { Component } from '@angular/core';
 import { ToastrModule } from 'ngx-toastr';
 import { MaterialModule } from './material.module';
-import { AuthService } from '../services/auth.service';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { LoginComponent } from './login/login.component';
 import { AddTeamComponent } from './add-team/add-team.component';
@@ -23,6 +21,8 @@ import { AddWorkshiftComponent } from './add-workshift/add-workshift.component';
 import { ListWorkshiftsComponent } from './list-workshifts/list-workshifts.component';
 import { EditWorkshiftComponent } from './edit-workshift/edit-workshift.component';
 import { ProfileComponent } from './profile/profile.component';
+import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
+import { UsersService } from './services/users.service';
 
 @NgModule({
     declarations: [
@@ -39,13 +39,14 @@ import { ProfileComponent } from './profile/profile.component';
         LoginComponent,
         ProfileComponent,
     ],
-    imports: [ 
+    imports: [        
         RouterModule.forRoot(routes),
+        HttpClientModule,
         BrowserModule,
         AppRoutingModule,
         FormsModule,
         ReactiveFormsModule,
-        HttpClientModule,
+        HttpClient,        
         CommonModule,    
         Component,
         MaterialModule,
@@ -53,7 +54,7 @@ import { ProfileComponent } from './profile/profile.component';
         ToastrModule.forRoot(), // ToastrModule added
     ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    providers: [UsersService, AuthService],
+    providers:[],
     bootstrap: [AppComponent]
     })
 
