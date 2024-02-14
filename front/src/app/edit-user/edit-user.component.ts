@@ -81,6 +81,7 @@ export class EditUserComponent implements OnInit{
 
   editData(){
     if(this.angForm.valid){
+      console.log(this.angForm.value.dateOfBirth)
       this.userService.updateUser(this.angForm.value.id, this.angForm.value.name,
         this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone)
       .subscribe(

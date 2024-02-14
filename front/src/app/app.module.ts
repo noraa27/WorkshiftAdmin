@@ -23,6 +23,7 @@ import { EditWorkshiftComponent } from './edit-workshift/edit-workshift.componen
 import { ProfileComponent } from './profile/profile.component';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
 import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
+import { SchedulerComponent } from './scheduler/scheduler.component';
 
 
 @NgModule({
@@ -39,6 +40,7 @@ import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
         EditWorkshiftComponent,
         LoginComponent,
         ProfileComponent,
+        SchedulerComponent,
         NgxMaterialTimepickerModule,
     ],
     imports: [        

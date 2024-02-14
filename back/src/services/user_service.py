@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from sre_parse import TYPE_FLAGS
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import set_access_cookies, create_access_token
@@ -39,7 +39,7 @@ def insert_user():
     user.mail = user_data.get('mail')
     user.password = user_data.get('password')
     user.dni = user_data.get('dni')
-    user.date_of_birth = user_data.get('dateOfBirth')
+    user.date_of_birth = datetime.strptime(user_data.get('dateOfBirth'), "%Y-%m-%dT%H:%M:%S.%fZ")+timedelta(days=1),
     user.phone = user_data.get('phone')
     user.account_status = AccountStatus.ACTIVATED
     #Get the team
@@ -55,7 +55,7 @@ def insert_user():
         'name': user.name,
         'last_name': user.last_name,
         'username': user.username,
-        'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
+        'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' ')],
         'mail': user.mail,
         'password': user.password,
         'phone': user.phone,
@@ -83,7 +83,7 @@ def get_user_by_username():
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username,
-            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' ')],
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -111,7 +111,7 @@ def get_user(user_id):
             'name': user.name,
             'lastName': user.last_name,
             'username': user.username,
-            'dateOfBirth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
+            'dateOfBirth': str(user.date_of_birth)[:str(user.date_of_birth).find(' ')],
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -138,7 +138,6 @@ def all_users_activated():
             date_string = (str(user.date_of_birth).split()[0])            
             x = datetime.strptime(date_string, "%Y-%m-%d")
             x = x.replace(hour=0, minute=0, second=0, microsecond=0)
-            print(x)
             user_dict = {
             'id': user.id,
             'dni': user.dni,
@@ -174,7 +173,7 @@ def all_users():
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username, 
-            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' ')],
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -198,11 +197,12 @@ def update_user(user_id):
     if user != None:
         # Once we've got the user data, we can proceed to the update
         user_data = request.json
+        print(user_data.get('dateOfBirth'))
         user.name = user_data.get('name')
         user.dni = user_data.get('dni')
         user.last_name = user_data.get('lastName')
         user.username = user_data.get('username')
-        user.date_of_birth = user_data.get('dateOfBirth')
+        user.date_of_birth = x
         user.mail = user_data.get('mail')
         user.password = user_data.get('password')
         user.phone = user_data.get('phone')
@@ -214,7 +214,7 @@ def update_user(user_id):
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username,
-            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
+            'date_of_birth': datetime.strptime(user_data.get('dateOfBirth'), "%Y-%m-%dT%H:%M:%S.%fZ")+timedelta(days=1),
             'mail': user.mail,
             'phone': user.phone,
             'account_status': "ACTIVATED",
@@ -244,7 +244,7 @@ def delete_user(user_id):
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
-            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
+            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' ')],
             'mail': user.mail,
             'phone': user.phone,
             'account_status': 'DISABLED',

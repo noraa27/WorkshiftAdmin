@@ -36,7 +36,7 @@ export class AddUserComponent{
 
       name: this.fb.control('', Validators.required),
       lastName: this.fb.control('', Validators.required),
-      username: this.fb.control('',Validators.compose([Validators.required, /*this.checkUsername*/])),
+      username: this.fb.control('',Validators.compose([Validators.required, this.checkUsername])),
       mail: this.fb.control('', Validators.compose([Validators.required, Validators.email])),
       password: this.fb.control('', Validators.required),
       dni: this.fb.control('', Validators.compose([Validators.required, Validators.pattern('^[1-9][0-9]{7}[A-Z]$'), /*this.checkDNI*/])),
@@ -72,27 +72,34 @@ export class AddUserComponent{
     return null;
   }
 
-  // checkUsername = (control: FormControl):  { [key: string]: any } | null => {
-  //   let aux:any;
-  //   this.checkSubject.subscribe({
-  //     next: data => {
-  //       this.userService.checkIfUsernameAvailable(control.value).subscribe(data => {
-  //           aux = data;
-  //       console.log(data)
-  //       })
-  //     },
-  //     complete: () => {
-  //     }
-  //   })
-  //   this.checkSubject.next(this.userService.checkIfUsernameAvailable(control.value).subscribe(data => {this.checkSubject.next(data); console.log('wwww '+data)}));
-  //   // console.log("next " + this.checkSubject.observed)
-  //   this.checkSubject.complete(); 
-  //   if(this.checkSubject.observed){
-  //     console.log("next cons " + this.checkSubject.observed)
-  //     return  { 'checkUsername': true };
-  //   }
-  //   return null;
-  //   // console.log("fuera " + aux)
+  checkUsername = (control: FormControl):  { [key: string]: any } | null => {
+    let aux:any;
+    // this.checkSubject.subscribe({
+      // next: data => {
+        this.userService.checkIfUsernameAvailable(control.value).subscribe(data => {
+            aux = data;
+            // if(!data){
+            //   return null
+            // }
+          console.log("Data " + data)
+          if(!data){
+            return { 'checkUsername': false };
+          }
+          return { 'checkUsername': false };
+        })
+      // }
+      // ,complete: () => {
+      // }
+    // })
+    // this.checkSubject.next(this.userService.checkIfUsernameAvailable(control.value).subscribe(data => {this.checkSubject.next(data)}));
+    // this.checkSubject.complete(); 
+    // if(this.checkSubject.observed){
+    //   return  { 'checkUsername': true };
+    // }
+    console.log("out " + aux)
+    return { 'checkUsername': true };
+  }
+    // console.log("fuera " + aux)
     
   //   // this.userService.checkIfUsernameAvailable(control.value).subscribe(data => {
   //   //   this.checkSubject.next(data)

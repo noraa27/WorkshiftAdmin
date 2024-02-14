@@ -19,6 +19,7 @@
           <mat-form-field class="example-full-width">
             <mat-label>Username</mat-label>
             <input matInput type="text" class="form-control" formControlName="username" >
+            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkUsername']">username already in use</div>  
           </mat-form-field>
 
           <mat-form-field class="example-full-width">
@@ -39,14 +40,13 @@
             <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkDNI']">DNI already in use</div>  
           </mat-form-field>
 
-          <mat-form-field  class="example-full-width">
+          <mat-form-field>
             <mat-label>Date of birth</mat-label>
-            <input matInput type="date" class="form-control" [matDatepicker]="picker" formControlName="dateOfBirth">
-            <!-- <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle> -->
-            <div style="color: darkred;" *ngIf="angForm.get('dateOfBirth').errors?.['dateBeforeToday']">Date must be before today</div>  
+            <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker></mat-datepicker>
-          </mat-form-field>
-          
+            <div style="color: darkred;" *ngIf="angForm.get('dateOfBirth').errors?.['dateBeforeToday']">Must be before today</div>  
+          </mat-form-field>         
 
           <mat-form-field class="example-full-width">
             <mat-label>Phone</mat-label>
