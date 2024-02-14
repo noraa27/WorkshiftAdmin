@@ -54,9 +54,16 @@ export class LoginComponent{
         this.service.getUserByUsername(this.loginForm.value.username).subscribe(
           res => {
             this.userdata = res;  
+            console.log(res)
             if(this.userdata.password === this.loginForm.value.password){
               if(this.userdata.status === 'AccountStatus.ACTIVATED'){
                 sessionStorage.setItem('username', this.userdata.username)
+                sessionStorage.setItem('name', this.userdata.name)
+                sessionStorage.setItem('lastName', this.userdata.last_name)
+                sessionStorage.setItem('mail', this.userdata.mail)
+                sessionStorage.setItem('dni', this.userdata.dni)
+                sessionStorage.setItem('dateOfBirth', this.userdata.date_of_birth)
+                sessionStorage.setItem('phone', this.userdata.phone)
                 this.router.navigate(['/profile'])
               }
               else{

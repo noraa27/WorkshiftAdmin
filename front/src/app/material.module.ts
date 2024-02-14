@@ -15,11 +15,12 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-
+import { MatDatepickerModule } from '@angular/material/datepicker';
 
 @NgModule({
     exports:[
         MatCardModule,
+        MatDatepickerModule,
         MatDialogModule,
         MatInputModule,
         MatPaginatorModule,

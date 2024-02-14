@@ -14,7 +14,7 @@ import { ProfileComponent } from './profile/profile.component';
 import { AuthGuard } from './auth.guard';
 
 export const routes: Routes = [
-    { path: '', component: ProfileComponent },
+    { path: '', component: ProfileComponent, canActivate:[AuthGuard] },
     { path: 'list-users', component: ListUsersComponent, canActivate: [AuthGuard]},
     { path: 'add-user', component: AddUserComponent },
     { path: 'edit-user/:id', component: EditUserComponent, canActivate: [AuthGuard] },

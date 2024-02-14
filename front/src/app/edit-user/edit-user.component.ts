@@ -1,18 +1,25 @@
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
+import { CommonModule } from '@angular/common';
+import { AsyncSubject, BehaviorSubject, Observable, Subject } from 'rxjs';
 import { UsersService } from '../services/users.service';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+
 
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule],
   templateUrl: './edit-user.component.html',
   styleUrl: './edit-user.component.css',
-  providers: [UsersService]
+  providers: [UsersService, provideNativeDateAdapter()]
 })
 export class EditUserComponent implements OnInit{
 
@@ -35,14 +42,15 @@ export class EditUserComponent implements OnInit{
     this.angForm = this.fb.group({
       
       id: [''],
-      name: ['', Validators.required],
-      lastName: ['', Validators.required],
-      username: ['', Validators.required],
-      mail: ['', Validators.required],
-      password: ['', Validators.required],
-      dni: ['', Validators.required],
-      dateOfBirth: ['', Validators.required],
-      phone: ['', Validators.required]
+      name: this.fb.control('', Validators.required),
+      lastName: this.fb.control('', Validators.required),
+      username: this.fb.control('',Validators.compose([Validators.required])),
+      mail: this.fb.control('', Validators.compose([Validators.required, Validators.email])),
+      password: this.fb.control('', Validators.required),
+      dni: this.fb.control('', Validators.compose([Validators.required, Validators.pattern('^[1-9][0-9]{7}[A-Z]$')])),
+      dateOfBirth: this.fb.control('', Validators.compose([Validators.required, this.dateBeforeToday])),      
+      phone: this.fb.control('', Validators.compose([Validators.required, Validators.pattern('^(0034|\\+34)?\\s?[1-9][0-9]{2}\\s?[0-9]{3}\\s?[0-9]{3}$')])),
+      // ^(0034|\\+34)?\\s?[1-9][0-9]{2}\\s?[0-9]{3}\\s?[0-9]{3}$
 
     })
 
@@ -63,7 +71,6 @@ export class EditUserComponent implements OnInit{
     this.userService.getUserbyId(id).subscribe(
      (res:any) => {
       this.user = res;
-      console.log(res)
       this.angForm.patchValue(this.user)
      },
      (err) => {
@@ -72,7 +79,7 @@ export class EditUserComponent implements OnInit{
     );
   }
 
-  editData(angForm:any){
+  editData(){
     if(this.angForm.valid){
       this.userService.updateUser(this.angForm.value.id, this.angForm.value.name,
         this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone)
@@ -87,6 +94,17 @@ export class EditUserComponent implements OnInit{
     else{
       this.toastr.warning('Introducir datos')
     }    
+  }
+
+  dateBeforeToday(control: FormControl): { [key: string]: any } | null {
+    const inputDate = new Date(control.value);
+    const today = new Date();
+  
+    if (inputDate > today) {
+      return { 'dateBeforeToday': true };
+    }
+  
+    return null;
   }
 
 }

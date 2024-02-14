@@ -61,7 +61,7 @@ export class EditTeamComponent implements OnInit{
     );
   }
 
-  editData(angForm:any){
+  editData(){
     if(this.angForm.valid){
       this.teamService.updateTeam(this.team.id, this.angForm.value.name)
       .subscribe(

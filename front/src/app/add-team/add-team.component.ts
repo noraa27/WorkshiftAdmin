@@ -31,7 +31,7 @@ export class AddTeamComponent{
     })
   }
 
-  postdata(form:any){
+  postdata(){
     if(this.angForm.valid){
       this.teamService.addTeam(this.angForm.value.name).
         subscribe( res => {

@@ -6,6 +6,7 @@ from flask_smorest import abort
 from itsdangerous import SignatureExpired, BadSignature
 from numpy import integer
 from sqlalchemy import select
+import jwt
 
 
 api_url = '/api' + '/user'
@@ -133,13 +134,18 @@ def all_users_activated():
     usersDict = []
     if users != []:        
         for user in users:
+            # x = datetime.strptime(str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],"%Y-%m-%d")
+            date_string = (str(user.date_of_birth).split()[0])            
+            x = datetime.strptime(date_string, "%Y-%m-%d")
+            x = x.replace(hour=0, minute=0, second=0, microsecond=0)
+            print(x)
             user_dict = {
             'id': user.id,
             'dni': user.dni,
             'name': user.name,
             'last_name': user.last_name,
             'username': user.username, 
-            'date_of_birth': str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],
+            'date_of_birth': x,
             'mail': user.mail,
             'phone': user.phone,
             'teams': User.get_teams(user.id),
@@ -214,6 +220,7 @@ def update_user(user_id):
             'account_status': "ACTIVATED",
             'teams': User.get_teams(user.id)
         }
+        print(user_dict)
     else:
         user_dict = {}
     return jsonify(user_dict)

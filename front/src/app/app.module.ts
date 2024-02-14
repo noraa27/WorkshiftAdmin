@@ -22,7 +22,8 @@ import { ListWorkshiftsComponent } from './list-workshifts/list-workshifts.compo
 import { EditWorkshiftComponent } from './edit-workshift/edit-workshift.component';
 import { ProfileComponent } from './profile/profile.component';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
-import { UsersService } from './services/users.service';
+import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
+
 
 @NgModule({
     declarations: [
@@ -38,6 +39,7 @@ import { UsersService } from './services/users.service';
         EditWorkshiftComponent,
         LoginComponent,
         ProfileComponent,
+        NgxMaterialTimepickerModule,
     ],
     imports: [        
         RouterModule.forRoot(routes),

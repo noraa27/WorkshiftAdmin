@@ -1,51 +1,67 @@
-<div class="container extra_container">
-    <div class="row">
-       <strong><br><div class="md-col-12"> Edit User</div><br></strong>
-    </div>   
-    <form  [formGroup]="angForm" (ngSubmit)="editData(angForm)" autocomplete="off">
-        <div class="row">
-            <div class="col-md-6">Name</div>
-            <div class="col-md-6"><input type="text" class="form-control" formControlName="name"></div>
-        </div>
+<mat-card>
+    <mat-card-header>
+        <mat-card-title class="example-form">Edit user</mat-card-title>
+    </mat-card-header>
+    <!-- <img matCardImage src="Card wide image source"> -->
+    <mat-card-content>
+        <form class="example-form" [formGroup]="angForm" (ngSubmit)="editData()" autocomplete="off">
 
-        <div class="row">
-            <div class="col-md-6">Last name</div>
-            <div class="col-md-6"><input type="text" class="form-control"  formControlName="lastName"></div>
-        </div>
+            <mat-form-field class="example-full-width">
+            <mat-label>Name</mat-label>
+            <input matInput type="text" class="form-control" formControlName="name" >
+            </mat-form-field>
 
-        <div class="row">
-            <div class="col-md-6">Username</div>
-            <div class="col-md-6"><input type="text" class="form-control" formControlName="username"></div>
-        </div>
+            <mat-form-field class="example-full-width">
+            <mat-label>Last name</mat-label>
+            <input matInput type="text" class="form-control" formControlName="lastName" >
+            </mat-form-field>
 
-        <div class="row">
-            <div class="col-md-6">Mail</div>
-            <div class="col-md-6"><input type="email" class="form-control" formControlName="mail"></div>
-        </div>
+            <mat-form-field class="example-full-width">
+            <mat-label>Username</mat-label>
+            <input matInput type="text" class="form-control" formControlName="username" >
+            </mat-form-field>
 
-        <div class="row">
-            <div class="col-md-6">Password</div>
-            <div class="col-md-6"><input type="password" class="form-control" formControlName="password"></div>
-        </div>
+            <mat-form-field class="example-full-width">
+            <mat-label>Mail</mat-label>
+            <input matInput type="email" class="form-control" formControlName="mail" >
+            <div style="color: darkred;" *ngIf="angForm.get('mail').errors?.['email']">Incorrect format</div> 
+            </mat-form-field>
 
-        <div class="row">
-            <div class="col-md-6">DNI</div>
-            <div class="col-md-6"><input type="text" class="form-control" formControlName="dni"></div>
-        </div>
+            <mat-form-field class="example-full-width">
+            <mat-label>Password</mat-label>
+            <input matInput type="password" class="form-control" formControlName="password" >
+            </mat-form-field>
 
-        <div class="row">
-            <div class="col-md-6">Date of birth</div>
-            <div class="col-md-6"><input type="date" value={{user?.dateOfBirth}} class="form-control" formControlName="dateOfBirth"></div>
-        </div>
+            <mat-form-field class="example-full-width">
+            <mat-label>DNI</mat-label>
+            <input matInput  class="form-control" formControlName="dni">
+            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['pattern']">Incorrect format</div>  
+            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkDNI']">DNI already in use</div>  
+            </mat-form-field>
 
-        <div class="row">
-            <div class="col-md-6">Phone</div>
-            <div class="col-md-6"><input type="phone" class="form-control" formControlName="phone"></div>
-        </div>
+            <mat-form-field  class="example-full-width">
+            <mat-label>Date of birth</mat-label>
+            <input matInput type="date" class="form-control" [matDatepicker]="picker" formControlName="dateOfBirth">
+            <!-- <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle> -->
+            <div style="color: darkred;" *ngIf="angForm.get('dateOfBirth').errors?.['dateBeforeToday']">Date must be before today</div>  
+            <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+            
 
-        <div class="row">
-            <div class="col-md-6"><input type="submit" class="btn btn-warning" name="submit"></div>
-        </div>
-    </form>
+            <mat-form-field class="example-full-width">
+            <mat-label>Phone</mat-label>
+            <input matInput  type="phone" class="form-control" formControlName="phone">
+            <div style="color: darkred;" *ngIf="angForm.get('phone').errors?.['pattern']">Incorrect format</div>
+            </mat-form-field>
 
-</div>
+            <div>
+            <button mat-raised-button color="primary">Enviar</button>
+            <a mat-raised-button href="/list-users" target="_self">Cancel</a>
+            </div>
+        </form>
+    </mat-card-content>
+    <mat-card-footer>
+        
+    </mat-card-footer> 
+</mat-card>
+

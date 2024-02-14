@@ -7,14 +7,18 @@ import { MaterialModule } from '../material.module';
 import { CommonModule } from '@angular/common';
 import { AsyncSubject, BehaviorSubject, Observable, Subject } from 'rxjs';
 import { UsersService } from '../services/users.service';
+import { MatDatepickerModule } from '@angular/material/datepicker'; 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 @Component({
   selector: 'app-add-user',
   standalone:true,
-  imports: [MaterialModule, HttpClientModule, CommonModule],
+  imports: [MaterialModule, HttpClientModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css',
-  providers: [UsersService]
+  providers: [UsersService, provideNativeDateAdapter()]
 })
 export class AddUserComponent{
   angForm : FormGroup;

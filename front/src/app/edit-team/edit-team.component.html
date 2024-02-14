@@ -1,16 +1,21 @@
-<div class="container extra_container">
-    <div class="row">
-       <strong><br><div class="md-col-12"> Edit Team</div><br></strong>
-    </div>   
-    <form  [formGroup]="angForm" (ngSubmit)="editData(angForm)" autocomplete="off">
-        <div class="row">
-            <div class="col-md-6">Name</div>
-            <div class="col-md-6"><input type="text" class="form-control" name="name" id="name" formControlName="name"></div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6"><input type="submit" class="btn btn-warning" name="submit"></div>
-        </div>
-    </form>
-
-</div>
+<mat-card>
+    <mat-card-header>
+        <mat-card-title class="example-form">Edit team</mat-card-title>
+    </mat-card-header>
+    <!-- <img matCardImage src="Card wide image source"> -->
+    <mat-card-content>
+        <form class="example-form" [formGroup]="angForm" (ngSubmit)="editData()" autocomplete="off">
+          <mat-form-field class="example-full-width">
+            <mat-label>Name</mat-label>
+            <input matInput type="text" class="form-control" formControlName="name" >
+          </mat-form-field>
+          <div>
+            <button mat-raised-button color="primary">Add</button>
+            <a mat-raised-button href="/list-teams" target="_self">Cancel</a>
+          </div>
+        </form>
+    </mat-card-content>
+    <mat-card-footer>
+        
+    </mat-card-footer> 
+</mat-card>

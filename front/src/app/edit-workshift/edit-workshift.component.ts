@@ -5,12 +5,13 @@ import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { WorkshiftService } from '../services/workshift.service';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
 
 @Component({
   selector: 'app-edit-workshift',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet, NgxMaterialTimepickerModule],
   templateUrl: './edit-workshift.component.html',
   styleUrl: './edit-workshift.component.css',
   providers: [WorkshiftService]
@@ -63,7 +64,7 @@ export class EditWorkshiftComponent implements OnInit{
     );
   }
 
-  editData(angForm:any){
+  editData(){
     if(this.angForm.valid){
       this.workshiftService.updateWorkshift(this.workshift.id, this.angForm.value.name,
         this.angForm.value.startingHour, this.angForm.value.endingHour)
