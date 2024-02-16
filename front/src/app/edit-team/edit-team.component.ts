@@ -5,25 +5,30 @@ import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { TeamsService } from '../services/team.service';
+import { MatSelectModule } from '@angular/material/select';
+import { CommonModule } from '@angular/common';
+import { Team } from '../models/team';
 
 
 @Component({
   selector: 'app-edit-team',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [MaterialModule, HttpClientModule, RouterModule, CommonModule, RouterLink, RouterOutlet, MatSelectModule],
   templateUrl: './edit-team.component.html',
   styleUrl: './edit-team.component.css',
   providers: [TeamsService]
 })
 export class EditTeamComponent implements OnInit{
 
-  angForm : FormGroup;
+  editForm : FormGroup;
   crd: any;
   error: any;
   subscription: any;
   team: any;
   id: any;
   success: any;
+  selectedUser: number;
+  members: any;
 
   constructor(
     private fb: FormBuilder,
@@ -33,10 +38,11 @@ export class EditTeamComponent implements OnInit{
     private toastr: ToastrService
   ){
     
-    this.angForm = this.fb.group({
+    this.editForm = this.fb.group({
       
       id: [''],
-      name: ['', Validators.required]
+      name: ['', Validators.required],
+      members:['']
     })
 
     this.subscription = this.activateRoute.paramMap
@@ -52,8 +58,8 @@ export class EditTeamComponent implements OnInit{
   getTeam(id: number): void{
     this.teamService.getTeamById(id).subscribe(
      (res:any) => {
-      this.team = res;
-      this.angForm.patchValue(this.team)
+      this.team = res.name;
+      this.members = res.members.members
      },
      (err) => {
         this.error = err;
@@ -61,9 +67,17 @@ export class EditTeamComponent implements OnInit{
     );
   }
 
+  getMembers(teamID: number): void{
+    this.teamService.getMembers(teamID).subscribe(
+      (res:any) =>{
+        this.members = res;
+      }
+    )
+  }
+
   editData(){
-    if(this.angForm.valid){
-      this.teamService.updateTeam(this.team.id, this.angForm.value.name)
+    if(this.editForm.valid){
+      this.teamService.updateTeam(this.team.id, this.editForm.value.name)
       .subscribe(
         res => {
           this.team = res;
@@ -76,5 +90,6 @@ export class EditTeamComponent implements OnInit{
       this.toastr.warning('Introducir datos');
     }
   }
+
 
 }

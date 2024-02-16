@@ -24,9 +24,11 @@ export class ListTeamsComponent implements OnInit{
 
   users: any;
 
+  possibleMembers: any;
+
   selectedUser: number;
 
-  displayedColumns: string[] = ['name', 'members', 'add-member','action'];
+  displayedColumns: string[] = ['name', 'members', 'members_action', 'delete'];
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
@@ -40,10 +42,8 @@ export class ListTeamsComponent implements OnInit{
     this.teamService.listTeams().subscribe((data) => {
       this.teams = new MatTableDataSource<Team>(data);
       this.teams.paginator = this.paginator;
+      console.log(data)
     });
-    this.userService.listUsers().subscribe((data) => {
-      this.users = data;
-    })
   }
 
   deleteTeam(teamId: any)
@@ -58,6 +58,12 @@ export class ListTeamsComponent implements OnInit{
           });
         },1000);
     });
+  }
+
+  getPossibleMembers(id: number){
+    this.teamService.getPossibleMembers(id).subscribe((data) => {
+      this.possibleMembers = data;
+    })
   }
 
   addTeam(): void{
@@ -85,6 +91,7 @@ export class ListTeamsComponent implements OnInit{
         },1000)
       },
       (error) => {
+        this.toastr.error('Ha habido un problema insertando un nuevo usuario al equipo')
         console.error('Error adding member:', error);
       }
     );;

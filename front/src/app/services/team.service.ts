@@ -27,9 +27,16 @@ export class TeamsService {
     return this.httpClient.delete(this.baseUrl+teamId+'/remove');    
   }
 
+  getMembers(teamId: any){
+    return this.httpClient.get(this.baseUrl+teamId+'/members')
+  }
 
   getTeamById(id: number){
     return this.httpClient.get<Team>(this.baseUrl+id);
+  }
+
+  getPossibleMembers(id: number){
+    return this.httpClient.get(this.baseUrl+id+'/members_not_inserted')
   }
 
   updateTeam(teamID: any, name: any){
@@ -41,8 +48,14 @@ export class TeamsService {
     return this.httpClient.post(url,{});
   }
 
-
+  deleteMember(teamID: number, userID: number){
+    const url = this.baseUrl+teamID+'/delete_member/'+userID
+    console.log(url)
+    return this.httpClient.post(url,{});
   }
+
+
+}
 
 //   AÑADIR: 
 // Listar usuarios de un team

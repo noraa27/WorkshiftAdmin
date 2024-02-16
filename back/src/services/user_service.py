@@ -130,7 +130,7 @@ def all_users_activated():
     """
     from database import User, Team, AccountStatus
     from app import db_session
-    users = User.query.filter(User.account_status == AccountStatus.ACTIVATED)
+    users = User.get_all_users_activated()
     usersDict = []
     if users != []:        
         for user in users:
@@ -161,9 +161,8 @@ def all_users():
     Returns all the users added to the database
     :return: all users activated and disabled
     """
-    from database import User, Team, AccountStatus
-    from app import db_session
-    users = User.query.all()
+    from database import User
+    users = User.get_all_users()
     usersDict = []
     if users != []:
         for user in users:
@@ -197,7 +196,6 @@ def update_user(user_id):
     if user != None:
         # Once we've got the user data, we can proceed to the update
         user_data = request.json
-        print(user_data.get('dateOfBirth'))
         user.name = user_data.get('name')
         user.dni = user_data.get('dni')
         user.last_name = user_data.get('lastName')
@@ -220,7 +218,6 @@ def update_user(user_id):
             'account_status': "ACTIVATED",
             'teams': User.get_teams(user.id)
         }
-        print(user_dict)
     else:
         user_dict = {}
     return jsonify(user_dict)
@@ -274,7 +271,6 @@ def check_if_username_available() -> bool:
 def check_if_dni_available() -> bool:
     from database import User
     data = request.json
-    print(data)
     if(User.check_if_dni_available(data.get('dni'))):
         print('------------true')
         return jsonify(True)

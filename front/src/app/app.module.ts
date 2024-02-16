@@ -24,6 +24,8 @@ import { ProfileComponent } from './profile/profile.component';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
 import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
 import { SchedulerComponent } from './scheduler/scheduler.component';
+import { MatSelectModule } from '@angular/material/select';
+import { ListMembersComponent } from './list-members/list-members.component';
 
 
 @NgModule({
@@ -41,6 +43,7 @@ import { SchedulerComponent } from './scheduler/scheduler.component';
         LoginComponent,
         ProfileComponent,
         SchedulerComponent,
+        ListMembersComponent,
         NgxMaterialTimepickerModule,
     ],
     imports: [        
@@ -55,6 +58,7 @@ import { SchedulerComponent } from './scheduler/scheduler.component';
         Component,
         MaterialModule,
         BrowserAnimationsModule,
+        MatSelectModule,
         ToastrModule.forRoot(), // ToastrModule added
     ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],

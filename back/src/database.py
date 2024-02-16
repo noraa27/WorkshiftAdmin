@@ -35,15 +35,49 @@ class Team(db.Model):
 
     def members_to_dict(id):
         team = Team.get_team_by_id(id)
-        members_names = []
+        members = []
+        user_dict = {}
         if team != None:
             for user in team.members:
-                members_names.append(user.name + " " + user.last_name)
+                members.append(user.name + " " + user.last_name)
         else:
             error("No existe el team")
-        return {
-            'members': members_names
-        }
+        return members
+        
+    
+    def get_members(id):
+        team = Team.get_team_by_id(id)
+        members = []
+        members_dict = {}
+        if team != None:
+            for user in team.members:
+                members_dict = {
+                    'id': user.id,
+                    'name': user.name,
+                    'last_name': user.last_name
+                }
+                members.append(members_dict)
+        else:
+            error("No existe el team")
+        return members
+    
+    def get_members_not_inserted(id):
+        team = Team.get_team_by_id(id)
+        all_users_activated = User.get_all_users_activated()
+        possible_members = []
+        member_dict = {}
+        if team != None:
+            for user in all_users_activated:  
+                        if not Team.is_member(id, user.id):
+                            member_dict = {
+                                'id': user.id,
+                                'name': user.name,
+                                'last_name': user.last_name
+                            }
+                            possible_members.append(member_dict)
+        else:
+            error("No existe el team")
+        return possible_members
 
     def to_str(id):
         team = Team.get_team_by_id(id)
@@ -130,6 +164,29 @@ class User(db.Model):
         else: user = None
         return user
     
+    def get_all_users_activated():
+        from app import db_session
+        stmt = User.query.with_entities(User.id, User.name, User.last_name, User.username, User.dni, 
+                                        User.date_of_birth,  User.account_status, User.mail, User.password, User.phone
+                                        ).filter(User.account_status == AccountStatus.ACTIVATED)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []: 
+            users = aux
+        else: users = None
+        return users
+
+    def get_all_users():
+        from app import db_session
+        stmt = User.query.with_entities(User.id, User.name, User.last_name, User.username, User.dni, 
+                                        User.date_of_birth,  User.account_status, User.mail, User.password, User.phone
+                                        ).filter()
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []: 
+            users = aux
+        else: users = None
+        return users
 
     def delete_user_from_teams(user_id):
         user = User.get_user_by_id(id=user_id)

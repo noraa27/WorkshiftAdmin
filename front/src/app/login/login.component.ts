@@ -54,7 +54,6 @@ export class LoginComponent{
         this.service.getUserByUsername(this.loginForm.value.username).subscribe(
           res => {
             this.userdata = res;  
-            console.log(res)
             if(this.userdata.password === this.loginForm.value.password){
               if(this.userdata.status === 'AccountStatus.ACTIVATED'){
                 sessionStorage.setItem('username', this.userdata.username)

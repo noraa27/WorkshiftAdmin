@@ -1,7 +1,7 @@
 <mat-card>
 
     <mat-card-header>
-      <mat-card-title>Users List</mat-card-title>
+      <mat-card-title>Teams List</mat-card-title>
     </mat-card-header>
 
     <div class="mat-elevation-z8"></div><br>
@@ -20,27 +20,18 @@
         <!-- Members Column -->
         <ng-container matColumnDef="members">
             <th mat-header-cell *matHeaderCellDef> Members </th>
-            <td mat-cell *matCellDef="let team"> {{team.members.members}} </td>
+            <td mat-cell *matCellDef="let team"> {{team.members}} </td>
         </ng-container>
-        <!-- Add member column -->
-        <ng-container matColumnDef="add-member">
+        <ng-container matColumnDef="members_action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let team"> 
-                <mat-form-field >
-                    <mat-label>Select a user</mat-label>
-                    <!-- <input type="text" placeholder="Search..." (input)="applyFilter($event)" [ngStyle]="{'padding': '5px', 'margin-bottom': '5px', 'border': '1px solid #ccc', 'border-radius': '3px'}" /> -->
-                    <mat-select [(ngModel)]="selectedUser">
-                        <mat-option *ngFor="let user of users" [value]="user.id" >{{ user.name }}</mat-option>
-                    </mat-select>
-                </mat-form-field>
-                <button mat-raised-button color="primary" (click)="addMember(team.id, selectedUser)">Add member</button>
+                <button mat-raised-button color="primary" [routerLink]="['/list-members/', team.id]">Edit</button><br>
             </td>
         </ng-container>
-        <!-- Action column -->
-        <ng-container matColumnDef="action">
-            <th mat-header-cell *matHeaderCellDef>Action</th>
+        <!-- Delete Column -->
+        <ng-container matColumnDef="delete">
+            <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let team"> 
-                <button mat-raised-button color="primary" [routerLink]="['/edit-team/', team.id]">Edit</button><br>
                 <button mat-raised-button color="primary" (click)="deleteTeam(team.id)">Delete</button>
             </td>
         </ng-container>

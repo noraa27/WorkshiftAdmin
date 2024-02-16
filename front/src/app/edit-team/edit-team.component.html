@@ -4,13 +4,13 @@
     </mat-card-header>
     <!-- <img matCardImage src="Card wide image source"> -->
     <mat-card-content>
-        <form class="example-form" [formGroup]="angForm" (ngSubmit)="editData()" autocomplete="off">
+        <form class="example-form" [formGroup]="editForm" (ngSubmit)="editData()" autocomplete="off">
           <mat-form-field class="example-full-width">
             <mat-label>Name</mat-label>
             <input matInput type="text" class="form-control" formControlName="name" >
           </mat-form-field>
           <div>
-            <button mat-raised-button color="primary">Add</button>
+            <button mat-raised-button color="primary">Edit</button>
             <a mat-raised-button href="/list-teams" target="_self">Cancel</a>
           </div>
         </form>

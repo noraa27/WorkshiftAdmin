@@ -71,7 +71,7 @@ def all_teams():
     """
     from database import Team
     teams = Team.query.all()
-    teamsDict = []    
+    teams_list = []    
     if teams != []:
         for team in teams:
             team_dict = {
@@ -79,8 +79,8 @@ def all_teams():
             'name': team.name,
             'members': Team.members_to_dict(team.id)
             }
-            teamsDict.append(team_dict)
-    return jsonify(teamsDict)
+            teams_list.append(team_dict)
+    return jsonify(teams_list)
 
 
 @blp.route('/<int:team_id>/update', methods=['GET', 'PATCH', 'PUT'])
@@ -222,3 +222,24 @@ def move_member(team_id_1, user_id, team_id_2):
     else:
         error("Error: no existe el equipo")
     return jsonify(team_dict)
+
+
+@blp.route('<int:id>/members', methods=['GET'])
+def get_members(id):
+    """
+    Adds a new member to the team
+    :return: created team
+    """
+    from database import Team   
+    return Team.get_members(id)
+
+
+@blp.route('<int:id>/members_not_inserted', methods=['GET'])
+def get_members_not_inserted(id):
+    """
+    Adds a new member to the team
+    :return: created team
+    """
+    from database import Team   
+    return Team.get_members_not_inserted(id)
+
