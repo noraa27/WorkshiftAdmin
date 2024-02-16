@@ -1,3 +1,18 @@
 mat-select {
     background-color: rgb(223, 212, 212);
 }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  th, td {
+    text-align: center; 
+  }
+  
+
+button{
+  display:block;
+  margin:auto;
+}

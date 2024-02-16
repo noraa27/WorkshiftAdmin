@@ -21,7 +21,7 @@ export class ListWorkshiftsComponent implements OnInit{
 
   workshifts = new MatTableDataSource<Workshift>();
 
-  displayedColumns: string[] = ['name', 'startingHour', 'endingHour', 'action'];
+  displayedColumns: string[] = ['name', 'startingHour', 'endingHour', 'edit', 'delete'];
 
   paginator: MatPaginator;
 

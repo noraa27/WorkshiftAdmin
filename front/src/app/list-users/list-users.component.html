@@ -47,11 +47,19 @@
             <th mat-header-cell *matHeaderCellDef> Teams </th>
             <td mat-cell *matCellDef="let user"> {{user.teams}} </td>
         </ng-container>
-        <!-- Action column -->
-        <ng-container matColumnDef="action">
-            <th mat-header-cell *matHeaderCellDef> Action </th>
+        <!--Edit column -->
+        <ng-container matColumnDef="edit">
+            <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let user"> 
-                <button mat-raised-button color="primary" [routerLink]="['/edit-user/', user.id]">Edit</button><br><button mat-raised-button color="primary" (click)="deleteUser(user.id)">Delete</button>
+                <button mat-raised-button color="primary" [routerLink]="['/edit-user/', user.id]">Edit</button>
+            </td>
+        </ng-container>
+
+        <!-- Delete column -->
+        <ng-container matColumnDef="delete">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let user"> 
+                <button mat-raised-button color="primary" (click)="deleteUser(user.id)">Delete</button>
             </td>
         </ng-container>
 
