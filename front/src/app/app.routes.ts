@@ -12,8 +12,8 @@ import { ListWorkshiftsComponent } from './list-workshifts/list-workshifts.compo
 import { EditWorkshiftComponent } from './edit-workshift/edit-workshift.component';
 import { ProfileComponent } from './profile/profile.component';
 import { AuthGuard } from './auth.guard';
-import { SchedulerComponent } from './scheduler/scheduler.component';
 import { ListMembersComponent } from './list-members/list-members.component';
+// import { CalendarioComponent } from './calendario/calendario.component';
 
 export const routes: Routes = [
     { path: '', component: ProfileComponent, canActivate:[AuthGuard] },
@@ -28,8 +28,8 @@ export const routes: Routes = [
     { path: 'list-workshifts', component: ListWorkshiftsComponent, canActivate: [AuthGuard] },
     { path: 'edit-workshift/:id', component: EditWorkshiftComponent, canActivate: [AuthGuard] },
     { path: 'profile', component: ProfileComponent, canActivate:[AuthGuard]},
-    { path: 'calendar', component: SchedulerComponent, canActivate:[AuthGuard]},
     { path: 'list-members/:id', component: ListMembersComponent, canActivate:[AuthGuard]},
+    // { path: 'calendar', component: CalendarioComponent, canActivate:[AuthGuard]},
 ];
 
 @NgModule({

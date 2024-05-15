@@ -5,7 +5,7 @@
     </mat-card-header>
 
     <div class="mat-elevation-z8"></div><br>
-    <input type="text" placeholder="Search..." (input)="applyFilter($event)" [ngStyle]="{'padding': '10px', 'margin-bottom': '10px', 'border': '1px solid #ccc', 'border-radius': '5px'}" /><br><br>
+    <input type="text" placeholder="Search..." class="search" (input)="applyFilter($event)" [ngStyle]="{'padding': '10px', 'margin-bottom': '10px', 'border': '1px solid #ccc', 'border-radius': '5px'}" /><br><br>
     <table mat-table [dataSource]="users" class="mat-elevation-z8">
 
         <!--- Note that these columns can be defined in any order.

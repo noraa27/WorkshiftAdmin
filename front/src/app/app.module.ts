@@ -22,11 +22,13 @@ import { ListWorkshiftsComponent } from './list-workshifts/list-workshifts.compo
 import { EditWorkshiftComponent } from './edit-workshift/edit-workshift.component';
 import { ProfileComponent } from './profile/profile.component';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
-import {NgxMaterialTimepickerModule} from 'ngx-material-timepicker';
-import { SchedulerComponent } from './scheduler/scheduler.component';
 import { MatSelectModule } from '@angular/material/select';
 import { ListMembersComponent } from './list-members/list-members.component';
-
+import { DataService } from './services/data.service';
+// import { CalendarioComponent } from './calendario/calendario.component';
+// import { CalendarioModule } from './calendario/calendario.module';
+// import { DayPilotModule } from 'daypilot-pro-angular';
+// import { CalendarModule } from './calendar/calendar.module';
 
 @NgModule({
     declarations: [
@@ -42,9 +44,8 @@ import { ListMembersComponent } from './list-members/list-members.component';
         EditWorkshiftComponent,
         LoginComponent,
         ProfileComponent,
-        SchedulerComponent,
         ListMembersComponent,
-        NgxMaterialTimepickerModule,
+        CalendarioComponent,
     ],
     imports: [        
         RouterModule.forRoot(routes),
@@ -59,10 +60,13 @@ import { ListMembersComponent } from './list-members/list-members.component';
         MaterialModule,
         BrowserAnimationsModule,
         MatSelectModule,
+        // CalendarioModule,
+        // DayPilotModule,
+        // CalendarModule,
         ToastrModule.forRoot(), // ToastrModule added
     ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    providers:[],
+    providers:[DataService],
     bootstrap: [AppComponent]
     })
 

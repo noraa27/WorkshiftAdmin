@@ -3,14 +3,16 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 import { RouterModule } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import {MatIconModule} from '@angular/material/icon';
-import {MatButtonModule} from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
+// import { CalendarModule } from './calendar/calendar.module';
+// import { CalendarModule } from 'angular-calendar';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterModule, MatIconModule,  MatButtonModule, MatToolbarModule,MatMenuModule],
+  imports: [ CommonModule, RouterOutlet, RouterModule, MatIconModule, MatButtonModule, MatToolbarModule, MatMenuModule, /*CalendarModule*/],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })

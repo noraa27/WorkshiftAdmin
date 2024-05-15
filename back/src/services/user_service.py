@@ -195,12 +195,15 @@ def update_user(user_id):
     user = User.get_user_by_id(user_id)
     if user != None:
         # Once we've got the user data, we can proceed to the update
+        date_string = (str(user.date_of_birth).split()[0])            
+        x = datetime.strptime(date_string, "%Y-%m-%d") 
+        x = x.replace(hour=0, minute=0, second=0, microsecond=0) 
         user_data = request.json
         user.name = user_data.get('name')
         user.dni = user_data.get('dni')
         user.last_name = user_data.get('lastName')
         user.username = user_data.get('username')
-        user.date_of_birth = x
+        user.date_of_birth = datetime.strptime(user_data.get('dateOfBirth'), "%Y-%m-%dT%H:%M:%S.%fZ")+timedelta(days=1),
         user.mail = user_data.get('mail')
         user.password = user_data.get('password')
         user.phone = user_data.get('phone')
