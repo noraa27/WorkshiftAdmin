@@ -11,7 +11,8 @@ from services import (
     team_service,
     workshift_service,
     holiday_service,
-    holiday_request_service
+    holiday_request_service,
+    change_wks_resquest_service
 )
 
 # create the app
@@ -46,6 +47,7 @@ app.register_blueprint(team_service.blp)
 app.register_blueprint(workshift_service.blp)
 app.register_blueprint(holiday_service.blp)
 app.register_blueprint(holiday_request_service.blp)
+app.register_blueprint(change_wks_resquest_service.blp)
 
 if __name__ == "__main__":
     app.run(debug=True, host='localhost', port=5000)       # only in dev enviroment

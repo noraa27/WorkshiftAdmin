@@ -232,6 +232,16 @@ class Workshift(db.Model):
             wks = aux[0][0]
         else: wks = None
         return wks
+
+    def get_by_name(name):
+        from app import db_session
+        stmt = select(Workshift).where(Workshift.name == name)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            wks = aux[0][0]
+        else: wks = None
+        return wks
     
 
 class Holiday(db.Model):
@@ -283,7 +293,6 @@ class HolidayRequest(db.Model):
     def get_all_holiday_requests_by_status_and_username(status, username):
         from app import db_session
         user = User.get_user_by_username(username)
-        print(user.id)
         stmt = HolidayRequest.query.with_entities(HolidayRequest.id, HolidayRequest.user_id, HolidayRequest.start_date, HolidayRequest.end_date
                                         ).filter(HolidayRequest.status == status.upper()).filter(HolidayRequest.user_id == user.id)
         res = db_session.execute(statement=stmt)
@@ -317,7 +326,6 @@ class ChangeWKSRequest(db.Model):
     def get_all_wks_requests_by_status_and_username(status, username):
         from app import db_session
         user = User.get_user_by_username(username)
-        print(user.id)
         stmt = ChangeWKSRequest.query.with_entities(ChangeWKSRequest.id, ChangeWKSRequest.user_id, ChangeWKSRequest.date,
                                                     ChangeWKSRequest.wks_id_old, ChangeWKSRequest.wks_id_new).filter(ChangeWKSRequest.status == status.upper()).filter(HolidayRequest.user_id == user.id)
         res = db_session.execute(statement=stmt)

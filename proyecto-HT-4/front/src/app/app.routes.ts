@@ -14,7 +14,6 @@ import { ProfileComponent } from './profile/profile.component';
 import { AuthGuard } from './auth.guard';
 import { ListMembersComponent } from './list-members/list-members.component';
 import { ListHolidayRequestsComponent } from './list-holiday-requests/list-holiday-requests.component'
-import { ListChangeRequestComponent } from './list-change-request/list-change-request.component'
 import { AddHolidayRequestComponent } from './add-holiday-request/add-holiday-request.component'
 import { ListWksChangeRequestsComponent } from './list-wks-change-requests/list-wks-change-requests.component';
 import { AddWksChangeRequestComponent } from './add-wks-change-request/add-wks-change-request.component';
@@ -34,7 +33,6 @@ export const routes: Routes = [
     { path: 'profile', component: ProfileComponent, canActivate:[AuthGuard]},
     { path: 'list-members/:id', component: ListMembersComponent, canActivate:[AuthGuard]},
     { path: 'list-holiday-requests', component: ListHolidayRequestsComponent, canActivate:[AuthGuard]},
-    { path: 'list-change-request', component: ListChangeRequestComponent, canActivate:[AuthGuard]},
     { path: 'add-holiday-request', component: AddHolidayRequestComponent, canActivate:[AuthGuard]},
     { path: 'list-wks-change-requests', component: ListWksChangeRequestsComponent, canActivate:[AuthGuard]},
     { path: 'add-wks-change-request', component: AddWksChangeRequestComponent, canActivate:[AuthGuard]},

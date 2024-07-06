@@ -1,12 +1,60 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
+import { HttpClientModule } from '@angular/common/http';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
+import { ChangeWKSRequest } from '../models/change_wks';
+import { ToastrService } from 'ngx-toastr';
+import { MaterialModule } from '../material.module';
+import { ChangeWKSRequestService } from '../services/change_wks_request.service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-list-wks-change-requests',
   standalone: true,
-  imports: [],
+  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-wks-change-requests.component.html',
-  styleUrl: './list-wks-change-requests.component.css'
+  styleUrl: './list-wks-change-requests.component.css',
+  providers: [ChangeWKSRequestService, DatePipe]
 })
 export class ListWksChangeRequestsComponent {
+
+  change_wks_requests = new MatTableDataSource<ChangeWKSRequest>();
+
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+
+  displayedColumns: string[] = [ 'id', 'user_id', 'date', 'wks_old', 'wks_new', 'status'];
+
+  constructor(private service: ChangeWKSRequestService, private route: Router, private toastr: ToastrService, private datePipe: DatePipe) {
+        this.change_wks_requests.filter = '';
+  }
+
+  ngOnInit(): void {
+      this.loadData();
+    };
+
+    loadData(){
+      status = "PENDING";
+      this.service.listChangeWKSRequestByStatusAndUser(status, sessionStorage.getItem('username')).subscribe((data) => {
+        console.log(data)
+        // data.forEach((holiday) => {
+        //        holiday.start_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
+        //        holiday.end_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
+        //      });
+        this.change_wks_requests = new MatTableDataSource<ChangeWKSRequest>(data);
+        this.change_wks_requests.paginator = this.paginator;
+      });
+    }
+
+    // Custom filter predicate to filter across all columns
+    applyFilter(event: Event) {
+      const filterValue = (event.target as HTMLInputElement).value;
+      this.change_wks_requests.filterPredicate = (data: ChangeWKSRequest, filter: string) => {
+        const values = Object.values(data).map(value => value.toString().toLowerCase());
+        return values.some(value => value.includes(filter));
+      };
+      this.change_wks_requests.filter = filterValue;
+    }
 
 }

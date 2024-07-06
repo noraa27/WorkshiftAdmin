@@ -31,12 +31,14 @@ def insert_change_wks_request():
     change_request = ChangeWKSRequest()
     # Get the data to be inserted
     change_request_data = request.json
-    print(change_request_data)
+    #print(change_request_data)
     # Assign the data
     change_request.user_id = User.get_user_by_username(change_request_data.get('username')).id
-    change_request.date = datetime.strptime(change_request_data.get('date'), "%Y-%m-%d")+timedelta(days=1)
-    change_request.wks_old = Workshift.get_user_by_name(change_request_data.get('name_old')).id
-    change_request.wks_new = Workshift.get_user_by_name(change_request_data.get('name_new')).id
+    change_request.date = datetime.strptime(change_request_data.get('date'), "%Y-%m-%dT%H:%M:%S.%fZ")+timedelta(days=1)
+    print(Workshift.get_by_name(change_request_data.get('wks_old')).id)
+    print(Workshift.get_by_name(change_request_data.get('wks_new')).id)
+    change_request.wks_old = Workshift.get_by_name(change_request_data.get('wks_old')).id
+    change_request.wks_new = Workshift.get_by_name(change_request_data.get('wks_new')).id
     change_request.status = RequestStatus.PENDING
 
     db_session.add(change_request)
@@ -45,10 +47,11 @@ def insert_change_wks_request():
         'id': change_request.id,
         'user_id': change_request.user_id,
         'date': change_request.date,
-        'wks_old': change_request.wks_old,
-        'wks_new': change_request.wks_new,
+        'wks_old': change_request.wks_id_old,
+        'wks_new': change_request.wks_id_new,
         'status': str(change_request.status)
     }
+
     return jsonify({'change_wks_request': change_request_dict})
 
 
