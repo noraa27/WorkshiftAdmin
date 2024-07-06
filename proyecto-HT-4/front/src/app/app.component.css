@@ -1,0 +1,20 @@
+.navbar{
+   justify-content: space-between;
+}
+
+span{
+    padding-right: 1rem;
+}
+
+mat-menu-item{
+    color:black;
+}
+
+mat-icon{
+    color: black;
+}
+
+.mat-menu {
+    padding-right: 1rem;
+    background-color: grey;
+}

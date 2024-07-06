@@ -1,0 +1,32 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title class="example-form">New change workshift request</mat-card-title>
+  </mat-card-header>
+  <!-- <img matCardImage src="Card wide image source"> -->
+  <mat-card-content>
+    <form class="example-form" [formGroup]="angForm" (ngSubmit)="postdata()" autocomplete="off">
+
+      <mat-form-field>
+        <mat-label>Date</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="date" >
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+      <br>
+      <mat-form-field class="example-full-width">
+        <mat-label>Old workshift</mat-label>
+        <input matInput formControlName="wks_old">
+      </mat-form-field>
+      <br>
+      <mat-form-field class="example-full-width">
+        <mat-label>New workshift</mat-label>
+        <input matInput formControlName="wks_new">
+      </mat-form-field>
+
+      <div>
+        <button mat-raised-button color="primary">Add</button>
+      </div>
+
+    </form>
+  </mat-card-content>
+</mat-card>

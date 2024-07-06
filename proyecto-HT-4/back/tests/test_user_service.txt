@@ -1,0 +1,62 @@
+curl -X POST "http://localhost:5000/api/user/new" -H "Content-Type: application/json" -d '{
+    "dni": "00000000A",
+    "name": "John",
+    "username": "johnsmith",
+    "lastName": "Smith",
+    "dateOfBirth": "22/08/1998",
+    "mail": "john@mail.com",
+    "password": "secret",
+    "phone": "123456789"
+}'
+
+curl -X POST "http://localhost:5000/api/user/new" -H "Content-Type: application/json" -d '{
+    "dni": "00000000B",
+    "name": "Jane",
+    "lastName": "Smith",
+    "username": "janesmith",
+    "dateOfBirth": "22/08/1998",
+    "mail": "jane@mail.com",
+    "password": "secret",
+    "phone": "123456780"
+}'
+
+curl -X POST "http://localhost:5000/api/user/new" -H "Content-Type: application/json" -d '{
+    "dni": "00000000C",
+    "name": "James",
+    "last_name": "Smith",
+    "date_of_birth": "22/08/1998",
+    "mail": "james@mail.com",
+    "password": "secret",
+    "phone": "123456788",
+    "account_status": "ACTIVATED"
+}'
+
+curl -X PUT "http://localhost:5000/api/user/1/update" -H "Content-Type: application/json" -d '{
+    "dni": "00000000A",
+    "name": "John",
+    "last_name": "Smith",
+    "date_of_birth": "22/08/1998",
+    "mail": "john@mail.com",
+    "password": "secret",
+    "phone": "123456789",
+    "account_status": "ACTIVATED"
+}'
+
+curl -X PUT "http://localhost:5000/api/user/2/update" -H "Content-Type: application/json" -d '{
+    "dni": "00000000B",
+    "name": "Jane",
+    "last_name": "Smith",
+    "date_of_birth": "22/08/1998",
+    "mail": "jane@mail.com",
+    "password": "secret",
+    "phone": "123456780",
+    "account_status": "ACTIVATED"
+}'
+
+curl -X GET "http://localhost:5000/api/user" -H "Content-Type: application/json" -d '{
+    "name": "Test"
+}'
+
+curl -X POST "http://localhost:5000/api/user" -H "Content-Type: application/json" -d '{
+    "name": "norita"
+}'

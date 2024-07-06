@@ -1,0 +1,29 @@
+<mat-card>
+  <mat-card-header>
+      <!-- <mat-card-title class="example-form">User Login</mat-card-title> -->
+  </mat-card-header>
+  <!-- <img matCardImage src="Card wide image source"> -->
+  <mat-card-content>
+      <form class="example-form" [formGroup]="loginForm" (ngSubmit)="login()">
+        <mat-form-field class="example-full-width">
+          <mat-label>Username</mat-label>
+          <input matInput formControlName="username">
+        </mat-form-field>
+        <mat-form-field class="example-full-width">
+          <mat-label>Password</mat-label>
+          <input type="password" matInput formControlName="password">
+        </mat-form-field>
+        <mat-checkbox class="example-margin" color=primary (change)="remember($event.checked)">Remember</mat-checkbox>
+        <div>
+          <button mat-raised-button color="primary">Submit</button>
+        </div>
+      </form>
+  </mat-card-content>
+    <!-- <mat-card-actions align="start">
+        <button mat-button (click)="onAction1">Action1</button>
+        
+    </mat-card-actions>
+    <mat-card-footer>
+        Footer
+    </mat-card-footer> -->
+</mat-card>

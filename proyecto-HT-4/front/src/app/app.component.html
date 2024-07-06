@@ -1,0 +1,71 @@
+<mat-toolbar color="primary" class="navbar">
+    <span class="fill-remaining-space">WKSAdmin</span>
+    <span class="fill-remaining-space">
+      <div *ngIf="isMenuRequired">
+      <div>
+        <button
+        mat-icon-button
+        [matMenuTriggerFor]="menu"
+        #menuTrigger="matMenuTrigger"
+        (mouseover)="menuTrigger.openMenu()"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+      </div>
+      <mat-menu  #menu="matMenu" [overlapTrigger]="false">
+        <span (mouseleave)="menuTrigger.closeMenu()">
+          <button mat-menu-item routerLink="/list-users">
+            <mat-icon>home</mat-icon>
+            <span>Home</span>
+          </button>
+          <button mat-menu-item routerLink="/list-teams">
+            <mat-icon>group</mat-icon>
+            <span>Teams</span>
+          </button>
+          <button mat-menu-item routerLink="/list-workshifts">
+            <mat-icon>work</mat-icon>
+            <span>Workshifts</span>
+          </button>
+          <!--
+          <button mat-menu-item [matMenuTriggerFor]="calendarMenu"  routerLink="/calendar">
+            <mat-icon>calendar_today</mat-icon>
+            <span>My calendar</span>
+          </button>
+          -->
+          <button mat-menu-item [matMenuTriggerFor]="requestMenu">
+            <mat-icon>insert_comment</mat-icon>
+            <span>Requests</span>
+          </button>
+          <button mat-menu-item routerLink="/profile">
+            <mat-icon>account_circle</mat-icon>
+            <span>Profile</span>
+          </button>
+          <button mat-menu-item routerLink="/login">
+            <mat-icon style=color:#b23b3b;>exit_to_app</mat-icon>
+            <span>Logout</span>
+          </button>
+        </span>
+      </mat-menu>
+    </div>
+    </span>
+  </mat-toolbar>
+
+  <mat-menu #calendarMenu="matMenu" xPosition="after" yPosition="above">
+    <button mat-menu-item routerLink="/calendar">My holidays</button>
+    <button mat-menu-item routerLink="/holiday-requests">My workshifts</button>
+  </mat-menu>
+
+  <mat-menu #requestMenu="matMenu" xPosition="after" yPosition="above">
+    <button mat-menu-item  routerLink="/list-holiday-requests">My holiday requests</button>
+    <button mat-menu-item routerLink="/list-change-request">My workshift change requests</button>
+  </mat-menu>
+
+
+<!-- <button mat-button >Action</button> -->
+<!-- <mat-menu>
+   <button mat-menu-item></button>
+   <button mat-menu-item></button>
+</mat-menu> -->
+<router-outlet></router-outlet>
+
+

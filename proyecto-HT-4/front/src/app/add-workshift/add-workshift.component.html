@@ -1,0 +1,40 @@
+<mat-card>
+    <mat-card-header>
+        <mat-card-title class="example-form">Add workshift</mat-card-title>
+    </mat-card-header>
+    <!-- <img matCardImage src="Card wide image source"> -->
+    <mat-card-content>
+        <form class="example-form" [formGroup]="angForm" (ngSubmit)="postdata()" autocomplete="off">
+
+            <mat-form-field class="example-full-width">
+            <mat-label>Name</mat-label>
+            <input matInput type="text" class="form-control" formControlName="name" >
+            </mat-form-field>
+
+            <!-- <mat-form-field class="example-full-width">
+            <mat-label>Starting hour</mat-label>
+            </mat-form-field> -->
+          <!-- [ngxTimepicker]="picker1" -->
+          <input placeholder="Starting hour" type="time" class="form-control" formControlName="startingHour">
+            <ngx-material-timepicker #picker1></ngx-material-timepicker>
+            <br>
+
+            <!-- <mat-form-field class="example-full-width">
+            <mat-label>Ending hour</mat-label>
+            </mat-form-field> -->
+          <!-- [ngxTimepicker]="picker2" -->
+            <input placeholder="Ending hour" type="time" class="form-control" formControlName="endingHour">
+            <ngx-material-timepicker #picker2></ngx-material-timepicker>
+           <br>
+
+            <div>
+            <button mat-raised-button color="primary">Enviar</button>
+            <a mat-raised-button href="/list-workshifts" target="_self">Cancel</a>
+            </div>
+        </form>
+    </mat-card-content>
+    <mat-card-footer>
+
+    </mat-card-footer>
+</mat-card>
+
