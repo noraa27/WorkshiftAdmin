@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+import logging
 from flask import Blueprint, jsonify, request
 
 api_url = '/api' + '/workshift'
@@ -152,6 +154,7 @@ def add_wks_to_user():
     wks_id = data.get('wksID')
     user_id = data.get('userID')
     date = data.get('date')
+    logging.debug(f"Received start_date: {date}")
     wks = Workshift.get_workshift_by_id(wks_id)
     user = User.get_user_by_id(user_id)
     wks.user_id = user_id
@@ -159,15 +162,95 @@ def add_wks_to_user():
     if(user and wks):
         user_wks_association_new = UserWorkshift()
         user_wks_association_new.user_id = user_id
+        # Parse the string to a datetime object
+        # Convierte la cadena ISO 8601 a un objeto datetime
+        dt_object = datetime.fromisoformat(date.replace("Z", "+00:00"))
+        # Extrae solo la parte de la fecha en formato YYYY-MM-DD
+        mysql_date = dt_object.date().strftime('%Y-%m-%d')
         user_wks_association_new.wks_id = wks_id
-        user_wks_association_new.date = date
+        user_wks_association_new.date = mysql_date
         user_wks_association_dict = {
             'user_id': wks.name,
             'wks_id': wks_id,
-            'date': str(date)
+            'date': str(mysql_date)
         }
+        db_session.add(user_wks_association_new)
         db_session.commit()
 
     return jsonify(user_wks_association_dict)
 
 
+@blp.route('/add_wks_to_user_on_period', methods=['GET', 'POST', 'PATCH', 'PUT'])
+def add_wks_to_user_on_period():
+    """
+    Adds a new workshift to the database
+    :param name: name of the workshift to be inserted
+    :return: created workshift
+    """
+    from database import Workshift, User, UserWorkshift
+    from app import db_session
+    #Get the data to be inserted
+    data = request.json
+    #print("DATOS        ")
+    #print(data)
+    wks_id = data.get('wksID')
+    user_id = data.get('userID')
+    start_date = data.get('start_date')
+    end_date = data.get('end_date')
+    wks = Workshift.get_workshift_by_id(wks_id)
+    user = User.get_user_by_id(user_id)
+    wks.user_id = user_id
+    user_wks_association_dict = {}
+    if(user and wks):
+        dates = get_date_range(start_date, end_date)
+        for date in dates:
+            add_wks_to_user_2(wks_id, user_id, date)
+    return jsonify(user_wks_association_dict)
+
+
+def get_date_range(start_date_str, end_date_str):
+    # Parse the input date strings into datetime objects
+    start_date = datetime.fromisoformat(start_date_str.replace("Z", "+00:00"))
+    end_date = datetime.fromisoformat(end_date_str.replace("Z", "+00:00"))
+
+    # Ensure start_date is less than or equal to end_date
+    if start_date > end_date:
+        return {"error": "The start date must be before or equal to the end date."}, 400
+
+    # Generate the list of dates
+    date_list = []
+    current_date = start_date
+
+    while current_date <= end_date:
+        date_list.append(current_date.date())  # Append the date part only
+        current_date += timedelta(days=1)  # Move to the next day
+
+    return date_list  # Return the list of dates
+
+
+def add_wks_to_user_2(wks_id, user_id, date):
+    """
+    Adds a new workshift to the database
+    :param name: name of the workshift to be inserted
+    :return: created workshift
+    """
+    from database import Workshift, User, UserWorkshift
+    from app import db_session
+    #Get the data to be inserted
+    wks = Workshift.get_workshift_by_id(wks_id)
+    user = User.get_user_by_id(user_id)
+    wks.user_id = user_id
+    user_wks_association_dict = {}
+    if(user and wks):
+        user_wks_association_new = UserWorkshift()
+        user_wks_association_new.user_id = user_id
+        print(date)
+        user_wks_association_new.wks_id = wks_id
+        user_wks_association_new.date = date + timedelta(days=1)
+        user_wks_association_dict = {
+            'user_id': wks.name,
+            'wks_id': wks_id,
+            'date': str(date)
+        }
+        db_session.add(user_wks_association_new)
+        db_session.commit()

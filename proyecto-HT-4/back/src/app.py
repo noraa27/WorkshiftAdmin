@@ -3,6 +3,7 @@ from flask_restful import Api
 from models import database
 from flask_cors import CORS
 from flask_mysqldb import MySQL
+from database import db
 
 
 from services import (

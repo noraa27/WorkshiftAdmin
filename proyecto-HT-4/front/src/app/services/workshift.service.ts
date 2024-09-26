@@ -41,7 +41,7 @@ export class WorkshiftService {
   }
 
   addWorkshiftToUserForPeriod(wksID: any, userID: any, start_date: any, end_date: any){
-    return this.httpClient.post<any>(this.baseUrl+'add_wks_to_user', { wksID, userID, start_date, end_date });
+    return this.httpClient.post<any>(this.baseUrl+'add_wks_to_user_on_period', { wksID, userID, start_date, end_date });
   }
 
 }
