@@ -1,0 +1,53 @@
+<mat-card>
+
+  <mat-card-header>
+    <mat-card-title>Team {{teamName}}</mat-card-title>
+  </mat-card-header>
+
+  <div class="mat-elevation-z8"></div><br>
+  <input type="text" placeholder="Search..." class="search" (input)="applyFilter($event)" [ngStyle]="{'padding': '10px', 'margin-bottom': '10px', 'border': '1px solid #ccc', 'border-radius': '5px'}" /><br><br>
+  <table mat-table [dataSource]="users" class="mat-elevation-z8">
+
+    <!--- Note that these columns can be defined in any order.
+        The actual rendered columns are set as a property on the row definition" -->
+
+    <!-- Name Column -->
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef> Name </th>
+      <td mat-cell *matCellDef="let user"> {{user.name}} </td>
+    </ng-container>
+    <!-- Last name Column -->
+    <ng-container matColumnDef="lastName">
+      <th mat-header-cell *matHeaderCellDef> Last Name </th>
+      <td mat-cell *matCellDef="let user"> {{user.last_name}} </td>
+    </ng-container>
+
+
+    <!-- Add wks Column -->
+    <ng-container matColumnDef="add_wks">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let user">
+        <button mat-raised-button color="primary" [routerLink]="['/add-wks-member/', user.id]">Add workshift</button>
+      </td>
+    </ng-container>
+
+    <!-- Add wks Column during a specific period -->
+    <ng-container matColumnDef="add_wks_period">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let user">
+        <button mat-raised-button color="primary" [routerLink]="['/add-wks-period/', user.id]">Add periodic workshift</button>
+      </td>
+    </ng-container>
+
+    <!-- Fila de encabezado -->
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+    <!-- Fila de datos -->
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+  </table>
+
+  <mat-card-footer>
+
+  </mat-card-footer>
+</mat-card>

@@ -1,0 +1,34 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Add workshift to {{this.userName}}  </mat-card-title>
+  </mat-card-header><br>
+  <mat-card-content>
+    <form class="example-form" [formGroup]="angForm" autocomplete="off">
+      <mat-form-field>
+        <mat-label>Date</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="date">
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <div style="color: darkred;" *ngIf="angForm.get('date').errors?.['dateAfterToday']">Must be after today</div>
+      </mat-form-field>
+      <br>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Select workshift</mat-label>
+        <mat-select  formControlName="workshift" (selectionChange)="onSelect($event)">
+          <mat-option *ngFor="let wks of workshifts$ | async" [value]="wks.id">
+            {{ wks.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <br>
+      <button mat-raised-button color="primary" (click)="postData()">Add</button>
+      <a mat-raised-button href="/list-teams" target="_self">Cancel</a>
+    </form>
+  </mat-card-content>
+  <mat-card-footer>
+
+  </mat-card-footer>
+</mat-card>
+
+<br>

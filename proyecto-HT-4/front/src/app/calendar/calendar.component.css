@@ -1,0 +1,10 @@
+/* calendar.component.css */
+.event-work {
+  background-color: #ff5733; /* Color para eventos de trabajo */
+  border-color: #ff5733;
+}
+
+.event-personal {
+  background-color: #33c1ff; /* Color para eventos personales */
+  border-color: #33c1ff;
+}

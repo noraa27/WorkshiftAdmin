@@ -1,0 +1,66 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title class="example-form">Edit user</mat-card-title>
+  </mat-card-header>
+  <!-- <img matCardImage src="Card wide image source"> -->
+  <mat-card-content>
+    <form class="example-form" [formGroup]="angForm" (ngSubmit)="editData()" autocomplete="off">
+
+      <mat-form-field class="example-full-width">
+        <mat-label>Name</mat-label>
+        <input matInput type="text" class="form-control" formControlName="name" >
+      </mat-form-field>
+
+      <mat-form-field class="example-full-width">
+        <mat-label>Last name</mat-label>
+        <input matInput type="text" class="form-control" formControlName="lastName" >
+      </mat-form-field>
+
+      <mat-form-field class="example-full-width">
+        <mat-label>Username</mat-label>
+        <input matInput type="text" class="form-control" formControlName="username" >
+      </mat-form-field>
+
+      <mat-form-field class="example-full-width">
+        <mat-label>Mail</mat-label>
+        <input matInput type="email" class="form-control" formControlName="mail" >
+        <div style="color: darkred;" *ngIf="angForm.get('mail').errors?.['email']">Incorrect format</div>
+      </mat-form-field>
+
+      <mat-form-field class="example-full-width">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" class="form-control" formControlName="password" >
+      </mat-form-field>
+
+      <mat-form-field class="example-full-width">
+        <mat-label>DNI</mat-label>
+        <input matInput  class="form-control" formControlName="dni">
+        <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['pattern']">Incorrect format</div>
+        <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkDNI']">DNI already in use</div>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Date of birth</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <div style="color: darkred;" *ngIf="angForm.get('dateOfBirth').errors?.['dateBeforeToday']">Must be before today</div>
+      </mat-form-field>
+
+      <mat-form-field class="example-full-width">
+        <mat-label>Phone</mat-label>
+        <input matInput  type="phone" class="form-control" formControlName="phone">
+        <div style="color: darkred;" *ngIf="angForm.get('phone').errors?.['pattern']">Incorrect format</div>
+      </mat-form-field>
+
+      <div>
+        <button mat-raised-button color="primary">Edit</button>
+        <a mat-raised-button href="/profile" target="_self">Cancel</a>
+      </div>
+    </form>
+  </mat-card-content>
+  <mat-card-footer>
+
+  </mat-card-footer>
+</mat-card>
+
