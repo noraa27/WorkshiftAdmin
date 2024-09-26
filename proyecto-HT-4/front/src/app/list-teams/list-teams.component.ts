@@ -15,7 +15,7 @@ import { TeamsService } from '../services/team.service';
   standalone: true,
   imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-teams.component.html',
-  styleUrl: './list-teams.component.css', 
+  styleUrl: './list-teams.component.css',
   providers: [TeamsService, UsersService]
 })
 export class ListTeamsComponent implements OnInit{
@@ -28,16 +28,23 @@ export class ListTeamsComponent implements OnInit{
 
   selectedUser: number;
 
-  displayedColumns: string[] = ['name', 'members', 'members_action', 'delete'];
+  managerID: any;
+
+  manager: any;
+
+  displayedColumns: string[] = ['name', 'members', 'manager', 'add_wks', 'add_wks_auto','members_action', 'delete'];
+
+  isManager: Boolean = false;
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
   constructor(private teamService: TeamsService, private userService: UsersService, private route: Router, private toastr: ToastrService) { }
 
-  ngOnInit(): void {    
+  async ngOnInit(): Promise<void> {
     this.loadData();
+    await this.checkIfManager();
   };
-  
+
   loadData(){
     this.teamService.listTeams().subscribe((data) => {
       this.teams = new MatTableDataSource<Team>(data);
@@ -96,5 +103,14 @@ export class ListTeamsComponent implements OnInit{
       }
     );;
   }
+
+  async checkIfManager() {
+        try {
+            const data = await this.userService.checkIfManager(sessionStorage['username']).toPromise();
+            this.isManager = data.is_manager;
+        } catch (error) {
+            console.error("Error checking if manager:", error);
+        }
+    }
 
 }

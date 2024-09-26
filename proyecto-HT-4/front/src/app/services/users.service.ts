@@ -11,6 +11,8 @@ export class UsersService {
 
   baseUrl:string = "http://localhost:5000/api/user"
 
+  user: any;
+
   constructor(private httpClient: HttpClient) { }
 
   public addUser(name: any, lastName: any, username: any, mail: any ,password: any, dni: any, dateOfBirth: any, phone: any){
@@ -25,7 +27,7 @@ export class UsersService {
 
   deleteUser(userId: any)
   {
-    return this.httpClient.delete(this.baseUrl+"/"+userId+'/remove');    
+    return this.httpClient.delete(this.baseUrl+"/"+userId+'/remove');
   }
 
 
@@ -41,7 +43,7 @@ export class UsersService {
       username: username
     };
     return this.httpClient.post<User>(this.baseUrl, body, { headers: headers });
-  } 
+  }
 
   updateUser(userID: any, name: any, lastName: any, username: any, mail: any, password: any, dni: any, dateOfBirth: any, phone: any){
     return this.httpClient.put<User>(this.baseUrl+"/"+userID+'/update', {name, lastName, username, mail, password, dni, dateOfBirth, phone});
@@ -49,11 +51,15 @@ export class UsersService {
 
 
   checkIfUsernameAvailable(username: any): Observable<any>{
-    return this.httpClient.post<any>(this.baseUrl+"/"+'username_availability',{username})     
+    return this.httpClient.post<any>(this.baseUrl+"/"+'username_availability',{username})
   }
 
   checkIfDNIAvailable(dni: any){
     return this.httpClient.post<any>(this.baseUrl+"/"+'dni_availability',{dni})
+  }
+
+  checkIfManager(username: any): Observable<any>{
+    return this.httpClient.post<any>(this.baseUrl+"/"+"is_manager", {username})
   }
 
 }
@@ -62,4 +68,3 @@ export class UsersService {
 // export function UsersServiceFactory(http: HttpClient, ht: HttpClientModule) {
 //   return new UsersService(http, ht);
 // }
- 

@@ -29,6 +29,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CalendarModule , DateAdapter } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 import { DatePipe } from '@angular/common';
+import { CalendarComponent } from './calendar/calendar.component';
+import { CalendarModule } from 'primeng/calendar';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 
 @NgModule({
@@ -67,7 +70,9 @@ import { DatePipe } from '@angular/common';
               provide: DateAdapter,
               useFactory: adapterFactory,
             }),
-    ],
+        FullCalendarModule,
+        CalendarModule
+        ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     providers:[DataService],
     bootstrap: [AppComponent]

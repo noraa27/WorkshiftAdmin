@@ -2,7 +2,7 @@ from audioop import error
 from enum import Enum as PythonEnum
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, Enum, Time, select
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, backref
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship
 
@@ -16,11 +16,135 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+
+class AccountStatus(PythonEnum):
+    # Possible status for an user account
+    ACTIVATED = 'ACTIVATED'
+    DISABLED = 'DISABLED'
+
+class UserRole(PythonEnum):
+    MANAGER = 'manager'
+    REGULAR_WORKER = 'regular'
+
+class User(db.Model):
+    __tablename__ = 'users'
+    id = Column(Integer, primary_key=True)
+    dni = Column(String(255), unique=True, nullable=False)
+    name = Column(String(255), nullable=False)
+    username = Column(String(255), nullable=False, unique=True)
+    last_name = Column(String(255), nullable=False)
+    date_of_birth = Column(DateTime, nullable= False)
+    mail = Column(String(255), nullable=False, unique=True)
+    password = Column(String(255), nullable=False)
+    phone = Column(String(15), nullable=False)
+    account_status = Column(Enum(AccountStatus))
+    role = Column(Enum(UserRole))
+    # Ensure that a User is associated with at least one Team
+    teams = relationship('Team', secondary='user_team_association', back_populates='members')
+    # Relationship to teams where the user is a manager
+    managed_teams = relationship('Team', back_populates='manager')
+
+
+    def get_teams(id):
+            user = User.get_user_by_id(id)
+            teams_dicts = []
+            if user != None:
+                for team in user.teams:
+                    teams_dicts.append(Team.to_str(team.id))
+            return teams_dicts
+
+
+    def get_user_by_id(id):
+        from app import db_session
+        stmt = select(User).where(User.id == id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            user = aux[0][0]
+        else: user = None
+        return user
+
+    def get_user_by_username(username):
+        from app import db_session
+        print(username)
+        stmt = select(User).where(User.username == username)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            user = aux[0][0]
+        else: user = None
+        return user
+
+    def get_user_by_dni(dni):
+        from app import db_session
+        stmt = select(User).where(User.dni == dni)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            user = aux[0][0]
+        else: user = None
+        return user
+
+    def get_all_users_activated():
+        from app import db_session
+        stmt = User.query.with_entities(User.id, User.name, User.last_name, User.username, User.dni,
+                                        User.date_of_birth,  User.account_status, User.mail, User.password, User.phone, User.role
+                                        ).filter(User.account_status == AccountStatus.ACTIVATED)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            users = aux
+        else: users = None
+        return users
+
+    def get_all_users():
+        from app import db_session
+        stmt = User.query.with_entities(User.id, User.name, User.last_name, User.username, User.dni,
+                                        User.date_of_birth,  User.account_status, User.mail, User.password, User.phone, User.role
+                                        ).filter()
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            users = aux
+        else: users = None
+        return users
+
+    def delete_user_from_teams(user_id):
+        user = User.get_user_by_id(id=user_id)
+        for team in user.teams:
+            Team.delete_member(team.id, user_id)
+
+
+    def check_if_username_available(username): #Returns True if the username is available and False in case is in use
+        user = User.get_user_by_username(username=username)
+        if user:
+            return False
+        else:
+            return True
+
+    def check_if_dni_available(dni):
+        user = User.get_user_by_dni(dni=dni)
+        if user:
+            return False
+        else:
+            return True
+
+    def get_managed_users(user_id):
+        user = User.get_user_by_id(user_id)
+        #if user:
+
 class Team(db.Model):
     __tablename__ = 'teams'
     id = Column(Integer, primary_key=True)
     name = Column(String(255), nullable=False, unique=True)
     members = relationship('User', secondary='user_team_association', back_populates='teams')
+    # Foreign key to the User who is the manager of the team
+    manager_id = db.Column(db.Integer, db.ForeignKey('users.id'))  # Clave foránea apuntando a 'users.id'
+
+    manager = relationship('User', back_populates='managed_teams')
+
+    # Relationship to the manager
+    manager = relationship('User', back_populates='managed_teams')
 
     def get_team_by_id(id):
         from app import db_session
@@ -105,109 +229,6 @@ class Team(db.Model):
         # Save changes to the database
         db_session.commit()
 
-class AccountStatus(PythonEnum):
-    # Possible status for an user account
-    ACTIVATED = 'ACTIVATED'
-    DISABLED = 'DISABLED'
-
-class User(db.Model):
-    __tablename__ = 'users'
-    id = Column(Integer, primary_key=True)
-    dni = Column(String(255), unique=True, nullable=False)
-    name = Column(String(255), nullable=False)
-    username = Column(String(255), nullable=False, unique=True)
-    last_name = Column(String(255), nullable=False)
-    date_of_birth = Column(DateTime, nullable= False)
-    mail = Column(String(255), nullable=False, unique=True)    
-    password = Column(String(255), nullable=False)
-    phone = Column(String(15), nullable=False)
-    account_status = Column(Enum(AccountStatus))
-    # Ensure that a User is associated with at least one Team
-    teams = relationship('Team', secondary='user_team_association', back_populates='members')
-
-    def get_teams(id):
-        user = User.get_user_by_id(id)   
-        teams_dicts = [] 
-        if user != None:    
-            for team in user.teams:
-                teams_dicts.append(Team.to_str(team.id))    
-        return teams_dicts
-    
-
-    def get_user_by_id(id):
-        from app import db_session
-        stmt = select(User).where(User.id == id)
-        res = db_session.execute(statement=stmt)
-        aux = res.fetchall()
-        if aux != []: 
-            user = aux[0][0]
-        else: user = None
-        return user
-    
-    def get_user_by_username(username):
-        from app import db_session
-        stmt = select(User).where(User.username == username)
-        res = db_session.execute(statement=stmt)
-        aux = res.fetchall()
-        if aux != []: 
-            user = aux[0][0]
-        else: user = None
-        return user
-    
-    def get_user_by_dni(dni):
-        from app import db_session
-        stmt = select(User).where(User.dni == dni)
-        res = db_session.execute(statement=stmt)
-        aux = res.fetchall()
-        if aux != []: 
-            user = aux[0][0]
-        else: user = None
-        return user
-    
-    def get_all_users_activated():
-        from app import db_session
-        stmt = User.query.with_entities(User.id, User.name, User.last_name, User.username, User.dni, 
-                                        User.date_of_birth,  User.account_status, User.mail, User.password, User.phone
-                                        ).filter(User.account_status == AccountStatus.ACTIVATED)
-        res = db_session.execute(statement=stmt)
-        aux = res.fetchall()
-        if aux != []: 
-            users = aux
-        else: users = None
-        return users
-
-    def get_all_users():
-        from app import db_session
-        stmt = User.query.with_entities(User.id, User.name, User.last_name, User.username, User.dni, 
-                                        User.date_of_birth,  User.account_status, User.mail, User.password, User.phone
-                                        ).filter()
-        res = db_session.execute(statement=stmt)
-        aux = res.fetchall()
-        if aux != []: 
-            users = aux
-        else: users = None
-        return users
-
-    def delete_user_from_teams(user_id):
-        user = User.get_user_by_id(id=user_id)
-        for team in user.teams:
-            Team.delete_member(team.id, user_id)
-
-
-    def check_if_username_available(username): #Returns True if the username is available and False in case is in use
-        user = User.get_user_by_username(username=username)
-        if user:
-            return False
-        else:
-            return True 
-        
-    def check_if_dni_available(dni):
-        user = User.get_user_by_dni(dni=dni)
-        if user:
-            return False
-        else:
-            return True 
-               
 
 # Association Table
 class user_team_association(db.Model): #Returns True if the dni is available and False in case is in use
@@ -242,7 +263,19 @@ class Workshift(db.Model):
             wks = aux[0][0]
         else: wks = None
         return wks
-    
+
+
+class UserWorkshift(db.Model):
+    __tablename__ = 'user_wks_association'
+    user_id = Column(Integer, ForeignKey('users.id'), primary_key=True)
+    wks_id = Column(Integer, ForeignKey('workshifts.id'), primary_key=True)
+    date = Column(DateTime, primary_key=True)
+
+    user = relationship("User", backref=backref("user_workshifts", cascade="all, delete-orphan"))
+    workshift = relationship("Workshift", backref=backref("user_workshifts", cascade="all, delete-orphan"))
+
+    def getUserWKS(self):
+        return f"User: {self.user.name}, Workshift: {self.workshift.name}, Date: {self.date.strftime('%Y-%m-%d %H:%M:%S')}"
 
 class Holiday(db.Model):
     __tablename__ = 'holidays'
@@ -327,7 +360,7 @@ class ChangeWKSRequest(db.Model):
         from app import db_session
         user = User.get_user_by_username(username)
         stmt = ChangeWKSRequest.query.with_entities(ChangeWKSRequest.id, ChangeWKSRequest.user_id, ChangeWKSRequest.date,
-                                                    ChangeWKSRequest.wks_id_old, ChangeWKSRequest.wks_id_new).filter(ChangeWKSRequest.status == status.upper()).filter(HolidayRequest.user_id == user.id)
+                                                    ChangeWKSRequest.wks_id_old, ChangeWKSRequest.wks_id_new).filter(ChangeWKSRequest.status == status.upper()).filter(ChangeWKSRequest.user_id == user.id)
         res = db_session.execute(statement=stmt)
         aux = res.fetchall()
         if aux != []:

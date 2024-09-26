@@ -1,10 +1,5 @@
 from audioop import error
-import json
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import set_access_cookies, create_access_token
-from flask_smorest import abort
-from itsdangerous import SignatureExpired, BadSignature
-from sqlalchemy import select
 
 api_url = '/api' + '/team'
 api_name = 'Team'
@@ -22,7 +17,7 @@ def insert_team():
     Adds a new team to the database
     :return: created team
     """
-    from database import Team
+    from database import Team, User, UserRole
     from app import db_session
     # Create a new team instance
     team = Team()
@@ -30,7 +25,10 @@ def insert_team():
     team_data = request.json
     # Asign the data
     team.name = team_data.get('name')
-    team.members = []    # we initialize team users to empty
+    #(User.get_user_by_id(team_data.get('manager')))
+    User.get_user_by_id(team_data.get('manager')).role = UserRole.MANAGER
+    team.manager_id = (team_data.get('manager'))
+    team.members = [User.get_user_by_id(team_data.get('manager'))]    # we initialize team users to empty
     # Add the new team to the database
     db_session.add(team)
     db_session.commit()
@@ -47,9 +45,7 @@ def get_team(team_id):
     """
     Returns all teams in the database
     """
-    from database import Team, db
-    from app import db_session
-    from sqlalchemy import select
+    from database import Team
     team = Team.get_team_by_id(team_id)
     team_dict = {}
     if team:
@@ -69,15 +65,17 @@ def all_teams():
     Returns all the teams added to the database
     :return: all teams registered in the database 
     """
-    from database import Team
+    from database import Team, User
     teams = Team.query.all()
+    all_team_managers()
     teams_list = []    
     if teams != []:
         for team in teams:
             team_dict = {
             'id': team.id,
             'name': team.name,
-            'members': Team.members_to_dict(team.id)
+            'members': Team.members_to_dict(team.id),
+            'manager': User.get_user_by_id(team.manager_id).name + " " +  User.get_user_by_id(team.manager_id).last_name
             }
             teams_list.append(team_dict)
     return jsonify(teams_list)
@@ -90,15 +88,33 @@ def update_team(team_id):
     :param id: id of the team to be updated
     :return: updated team
     """
-    from database import Team
+    from database import Team, User, UserRole
     from app import db_session
     # Get the team that is goig to be updated
     team = Team.get_team_by_id(team_id)
+    old_manager = User.get_user_by_id(team.manager_id)
+
+    all_managers = all_team_managers()
+    count = 0
+    for m in all_managers:
+        if old_manager.id == m.id:
+            count += 1
+    #print(count)
+    #print(old_manager)
+    if count == 1:
+        old_manager.role = UserRole.REGULAR_WORKER
+        db_session.commit()
+    #print(old_manager)
     team_dict = {}
     if team:
         # Once we've got the team, we can proceed to the update
         team_data = request.json
         team.name = team_data.get('name')
+        team.manager_id = team_data.get('managerID')
+        #print(team_data.get('managerID'))
+        #print("user ")
+        #print(User.get_user_by_id(team.manager_id))
+        User.get_user_by_id(team.manager_id).role = UserRole.MANAGER
         # We save the changes
         db_session.commit()
         team_dict = {
@@ -118,23 +134,38 @@ def delete_team(team_id):
     :param id: id of the team to be deleted
     :return: deleted team identified by the given id
     """
-    from database import Team
+    from database import Team, UserRole
     from app import db_session
     # Get the team that is goig to be updated
     team = Team.get_team_by_id(team_id)
     team_dict = {}
-    if team:             
+    manager = None
+    if team:
+        manager = team.manager
         team_dict = {
         'id': team.id,
         'name': team.name,
         'members': Team.members_to_dict(team.id)
         }
+        team.manager = None
+        managers = all_team_managers()
+
         # Delete the team
         db_session.delete(team)
         db_session.commit()
     else:
         print("Error: Team doesn't exist")
 
+    all_managers = all_team_managers()
+    count = 0
+    for m in all_managers:
+        if manager.id == m.id:
+            count += 1
+    print(count)
+    print(manager)
+    if count == 1:
+        manager.role = UserRole.REGULAR_WORKER
+        db_session.commit()
     return jsonify(team_dict)
 
 
@@ -173,8 +204,7 @@ def delete_member(team_id, user_id):
     Adds a new member to the team
     :return: created team
     """
-    from database import Team, User
-    from app import db_session
+    from database import Team
     team_dict = {}
     # Get the team that is goig to be updated
     team = Team.get_team_by_id(team_id)
@@ -243,3 +273,22 @@ def get_members_not_inserted(id):
     from database import Team   
     return Team.get_members_not_inserted(id)
 
+@blp.route('<int:id>/manager', methods=['GET'])
+def manager(id):
+    """
+    Adds a new member to the team
+    :return: created team
+    """
+    from database import Team
+    return Team.get_team_by_id(id).manager_id
+
+def all_team_managers():
+    from database import Team, User
+    teams = Team.query.all()
+    managers = []
+    teams_list = []
+    if teams != []:
+        for team in teams:
+            managers.append(User.get_user_by_id(team.manager_id))
+    #print(managers)
+    return managers

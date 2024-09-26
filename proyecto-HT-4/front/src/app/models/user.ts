@@ -1,4 +1,10 @@
 import { autoserializeAs } from 'dcerialize';
+import { Role } from './roles.type';
+
+export interface User {
+  user_name: string;
+  role: Role;
+}
 
 export class User{
    /**

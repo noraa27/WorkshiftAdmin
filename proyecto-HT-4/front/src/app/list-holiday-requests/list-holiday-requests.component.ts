@@ -24,7 +24,7 @@ export class ListHolidayRequestsComponent {
 
   holiday_requests = new MatTableDataSource<HolidayRequest>();
 
-  displayedColumns: string[] = [ 'id', 'user_id', 'start_time', 'end_time', 'status'];
+  displayedColumns: string[] = [ 'id', 'user_id', 'start_time', 'end_time', 'status', 'accept', 'reject'];
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
@@ -63,5 +63,10 @@ export class ListHolidayRequestsComponent {
     this.holiday_requests.filter = filterValue;
   }
 
+  accept(id: any){
+  }
+
+  reject(id: any){
+  }
 
 }

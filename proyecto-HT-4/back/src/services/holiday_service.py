@@ -1,9 +1,4 @@
-import json
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import set_access_cookies, create_access_token
-from flask_smorest import abort
-from itsdangerous import SignatureExpired, BadSignature
-from sqlalchemy import select
 
 api_url = '/api' + '/holiday'
 api_name = 'Holiday'
@@ -23,7 +18,7 @@ def insert_holiday():
     :param name: name of the holiday to be inserted
     :return: created holiday
     """
-    from database import Holiday, User
+    from database import Holiday
     from app import db_session
     # Create a new holiday instance
     holiday = Holiday()
@@ -48,9 +43,7 @@ def get_holiday(holiday_id):
     """
     Returns the holiday whose id corresponds to the one introduced 
     """
-    from database import Holiday, db
-    from app import db_session
-    from sqlalchemy import select
+    from database import Holiday
     holiday = Holiday.get_holiday_by_id(holiday_id)
     if holiday != None: 
         holiday_dict = {

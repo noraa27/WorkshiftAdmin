@@ -18,6 +18,8 @@
     "target": "ES2022",
     "module": "ES2022",
     "useDefineForClassFields": false,
+    "typeRoots": ["node_modules/@types"],
+    "types": ["@fullcalendar/list"],
     "lib": [
       "ES2022",
       "dom"

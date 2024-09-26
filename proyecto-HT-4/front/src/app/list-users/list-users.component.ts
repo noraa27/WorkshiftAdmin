@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import {CommonModule} from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { HttpClientModule } from '@angular/common/http';
 import { MatTableDataSource } from '@angular/material/table';
@@ -8,31 +8,36 @@ import { User } from '../models/user';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { UsersService } from '../services/users.service';
+import { WorkshiftService } from '../services/workshift.service';
 
 @Component({
   selector: 'app-list-users',
   standalone: true,
   imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-users.component.html',
-  template: '<td>EDIT <button (click)="deleteUser(user.id)">Delete</button></td>',
+  //template: '<td>EDIT <button (click)="deleteUser(user.id)">Delete</button></td>',
   styleUrl: './list-users.component.css',
-  providers: [UsersService]
+  providers: [UsersService, WorkshiftService]
 })
 export class ListUsersComponent implements OnInit{
 
   users = new MatTableDataSource<User>();
 
-  displayedColumns: string[] = ['username', 'name', 'lastName', 'dni', 'dateOfBirth', 'mail', 'teams', 'edit', 'delete'];
+  displayedColumns: string[] = ['username', 'name', 'lastName', 'dni', 'dateOfBirth', 'mail', 'teams', 'role', 'add_wks', 'edit', 'delete'];
 
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  constructor(private UsersService: UsersService, private route: Router, private toastr: ToastrService) {
+  isManager: Boolean = false;
+
+  constructor(private UsersService: UsersService, private route: Router, private toastr: ToastrService, private wksService: WorkshiftService) {
     this.users.filter = '';
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.loadData();
+    await this.checkIfManager();
+    console.log("Es MANAGER? " + this.isManager);
   };
 
   loadData(){
@@ -72,6 +77,30 @@ export class ListUsersComponent implements OnInit{
       return values.some(value => value.includes(filter));
     };
     this.users.filter = filterValue;
+  }
+
+  async checkIfManager() {
+      try {
+          const data = await this.UsersService.checkIfManager(sessionStorage['username']).toPromise();
+          this.isManager = data.is_manager;
+      } catch (error) {
+          console.error("Error checking if manager:", error);
+      }
+  }
+
+  addWks(userID: any){
+
+    this.route.navigate(['add-wks-user']);
+    /*
+    this.wksService.addWorkshiftToUser(userID).subscribe(
+      response => {
+          this.toastr.success('Turno añadido')
+      },
+      (error) => {
+        this.toastr.error('Ha habido un problema insertando un nuevo turno')
+        console.error('Error adding new workshift:', error);
+      }
+    );*/
   }
 
 }

@@ -12,8 +12,8 @@ export class TeamsService {
 
   constructor(private httpClient: HttpClient) { }
 
-  public addTeam(name: any){
-    return this.httpClient.post<any>(this.baseUrl+"new", {name}).pipe(map((Team:any) => {
+  public addTeam(name: any, manager: any){
+    return this.httpClient.post<any>(this.baseUrl+"new", {name, manager}).pipe(map((Team:any) => {
         return Team;
     }));
   }
@@ -24,7 +24,7 @@ export class TeamsService {
 
   deleteTeam(teamId: any)
   {
-    return this.httpClient.delete(this.baseUrl+teamId+'/remove');    
+    return this.httpClient.delete(this.baseUrl+teamId+'/remove');
   }
 
   getMembers(teamId: any){
@@ -39,8 +39,9 @@ export class TeamsService {
     return this.httpClient.get(this.baseUrl+id+'/members_not_inserted')
   }
 
-  updateTeam(teamID: any, name: any){
-    return this.httpClient.put<Team>(this.baseUrl+teamID+'/update', {name});
+  updateTeam(teamID: any, name: any, managerID: any){
+    console.log("new name: " + name + " managerID: " + managerID)
+    return this.httpClient.put<Team>(this.baseUrl+teamID+'/update', {name, managerID});
   }
 
   addMember(teamID: number, userID: number){
@@ -57,7 +58,7 @@ export class TeamsService {
 
 }
 
-//   AÑADIR: 
+//   AÑADIR:
 // Listar usuarios de un team
 // Añadir usuario a un team
 // Eliminar usuario de un team

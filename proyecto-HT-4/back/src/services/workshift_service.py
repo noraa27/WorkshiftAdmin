@@ -1,9 +1,4 @@
-import json
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import set_access_cookies, create_access_token
-from flask_smorest import abort
-from itsdangerous import SignatureExpired, BadSignature
-from sqlalchemy import select
 
 api_url = '/api' + '/workshift'
 api_name = 'Workshift'
@@ -50,8 +45,6 @@ def get_wks(wks_id):
     Returns the workshift whose id corresponds to the one introduced 
     """
     from database import Workshift
-    from app import db_session
-    from sqlalchemy import select
     wks = Workshift.get_workshift_by_id(wks_id)
     if wks != []: 
         wks_dict = {
@@ -141,3 +134,40 @@ def delete_wks(wks_id):
         wks_dict={}
 
     return jsonify(wks_dict)
+
+
+@blp.route('/add_wks_to_user', methods=['GET', 'POST', 'PATCH', 'PUT'])
+def add_wks_to_user():
+    """
+    Adds a new workshift to the database
+    :param name: name of the workshift to be inserted
+    :return: created workshift
+    """
+    from database import Workshift, User, UserWorkshift
+    from app import db_session
+    #Get the data to be inserted
+    data = request.json
+    print("DATOS        ")
+    print(data)
+    wks_id = data.get('wksID')
+    user_id = data.get('userID')
+    date = data.get('date')
+    wks = Workshift.get_workshift_by_id(wks_id)
+    user = User.get_user_by_id(user_id)
+    wks.user_id = user_id
+    user_wks_association_dict = {}
+    if(user and wks):
+        user_wks_association_new = UserWorkshift()
+        user_wks_association_new.user_id = user_id
+        user_wks_association_new.wks_id = wks_id
+        user_wks_association_new.date = date
+        user_wks_association_dict = {
+            'user_id': wks.name,
+            'wks_id': wks_id,
+            'date': str(date)
+        }
+        db_session.commit()
+
+    return jsonify(user_wks_association_dict)
+
+

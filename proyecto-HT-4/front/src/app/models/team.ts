@@ -14,4 +14,8 @@ export class Team{
    * Team members
    */
   @autoserializeAs(() => Array<User>) members?: Array<User>;
+  /**
+     * Team members
+     */
+  @autoserializeAs(() => String) manager?: string;
 }

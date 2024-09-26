@@ -4,66 +4,111 @@ import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '
 import { ToastrService } from 'ngx-toastr';
 import { Team } from '../models/team';
 import { TeamsService } from '../services/team.service';
+import { UsersService } from '../services/users.service';
 import { HttpClientModule } from '@angular/common/http';
 import { MatPaginator } from '@angular/material/paginator';
 import { CommonModule } from '@angular/common';
 import { MaterialModule } from '../material.module';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, Validators, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-list-members',
   standalone: true,
   imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, MatPaginator],
-  providers: [TeamsService],
+  providers: [TeamsService, UsersService],
   templateUrl: './list-members.component.html',
   styleUrl: './list-members.component.css'
 })
 export class ListMembersComponent implements OnInit{
-  
+
   id: any;
   team: any;
   teamName: any;
   members: any;
+  users: any;
   possible_members: any;
   subscription: any;
   selectedUser: any;
+  selectedManager: any;
   displayedColumns: string[] = ['name', 'last_name', 'action'];
   @ViewChild(MatPaginator) paginator: MatPaginator;
-  editForm: any;
+  editForm: FormGroup;
 
 
-  constructor(private teamService: TeamsService, private route: Router, private toastr: ToastrService, private activateRoute: ActivatedRoute, private fb: FormBuilder){
+  constructor(
+    private teamService: TeamsService,
+    private route: Router,
+    private toastr: ToastrService,
+    private activateRoute: ActivatedRoute,
+    //private fb: FormBuilder,
+    private usersService: UsersService
+  ){
 
     this.subscription = this.activateRoute.paramMap
     .subscribe(params => {
       this.id = params.get('id');
     })
-
+  /*
+console.log(this.teamName)
     this.editForm = this.fb.group({
-      
-      id: [''],
-      name: ['', Validators.required]
-    })
-  } 
+          id: [''],
+          name: [this.teamName, Validators.required],
+          managerId: ['', Validators.required] // Añade managerId al formulario
+        });
+      */
+  }
 
-  ngOnInit(): void {    
-    this.loadData();
-  };
-  
-  loadData(){
+  async ngOnInit(): Promise<void>  {
+    await this.loadData();
+     // Initialize form after data is fetched
+
+   // console.log("name " + this.teamName);
+  }
+
+  async loadData(){
+
+    /*
+    // Convert the observable to a promise and await it
+      const membersData = await this.teamService.getMembers(this.id).toPromise();
+      this.members = membersData;
+
+      const teamData = await this.teamService.getTeamById(this.id).toPromise();
+      this.team = teamData;
+      this.teamName = teamData.name;
+      console.log("nombre dentro " + this.teamName); // This should correctly log the team name
+
+      const possibleMembersData = await this.teamService.getPossibleMembers(this.id).toPromise();
+      this.possible_members = possibleMembersData;
+
+      const usersData = await this.teamService.getMembers(this.id).toPromise();
+      this.users = usersData;
+*/
+
     this.teamService.getMembers(this.id).subscribe((data) => {
       this.members = data;
     })
-    this.teamService.getTeamById(this.id).subscribe((data)=>{
-      this.team = data;
-      this.teamName = data.name
-    })
+
+   const teamData = await this.teamService.getTeamById(this.id).toPromise();
+     this.team = teamData;
+     this.teamName = teamData.name;
+     //console.log("nombre dentro " + this.teamName); // Correctly logs the team name
+    /*  this.editForm = this.fb.group({
+         id: [this.team.id],
+         name: [this.teamName, Validators.required],
+         managerId: ['', Validators.required], // Add managerId to the form
+      });
+*/
     this.teamService.getPossibleMembers(this.id).subscribe((data) => {
       this.possible_members = data;
     })
+
+   this.teamService.getMembers(this.id).subscribe((data) => {
+        this.users = data;
+      })
   }
 
   addMember(teamID: number, userID: number){
+    console.log(userID)
     this.teamService.addMember(teamID, userID).subscribe(
       response => {
         setTimeout(() => {
@@ -93,24 +138,33 @@ export class ListMembersComponent implements OnInit{
   }
 
   editData(){
-    if(this.editForm.valid){
-      this.teamService.updateTeam(this.team.id, this.editForm.value.name)
+    //if(this.editForm.valid){
+    /*
+      const teamData = {
+              ...this.editForm.value // Incluye todos los datos del formulario
+            };
+*/
+      //console.log(this.editForm.value.managerID);
+      //console.log(teamData);
+
+      this.teamService.updateTeam(this.team.id, this.teamName, this.selectedManager)
       .subscribe(
         res => { setTimeout(() => {
           this.team = res;
           this.toastr.success('Actualizado correctamente');
-        },1000)          
+        },1000),
+         this.route.navigate(['/list-teams'])
         },
         (error) => {
           console.error('Error changing team name:', error);
         }
       );
-    }
-    else{
-      this.toastr.warning('Introducir datos');
-    }
+   // }
+  //  else{
+  //    this.toastr.warning('Introducir datos');
+  //  }
   }
-  
+
   // Custom filter predicate to filter across all columns
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;

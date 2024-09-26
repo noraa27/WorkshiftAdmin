@@ -37,9 +37,9 @@ export class EditTeamComponent implements OnInit{
     private activateRoute: ActivatedRoute,
     private toastr: ToastrService
   ){
-    
+
     this.editForm = this.fb.group({
-      
+
       id: [''],
       name: ['', Validators.required],
       members:['']
@@ -77,7 +77,7 @@ export class EditTeamComponent implements OnInit{
 
   editData(){
     if(this.editForm.valid){
-      this.teamService.updateTeam(this.team.id, this.editForm.value.name)
+      this.teamService.updateTeam(this.team.id, this.editForm.value.name, 1)
       .subscribe(
         res => {
           this.team = res;

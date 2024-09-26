@@ -24,7 +24,7 @@ export class WorkshiftService {
 
   deleteWorkshift(workshiftId: any)
   {
-    return this.httpClient.delete(this.baseUrl+workshiftId+'/remove');    
+    return this.httpClient.delete(this.baseUrl+workshiftId+'remove');
   }
 
 
@@ -33,7 +33,15 @@ export class WorkshiftService {
   }
 
   updateWorkshift(userID: any, name: any, startingHour: any, endingHour: any){
-    return this.httpClient.put<Workshift>(this.baseUrl+userID+'/update', {name, startingHour, endingHour});
+    return this.httpClient.put<Workshift>(this.baseUrl+userID+'update', {name, startingHour, endingHour});
+  }
+
+  addWorkshiftToUser(wksID: any, userID: any, date: any){
+    return this.httpClient.post<any>(this.baseUrl+'add_wks_to_user', { wksID, userID, date });
+  }
+
+  addWorkshiftToUserForPeriod(wksID: any, userID: any, start_date: any, end_date: any){
+    return this.httpClient.post<any>(this.baseUrl+'add_wks_to_user', { wksID, userID, start_date, end_date });
   }
 
 }

@@ -9,6 +9,8 @@ import { User } from '../models/user';
 
 export class AuthService {
 
+  user$: any;
+
   baseUrl:string = "http://localhost:5000/api/user"
 
   /**

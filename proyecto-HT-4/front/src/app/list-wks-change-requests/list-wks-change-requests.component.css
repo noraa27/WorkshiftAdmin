@@ -1,0 +1,25 @@
+button{
+display:block;
+margin:auto;
+}
+
+body, html {
+      height: 100%;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: lightgray;
+    }
+
+.action_accept{
+background-color: transparent;
+border:none;
+color:green;
+}
+
+.action_reject{
+background-color: transparent;
+border:none;
+color:red;
+}

@@ -13,18 +13,28 @@
         <mat-datepicker #picker></mat-datepicker>
       </mat-form-field>
       <br>
-      <mat-form-field class="example-full-width">
+      <mat-form-field appearance="fill">
         <mat-label>Old workshift</mat-label>
-        <input matInput formControlName="wks_old">
+        <mat-select  formControlName="wks_old" (selectionChange)="onSelect($event)">
+          <mat-option *ngFor="let wks of workshifts$ | async" [value]="wks.id">
+            {{ wks.name }}
+          </mat-option>
+        </mat-select>
       </mat-form-field>
       <br>
-      <mat-form-field class="example-full-width">
+      <mat-form-field appearance="fill">
         <mat-label>New workshift</mat-label>
-        <input matInput formControlName="wks_new">
+        <mat-select  formControlName="wks_new" (selectionChange)="onSelect($event)">
+          <mat-option *ngFor="let wks of workshifts$ | async" [value]="wks.id">
+            {{ wks.name }}
+          </mat-option>
+        </mat-select>
       </mat-form-field>
+
 
       <div>
         <button mat-raised-button color="primary">Add</button>
+        <a mat-raised-button href="/list-wks-change-requests" target="_self">Cancel</a>
       </div>
 
     </form>

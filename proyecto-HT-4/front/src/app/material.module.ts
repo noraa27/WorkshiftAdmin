@@ -35,7 +35,6 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
         MatCheckboxModule,
         FormsModule,
         ReactiveFormsModule,
-        MatSelectModule,
     ]
 })
 

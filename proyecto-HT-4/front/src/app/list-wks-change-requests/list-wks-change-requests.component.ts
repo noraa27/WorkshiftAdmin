@@ -24,7 +24,7 @@ export class ListWksChangeRequestsComponent {
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  displayedColumns: string[] = [ 'id', 'user_id', 'date', 'wks_old', 'wks_new', 'status'];
+  displayedColumns: string[] = [ 'id', 'user_id', 'date', 'wks_old', 'wks_new', 'status', 'accept', 'reject'];
 
   constructor(private service: ChangeWKSRequestService, private route: Router, private toastr: ToastrService, private datePipe: DatePipe) {
         this.change_wks_requests.filter = '';
@@ -55,6 +55,13 @@ export class ListWksChangeRequestsComponent {
         return values.some(value => value.includes(filter));
       };
       this.change_wks_requests.filter = filterValue;
+    }
+
+    accept(id: any){
+
+    }
+
+    reject(id: any){
     }
 
 }

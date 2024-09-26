@@ -7,12 +7,17 @@
       </mat-card-title-group>
     </mat-card-header>
     <mat-card-content>
-      <p>{{name}} {{lastName}}</p>  
-      <p><b>Username</b> {{username}}</p>  
+      <p>{{name}} {{lastName}}</p>
+      <p><b>Username</b> {{username}}</p>
       <p><b>Mail</b> {{mail}}</p>
       <p><b>DNI</b> {{dni}}</p>
       <p><b>Date of birth</b> {{dateOfBirth}}</p>
       <p><b>Phone</b> {{phone}}</p>
     </mat-card-content>
   </mat-card>
-  
+
+
+<!--Edit button -->
+<ng-container>
+    <button mat-raised-button color="primary" [routerLink]="['/edit-profile/', id]">Edit</button>
+</ng-container>

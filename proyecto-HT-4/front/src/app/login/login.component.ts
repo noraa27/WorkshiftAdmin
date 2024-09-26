@@ -66,7 +66,7 @@ export class LoginComponent{
                 this.router.navigate(['/profile'])
               }
               else{
-                this.toastr.warning("Usuario incativo")
+                this.toastr.warning("Usuario inactivo")
               }
             }else{
             this.toastr.warning("Credenciales incorrectas")

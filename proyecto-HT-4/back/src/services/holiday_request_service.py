@@ -1,12 +1,5 @@
 from datetime import datetime, timedelta
-from sre_parse import TYPE_FLAGS
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import set_access_cookies, create_access_token
-from flask_smorest import abort
-from itsdangerous import SignatureExpired, BadSignature
-from numpy import integer
-from sqlalchemy import select
-import jwt
 
 api_url = '/api' + '/holiday_request'
 api_name = 'HolidayRequest'
@@ -58,8 +51,7 @@ def all_holiday_requests_by_status():
     Returns all the users added to the database
     :return: all activated users
     """
-    from database import User, HolidayRequest, AccountStatus
-    from app import db_session
+    from database import HolidayRequest
     status = request.args.get('status')
     holiday_requests = HolidayRequest.get_all_holiday_requests_by_status(status)
     holiday_requests_dict = []
@@ -92,8 +84,7 @@ def all_holiday_requests_by_status_and_username():
     Returns all the users added to the database
     :return: all activated users
     """
-    from database import User, HolidayRequest, AccountStatus
-    from app import db_session
+    from database import HolidayRequest
     status = request.args.get('status')
     username = request.args.get('username')
     holiday_requests = HolidayRequest.get_all_holiday_requests_by_status_and_username(status, username)

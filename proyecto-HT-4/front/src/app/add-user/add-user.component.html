@@ -19,13 +19,13 @@
           <mat-form-field class="example-full-width">
             <mat-label>Username</mat-label>
             <input matInput type="text" class="form-control" formControlName="username" >
-            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkUsername']">username already in use</div>  
+            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkUsername']">username already in use</div>
           </mat-form-field>
 
           <mat-form-field class="example-full-width">
             <mat-label>Mail</mat-label>
             <input matInput type="email" class="form-control" formControlName="mail" >
-            <div style="color: darkred;" *ngIf="angForm.get('mail').errors?.['email']">Incorrect format</div> 
+            <div style="color: darkred;" *ngIf="angForm.get('mail').errors?.['email']">Incorrect format</div>
           </mat-form-field>
 
           <mat-form-field class="example-full-width">
@@ -36,8 +36,8 @@
           <mat-form-field class="example-full-width">
             <mat-label>DNI</mat-label>
             <input matInput  class="form-control" formControlName="dni">
-            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['pattern']">Incorrect format</div>  
-            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkDNI']">DNI already in use</div>  
+            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['pattern']">Incorrect format</div>
+            <div style="color: darkred;" *ngIf="angForm.get('dni').errors?.['checkDNI']">DNI already in use</div>
           </mat-form-field>
 
           <mat-form-field>
@@ -45,8 +45,14 @@
             <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
             <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-datepicker #picker></mat-datepicker>
-            <div style="color: darkred;" *ngIf="angForm.get('dateOfBirth').errors?.['dateBeforeToday']">Must be before today</div>  
-          </mat-form-field>         
+            <div style="color: darkred;" *ngIf="angForm.get('dateOfBirth').errors?.['dateBeforeToday']">Must be before today</div>
+          </mat-form-field>
+
+          <mat-form-field class="example-full-width">
+            <mat-label>Phone</mat-label>
+            <input matInput  type="phone" class="form-control" formControlName="phone">
+            <div style="color: darkred;" *ngIf="angForm.get('phone').errors?.['pattern']">Incorrect format</div>
+          </mat-form-field>
 
           <mat-form-field class="example-full-width">
             <mat-label>Phone</mat-label>
@@ -61,6 +67,6 @@
         </form>
     </mat-card-content>
     <mat-card-footer>
-        
-    </mat-card-footer> 
+
+    </mat-card-footer>
 </mat-card>
