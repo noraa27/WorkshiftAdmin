@@ -1,7 +1,6 @@
-export class ChangeWksRequest {
+export class ChangeWKSRequest {
   constructor(
     public id: number,
-    public employeeName: string,
     public date: Date,
     public status: string
   ) {}

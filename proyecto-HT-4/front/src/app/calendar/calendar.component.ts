@@ -1,8 +1,8 @@
-import { Component , signal, ChangeDetectorRef } from '@angular/core';
+import { Component , signal, ChangeDetectorRef, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, DateSelectArg, EventClickArg, EventApi } from '@fullcalendar/core';
+import { CalendarOptions, DateSelectArg, EventClickArg, EventApi, EventInput } from '@fullcalendar/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -12,12 +12,15 @@ import { INITIAL_EVENTS, createEventId } from './event-utils';
 import { HolidayRequestService } from '../services/holiday_request.service';
 import { ChangeWKSRequestService } from '../services/change_wks_request.service';
 import { HttpClientModule } from '@angular/common/http';  // Importa HttpClientModule
+import { ChangeWKSRequest } from '../models/change-wks-request.model';
+import { HolidayRequest } from '../models/holiday-request.model';
 
 
 @Component({
   selector: 'app-calendar',
   standalone: true,
   imports: [FullCalendarModule, HttpClientModule],
+  providers: [ChangeWKSRequestService, HolidayRequestService],
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.css'
 })
@@ -32,7 +35,10 @@ export class CalendarComponent{
   };
   */
 
-  constructor(private holidayRequestService: HolidayRequestService, private changeRequestService: ChangeWKSRequestService, private changeDetector: ChangeDetectorRef) {}
+  constructor(private holidayRequestService: HolidayRequestService, private changeRequestService: ChangeWKSRequestService, private cdr: ChangeDetectorRef) {}
+
+   //calendarOptions: CalendarOptions;
+   events: EventInput[] = [];  // Aquí almacenaremos los eventos del calendario
 
     ngOnInit(): void {
       // Cargar las solicitudes de vacaciones y cambio de turno
@@ -40,6 +46,7 @@ export class CalendarComponent{
     }
 
   calendarVisible = signal(true);
+
   calendarOptions = signal<CalendarOptions>({
     plugins: [
       interactionPlugin,
@@ -53,13 +60,17 @@ export class CalendarComponent{
       right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
     },
     initialView: 'dayGridMonth',
-    initialEvents: INITIAL_EVENTS, // alternatively, use the `events` setting to fetch from a feed
+    height: 'auto',  // Esto asegura que el calendario ajuste su altura automáticamente
+    contentHeight: 'auto',
+    expandRows: true,  // Esto ayuda a llenar el espacio vertical si es necesario
+    //initialEvents: INITIAL_EVENTS, // alternatively, use the `events` setting to fetch from a feed
     weekends: true,
     editable: false,
     selectable: false,
     selectMirror: true,
     dayMaxEvents: true,
     select: this.handleDateSelect.bind(this),
+    events: [],
     //eventClick: this.handleEventClick.bind(this),
     eventsSet: this.handleEvents.bind(this)
     //you can update a remote database when these fire:
@@ -108,46 +119,63 @@ export class CalendarComponent{
 
   handleEvents(events: EventApi[]) {
     this.currentEvents.set(events);
-    this.changeDetector.detectChanges(); // workaround for pressionChangedAfterItHasBeenCheckedError
+    this.cdr.detectChanges(); // workaround for pressionChangedAfterItHasBeenCheckedError
   }
 
-     loadEvents(): void {
-       // Inicializamos un array de eventos para el calendario
-       let calendarEvents: any[] = [];
+loadEvents() {
+    // Obtener solicitudes de vacaciones
+    this.holidayRequestService.listHolidayRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe((holidays: HolidayRequest[]) => {
+      holidays.forEach((holiday) => {
+        this.events.push({
+          id: holiday.id.toString(),
+          title: 'Vacaciones',
+          start: holiday.start_time,
+          end: holiday.end_time,
+          allDay: true
+        });
+      });
 
-       // Obtener solicitudes de vacaciones y convertirlas en eventos de FullCalendar
-        this.holidayRequestService.listHolidayRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe(holidayRequests => {
-         holidayRequests.forEach(request => {
-           calendarEvents.push({
-             title: `Vacaciones: ${request}`,
-             //start: request.startDate,
-             //end: request.endDate,
-             backgroundColor: '#28a745', // Verde para vacaciones
-             borderColor: '#28a745',
-             allDay: true
-           });
-         });
+      // Actualizar las opciones del calendario después de obtener las vacaciones
+      this.updateCalendarOptions();
+    });
 
-         // Obtener solicitudes de cambio de turno y convertirlas en eventos
-         this.changeRequestService.listChangeWKSRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe(changeRequests => {
-           changeRequests.forEach(request => {
-             calendarEvents.push({
-               title: `Cambio de turno: ${request}`,
-               //start: request,
-               //end: request,
-               backgroundColor: '#007bff', // Azul para cambios de turno
-               borderColor: '#007bff',
-               allDay: true
-             });
-           });
+    // Obtener solicitudes de cambio de turno
+    this.changeRequestService.listChangeWKSRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe((shifts: ChangeWKSRequest[]) => {
+      shifts.forEach((shift) => {
+        this.events.push({
+          id: shift.id.toString(),
+          title: 'Turno',
+          start: shift.date,
+          allDay: true
+        });
+      });
+      // Actualizar las opciones del calendario después de obtener los cambios de turno
+      this.updateCalendarOptions();
+    });
+   console.log('Eventos para el calendario:', this.events); // Verifica los eventos antes de asignar
 
-           // Usar 'update()' para actualizar el valor de la señal
-           this.calendarOptions.update((options) => ({
-             ...options,
-             events: calendarEvents // Aquí actualizamos los eventos
-           }));
-         });
-       });
-     }
+    // Llama a detectChanges
+    this.cdr.detectChanges();
+  }
+
+  updateCalendarOptions() {
+    // Usar el API de Signals para actualizar los eventos
+    this.calendarOptions.update((currentOptions) => ({
+      ...currentOptions,
+      events: this.events  // Asigna los eventos cargados
+    }));
+  }
+
+/*
+  calendarOptions() {
+    return {
+      initialView: 'dayGridMonth',
+      events: this.events,  // Aquí asignas los eventos cargados
+      height: '100%', // Ajusta según sea necesario
+      contentHeight: 'auto',
+      expandRows: true
+    };
+  }
+*/
 
 }

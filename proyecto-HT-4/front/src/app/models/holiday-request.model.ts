@@ -1,9 +1,8 @@
 export class HolidayRequest {
   constructor(
     public id: number,
-    public employeeName: string,
-    public startDate: Date,
-    public endDate: Date,
+    public start_time: Date,
+    public end_time: Date,
     public status: string
   ) {}
 }

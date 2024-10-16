@@ -24,7 +24,7 @@ export class ChangeWKSRequestService {
        return this.httpClient.get<ChangeWKSRequest[]>(this.baseUrl+'/all-by-status', { params });
     }
 
-    listChangeWKSRequestByStatusAndUser(status: any, user: any){
+    listChangeWKSRequestByStatusAndUser(status: any, user: any): Observable<any>{
           const params = new HttpParams().set('status', status.toString())
                                          .set('username', sessionStorage.getItem('username')!);
            return this.httpClient.get<ChangeWKSRequest[]>(this.baseUrl+'/all-by-status-and-username', { params });

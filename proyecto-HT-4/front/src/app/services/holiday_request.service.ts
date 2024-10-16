@@ -24,7 +24,7 @@ export class HolidayRequestService {
        return this.httpClient.get<HolidayRequest[]>(this.baseUrl+'/all-by-status', { params });
     }
 
-    listHolidayRequestByStatusAndUser(status: any, user: any){
+    listHolidayRequestByStatusAndUser(status: any, user: any): Observable<any>{
           const params = new HttpParams().set('status', status.toString())
                                          .set('username', sessionStorage.getItem('username')!);
            return this.httpClient.get<HolidayRequest[]>(this.baseUrl+'/all-by-status-and-username', { params });
