@@ -136,7 +136,7 @@ loadEvents() {
       });
 
       // Actualizar las opciones del calendario después de obtener las vacaciones
-      this.updateCalendarOptions();
+      //this.updateCalendarOptions();
     });
 
     // Obtener solicitudes de cambio de turno
