@@ -11,6 +11,7 @@ import { HolidayRequestService } from '../services/holiday_request.service';
 import { DatePipe } from '@angular/common';
 
 
+
 @Component({
   selector: 'app-list-holiday-requests',
   standalone: true,
@@ -38,7 +39,7 @@ export class ListHolidayRequestsComponent {
 
   loadData(){
     status = "PENDING";
-    this.holidayRequestService.listHolidayRequestByStatusAndUser(status, sessionStorage.getItem('username')).subscribe((data) => {
+    this.holidayRequestService.listHolidayRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
       console.log(data)
        data.forEach((holiday) => {
               holiday.start_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
@@ -64,9 +65,21 @@ export class ListHolidayRequestsComponent {
   }
 
   accept(id: any){
+     this.holidayRequestService.acceptHolidayRequest(id).subscribe(
+       (data) =>
+       {
+         console.log(data);
+       });
+     this.loadData();
   }
 
   reject(id: any){
+    this.holidayRequestService.rejectHolidayRequest(id).subscribe(
+      (data) =>
+      {
+        console.log(data);
+      });
+    this.loadData();
   }
 
 }

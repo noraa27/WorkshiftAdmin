@@ -8,3 +8,45 @@
   background-color: #33c1ff; /* Color para eventos personales */
   border-color: #33c1ff;
 }
+
+
+/* Eliminar subrayado y color azul de los enlaces en los días del calendario */
+::ng-deep .fc .fc-daygrid-day-top a {
+  color: #000 !important; /* Cambiar el color de los enlaces a negro */
+  text-decoration: none !important; /* Quitar el subrayado de los enlaces */
+  font-weight: normal !important; /* Peso normal para el texto */
+}
+
+/* Eliminar subrayado y color azul de los enlaces en los encabezados (días de la semana) */
+::ng-deep .fc .fc-col-header-cell a {
+  color: #333 !important; /* Cambiar el color de los enlaces a gris oscuro */
+  text-decoration: none !important; /* Quitar el subrayado de los enlaces */
+  font-weight: normal !important; /* Peso normal para el texto */
+}
+
+/* Estilo neutral para el resto del calendario */
+::ng-deep .fc .fc-daygrid-day {
+  background-color: #fff !important; /* Fondo blanco para las celdas */
+  border-color: #e0e0e0 !important; /* Borde gris claro */
+}
+
+/* Día actual */
+::ng-deep .fc .fc-day-today {
+  background-color: #f0f0f0 !important; /* Fondo gris claro para el día actual */
+  border-color: #ccc !important; /* Borde gris */
+}
+
+/* Quitar el fondo azul de los eventos y hacerlos grises */
+::ng-deep .fc .fc-daygrid-event {
+  background-color: #6c757d !important; /* Fondo gris oscuro para los eventos */
+  color: white !important; /* Texto blanco para eventos */
+  border: none !important; /* Sin bordes */
+  border-radius: 4px !important; /* Bordes redondeados */
+}
+
+/* Asegurarse de que los eventos no tengan estilos por defecto de FullCalendar */
+::ng-deep .fc .fc-event {
+  background-color: #6c757d !important; /* Cambia el color de fondo de los eventos a gris oscuro */
+  color: white !important; /* Texto blanco */
+  border: none !important; /* Sin bordes */
+}

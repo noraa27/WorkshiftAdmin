@@ -8,12 +8,16 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import { INITIAL_EVENTS, createEventId } from './event-utils';
+//import { EventService } from '../services/event.service';
+import { HolidayRequestService } from '../services/holiday_request.service';
+import { ChangeWKSRequestService } from '../services/change_wks_request.service';
+import { HttpClientModule } from '@angular/common/http';  // Importa HttpClientModule
 
 
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [FullCalendarModule],
+  imports: [FullCalendarModule, HttpClientModule],
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.css'
 })
@@ -26,9 +30,14 @@ export class CalendarComponent{
       editable: true, // Permite mover y editar eventos
       selectable: true // Permite seleccionar fechas
   };
-
-  constructor() { }
   */
+
+  constructor(private holidayRequestService: HolidayRequestService, private changeRequestService: ChangeWKSRequestService, private changeDetector: ChangeDetectorRef) {}
+
+    ngOnInit(): void {
+      // Cargar las solicitudes de vacaciones y cambio de turno
+      this.loadEvents();
+    }
 
   calendarVisible = signal(true);
   calendarOptions = signal<CalendarOptions>({
@@ -46,12 +55,12 @@ export class CalendarComponent{
     initialView: 'dayGridMonth',
     initialEvents: INITIAL_EVENTS, // alternatively, use the `events` setting to fetch from a feed
     weekends: true,
-    editable: true,
-    selectable: true,
+    editable: false,
+    selectable: false,
     selectMirror: true,
     dayMaxEvents: true,
     select: this.handleDateSelect.bind(this),
-    eventClick: this.handleEventClick.bind(this),
+    //eventClick: this.handleEventClick.bind(this),
     eventsSet: this.handleEvents.bind(this)
     //you can update a remote database when these fire:
     //eventAdd:
@@ -62,9 +71,6 @@ export class CalendarComponent{
 
 
   currentEvents = signal<EventApi[]>([]);
-
-  constructor(private changeDetector: ChangeDetectorRef) {
-  }
 
   handleCalendarToggle() {
     this.calendarVisible.update((bool) => !bool);
@@ -104,5 +110,44 @@ export class CalendarComponent{
     this.currentEvents.set(events);
     this.changeDetector.detectChanges(); // workaround for pressionChangedAfterItHasBeenCheckedError
   }
+
+     loadEvents(): void {
+       // Inicializamos un array de eventos para el calendario
+       let calendarEvents: any[] = [];
+
+       // Obtener solicitudes de vacaciones y convertirlas en eventos de FullCalendar
+        this.holidayRequestService.listHolidayRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe(holidayRequests => {
+         holidayRequests.forEach(request => {
+           calendarEvents.push({
+             title: `Vacaciones: ${request}`,
+             //start: request.startDate,
+             //end: request.endDate,
+             backgroundColor: '#28a745', // Verde para vacaciones
+             borderColor: '#28a745',
+             allDay: true
+           });
+         });
+
+         // Obtener solicitudes de cambio de turno y convertirlas en eventos
+         this.changeRequestService.listChangeWKSRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe(changeRequests => {
+           changeRequests.forEach(request => {
+             calendarEvents.push({
+               title: `Cambio de turno: ${request}`,
+               //start: request,
+               //end: request,
+               backgroundColor: '#007bff', // Azul para cambios de turno
+               borderColor: '#007bff',
+               allDay: true
+             });
+           });
+
+           // Usar 'update()' para actualizar el valor de la señal
+           this.calendarOptions.update((options) => ({
+             ...options,
+             events: calendarEvents // Aquí actualizamos los eventos
+           }));
+         });
+       });
+     }
 
 }

@@ -30,4 +30,19 @@ export class ChangeWKSRequestService {
            return this.httpClient.get<ChangeWKSRequest[]>(this.baseUrl+'/all-by-status-and-username', { params });
     }
 
+    listChangeWKSRequestByUser(user: any){
+              const params = new HttpParams().set('username', sessionStorage.getItem('username')!);
+               return this.httpClient.get<ChangeWKSRequest[]>(this.baseUrl+'/all-by-username', { params });
+    }
+
+    acceptChangeWKSRequest(id: any): Observable<any>{
+      return this.httpClient.post<any>(this.baseUrl + "/accept", {id}).pipe(map((ChangeWKSRequest:any) => {
+                                                                                   return ChangeWKSRequest;
+                                                                               }));
+    }
+
+   rejectChangeWKSRequest(id:any): Observable<any>{
+     return this.httpClient.post<any>(this.baseUrl + "/reject", {id});
+   }
+
 }

@@ -36,7 +36,7 @@ export class ListWksChangeRequestsComponent {
 
     loadData(){
       status = "PENDING";
-      this.service.listChangeWKSRequestByStatusAndUser(status, sessionStorage.getItem('username')).subscribe((data) => {
+      this.service.listChangeWKSRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
         console.log(data)
         // data.forEach((holiday) => {
         //        holiday.start_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
@@ -58,10 +58,21 @@ export class ListWksChangeRequestsComponent {
     }
 
     accept(id: any){
-
+       this.service.acceptChangeWKSRequest(id).subscribe(
+         (data) =>
+         {
+           console.log(data);
+         });
+       this.loadData();
     }
 
     reject(id: any){
+      this.service.rejectChangeWKSRequest(id).subscribe(
+        (data) =>
+        {
+          console.log(data);
+        });
+      this.loadData();
     }
 
 }

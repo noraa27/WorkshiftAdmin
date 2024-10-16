@@ -335,6 +335,34 @@ class HolidayRequest(db.Model):
         else: holiday_requests = None
         return holiday_requests
 
+    def get_all_holiday_requests_username(username):
+        from app import db_session
+        user = User.get_user_by_username(username)
+        stmt = HolidayRequest.query.with_entities(HolidayRequest.id, HolidayRequest.user_id, HolidayRequest.start_date, HolidayRequest.end_date, HolidayRequest.status
+                                                  ).filter(HolidayRequest.user_id == user.id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            holiday_requests = aux
+        else: holiday_requests = None
+        return holiday_requests
+
+    def get_by_id(id):
+        from app import db_session
+        stmt = HolidayRequest.query.filter(HolidayRequest.id == id).first()  # Fetch the first record or None
+        return stmt  # Returns the actual HolidayRequest object
+
+    def accept(id):
+        from app import db_session
+        hr = HolidayRequest.get_by_id(id)  # Fetch the HolidayRequest object
+        if hr:
+            hr.status = RequestStatus.APPROVED  # Update the status to APPROVED
+            db_session.commit()  # Commit the transaction
+            return True  # Return True if successful
+        return False  # Return False if the request wasn't found
+
+
+
 class ChangeWKSRequest(db.Model):
     __tablename__ = 'changeWKSRequest'
     id = Column(Integer, primary_key=True)
@@ -369,8 +397,17 @@ class ChangeWKSRequest(db.Model):
         return holiday_requests
 
 
-
-
+    def get_all_wks_requests_by_username(username):
+        from app import db_session
+        user = User.get_user_by_username(username)
+        stmt = ChangeWKSRequest.query.with_entities(ChangeWKSRequest.id, ChangeWKSRequest.user_id, ChangeWKSRequest.date,
+                                                    ChangeWKSRequest.wks_id_old, ChangeWKSRequest.wks_id_new, ChangeWKSRequest.status).filter(ChangeWKSRequest.user_id == user.id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            holiday_requests = aux
+        else: holiday_requests = None
+        return holiday_requests
 
 # # Team Schema
 

@@ -1,7 +1,7 @@
 <mat-card>
 
   <mat-card-header>
-    <mat-card-title>Holiday requests List</mat-card-title>
+    <mat-card-title>Change workshift requests List</mat-card-title>
   </mat-card-header>
 
   <div class="mat-elevation-z8"></div><br>
@@ -45,8 +45,8 @@
     <!-- accept button -->
     <ng-container matColumnDef="accept">
       <th mat-header-cell *matHeaderCellDef>  </th>
-      <td mat-cell *matCellDef="let holiday">
-        <button class="action_accept" (click)="accept(holiday.id)">
+      <td mat-cell *matCellDef="let change_wks">
+        <button *ngIf="change_wks.status=='PENDING'" class="action_accept" (click)="accept(change_wks.id)">
           <mat-icon>check_circle</mat-icon>
         </button>
       </td>
@@ -55,8 +55,8 @@
     <!-- reject button -->
     <ng-container matColumnDef="reject">
       <th mat-header-cell *matHeaderCellDef>  </th>
-      <td mat-cell *matCellDef="let holiday">
-        <button class="action_reject" (click)="reject(holiday.id)">
+      <td mat-cell *matCellDef="let change_wks">
+        <button *ngIf="change_wks.status=='PENDING'" class="action_reject" (click)="reject(change_wks.id)">
           <mat-icon>dangerous</mat-icon>
         </button>
       </td>

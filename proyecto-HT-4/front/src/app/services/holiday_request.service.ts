@@ -30,4 +30,19 @@ export class HolidayRequestService {
            return this.httpClient.get<HolidayRequest[]>(this.baseUrl+'/all-by-status-and-username', { params });
     }
 
+   listHolidayRequestByUser(user: any){
+            const params = new HttpParams().set('username', sessionStorage.getItem('username')!);
+             return this.httpClient.get<HolidayRequest[]>(this.baseUrl+'/all-by-username', { params });
+      }
+
+     acceptHolidayRequest(id: any): Observable<any>{
+       return this.httpClient.post<any>(this.baseUrl + "/accept", {id}).pipe(map((HolidayRequest:any) => {
+                                                                                    return HolidayRequest;
+                                                                                }));
+     }
+
+     rejectHolidayRequest(id:any): Observable<any>{
+       return this.httpClient.post<any>(this.baseUrl + "/reject", {id});
+     }
+
 }

@@ -55,7 +55,7 @@ def all_holiday_requests_by_status():
     status = request.args.get('status')
     holiday_requests = HolidayRequest.get_all_holiday_requests_by_status(status)
     holiday_requests_dict = []
-    if holiday_requests != []:
+    if holiday_requests:
         for hr in holiday_requests:
             # x = datetime.strptime(str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],"%Y-%m-%d")
             start_date_string = (str(hr.start_date).split()[0])
@@ -89,7 +89,7 @@ def all_holiday_requests_by_status_and_username():
     username = request.args.get('username')
     holiday_requests = HolidayRequest.get_all_holiday_requests_by_status_and_username(status, username)
     holiday_requests_dict = []
-    if holiday_requests != []:
+    if holiday_requests:
         for hr in holiday_requests:
             # x = datetime.strptime(str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],"%Y-%m-%d")
             start_date_string = (str(hr.start_date).split()[0])
@@ -109,3 +109,93 @@ def all_holiday_requests_by_status_and_username():
             print(hr_dict)
             holiday_requests_dict.append(hr_dict)
     return jsonify(holiday_requests_dict)
+
+
+
+@blp.route('/all-by-username', methods=['POST', 'GET'])
+def all_holiday_requests_by_username():
+    """
+    Returns all the users added to the database
+    :return: all activated users
+    """
+    from database import HolidayRequest
+    username = request.args.get('username')
+    holiday_requests = HolidayRequest.get_all_holiday_requests_username(username)
+    holiday_requests_dict = []
+    if holiday_requests:
+        for hr in holiday_requests:
+            # x = datetime.strptime(str(user.date_of_birth)[:str(user.date_of_birth).find(' 00:00:00')],"%Y-%m-%d")
+            start_date_string = (str(hr.start_date).split()[0])
+            start_date = datetime.strptime(start_date_string, "%Y-%m-%d")
+            start_date = start_date.replace(hour=0, minute=0, second=0, microsecond=0)
+
+            end_date_string = (str(hr.end_date).split()[0])
+            end_date = datetime.strptime(end_date_string, "%Y-%m-%d")
+            end_date = end_date.replace(hour=0, minute=0, second=0, microsecond=0)
+            hr_dict = {
+                'id': hr.id,
+                'user_id': hr.user_id,
+                'start_time': start_date,
+                'end_time': end_date,
+                'status': hr.status.name
+            }
+            print(hr_dict)
+            holiday_requests_dict.append(hr_dict)
+    return jsonify(holiday_requests_dict)
+
+
+@blp.route('/accept', methods=['POST', 'GET'])
+def accept_holiday_request():
+    """
+    Accepts a holiday request and returns the updated status
+    :return: updated holiday request details
+    """
+    from database import HolidayRequest, RequestStatus
+    from app import db_session
+    id = request.json.get('id')  # Get the request ID from the JSON payload
+    hr = db_session.query(HolidayRequest).with_for_update().filter_by(id=id).one_or_none()  # with_for_update() will lock the selected row for update to ensure no other transactions are modifying it simultaneously.
+    print("HR before changes -> hr.id: " + str(hr.id) + ", hr.user_id: " + str(hr.user_id) + ", hr.start_date: " + str(hr.start_date) + ", hr.end_date: " + str(hr.end_date) + ", hr.status: " + str(hr.status))
+    hr_dict = {}
+    if hr:
+        hr.status = RequestStatus.APPROVED  # Call accept to update the status
+        db_session.flush()  # Force flush to push changes
+        db_session.merge(hr)  # Ensure object is attached to the session
+        db_session.commit()  # Commit the transaction
+
+        hr_dict = {
+            'id': id,
+            'status': hr.status.name # Get the updated status
+        }
+        print(hr_dict)
+    else:
+        return jsonify({'error': 'Failed to update the status'}), 400
+    return jsonify(hr_dict)
+
+
+@blp.route('/reject', methods=['POST', 'GET'])
+def reject_holiday_request():
+    """
+    Accepts a holiday request and returns the updated status
+    :return: updated holiday request details
+    """
+    from database import HolidayRequest, RequestStatus
+    from app import db_session
+    id = request.json.get('id')  # Get the request ID from the JSON payload
+    hr = db_session.query(HolidayRequest).with_for_update().filter_by(id=id).one_or_none()  # with_for_update() will lock the selected row for update to ensure no other transactions are modifying it simultaneously.
+    print("HR before changes -> hr.id: " + str(hr.id) + ", hr.user_id: " + str(hr.user_id) + ", hr.start_date: " + str(hr.start_date) + ", hr.end_date: " + str(hr.end_date) + ", hr.status: " + str(hr.status))
+    hr_dict = {}
+    if hr:
+        hr.status = RequestStatus.REJECTED  # Call accept to update the status
+        db_session.flush()  # Force flush to push changes
+        db_session.merge(hr)  # Ensure object is attached to the session
+        db_session.commit()  # Commit the transaction
+
+        hr_dict = {
+            'id': id,
+            'status': hr.status.name # Get the updated status
+        }
+        print(hr_dict)
+    else:
+        return jsonify({'error': 'Failed to update the status'}), 400
+    return jsonify(hr_dict)
+
