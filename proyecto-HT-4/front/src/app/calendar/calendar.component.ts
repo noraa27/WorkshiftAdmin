@@ -129,8 +129,8 @@ loadEvents() {
         this.events.push({
           id: holiday.id.toString(),
           title: 'Vacaciones',
-          start: holiday.start_time,
-          end: holiday.end_time,
+          start: new Date(holiday.start_time).toISOString().split('T')[0],
+          end: new Date(holiday.end_time).toISOString().split('T')[0],
           allDay: true
         });
       });
@@ -145,7 +145,7 @@ loadEvents() {
         this.events.push({
           id: shift.id.toString(),
           title: 'Turno',
-          start: shift.date,
+          start: new Date(shift.date).toISOString().split('T')[0],
           allDay: true
         });
       });
