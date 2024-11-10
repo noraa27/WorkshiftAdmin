@@ -27,10 +27,10 @@ export class ListWorkshiftsComponent implements OnInit{
 
   constructor(private workshiftService: WorkshiftService, private route: Router, private toastr: ToastrService) { }
 
-  ngOnInit(): void {    
+  ngOnInit(): void {
     this.loadData();
   };
-  
+
   loadData(){
     this.workshiftService.listWorkshifts().subscribe((data) => {
       this.workshifts = new MatTableDataSource<Workshift>(data);
@@ -40,7 +40,7 @@ export class ListWorkshiftsComponent implements OnInit{
 
   deleteWorkshift(WorkshiftId: any)
   {
-    this.workshiftService.deleteWorkshift(WorkshiftId)
+    this.workshiftService.deleteWorkshiftById(WorkshiftId)
     .subscribe(data => {
         setTimeout(() => {
           this.workshiftService.listWorkshifts()
@@ -48,7 +48,7 @@ export class ListWorkshiftsComponent implements OnInit{
             this.workshifts = data;
             this.toastr.success('Turno borrado correctamente')
           });
-        },1000);        
+        },1000);
     });
   }
 

@@ -22,7 +22,7 @@
             <th mat-header-cell *matHeaderCellDef> Members </th>
             <td mat-cell *matCellDef="let team">
               <ng-container *ngFor="let member of team.members; let i = index">
-                {{ member }}<br *ngIf="i < team.members.length - 1"> <!-- Adds a line break after each member except the last one -->
+                {{ member.name }} {{ member.last_name }}<br *ngIf="i < team.members.length - 1"> <!-- Adds a line break after each member except the last one -->
               </ng-container>
             </td>
         </ng-container>
@@ -33,20 +33,13 @@
       </ng-container>
 
       <!-- Add workshift Column -->
-      <ng-container matColumnDef="add_wks">
+      <ng-container matColumnDef="team_calendar">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let team">
-          <button mat-raised-button color="primary" [routerLink]="['/list-team-members/', team.id]">Add workshifts</button>
+          <button mat-raised-button color="primary" [routerLink]="['/team-calendar/', team.id]">Team calendar</button>
         </td>
       </ng-container>
 
-      <!-- Add workshift Automatically Column -->
-      <ng-container matColumnDef="add_wks_auto">
-        <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let team">
-          <button mat-raised-button color="primary" [routerLink]="['/add-wks-auto/', team.id]">Calculate workshifts</button>
-        </td>
-      </ng-container>
 
         <ng-container matColumnDef="members_action">
             <th mat-header-cell *matHeaderCellDef></th>

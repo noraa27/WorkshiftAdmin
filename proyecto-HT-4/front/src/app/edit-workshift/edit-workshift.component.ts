@@ -33,9 +33,9 @@ export class EditWorkshiftComponent implements OnInit{
     private activateRoute: ActivatedRoute,
     private toastr: ToastrService
   ){
-    
+
     this.angForm = this.fb.group({
-      
+
       id: [''],
       name: ['', Validators.required],
       startingHour: ['', Validators.required],
@@ -53,7 +53,7 @@ export class EditWorkshiftComponent implements OnInit{
   }
 
   getWorkshift(id: number): void{
-    this.workshiftService.getWorkshiftById(id).subscribe(
+    this.workshiftService.getWorkshift(id).subscribe(
      (res:any) => {
       this.workshift = res;
       this.angForm.patchValue(this.workshift)
@@ -78,7 +78,7 @@ export class EditWorkshiftComponent implements OnInit{
     }
     else{
       this.toastr.warning('Introducir datos')
-    }    
+    }
   }
 
 }

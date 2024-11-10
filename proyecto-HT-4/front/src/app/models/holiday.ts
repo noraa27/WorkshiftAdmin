@@ -14,11 +14,11 @@ export class Holiday{
   /**
   * Starting date
   */
-  @autoserializeAs(() => Date, 'start_date') startDate?: Date;
+  @autoserializeAs(() => Date, 'start_date') start_date?: Date;
 
   /**
   * Starting date
   */
-  @autoserializeAs(() => Date, 'end_date') endDate?: Date;
+  @autoserializeAs(() => Date, 'end_date') end_date?: Date;
 
 }

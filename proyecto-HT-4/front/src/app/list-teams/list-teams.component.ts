@@ -32,7 +32,7 @@ export class ListTeamsComponent implements OnInit{
 
   manager: any;
 
-  displayedColumns: string[] = ['name', 'members', 'manager', 'add_wks', 'add_wks_auto','members_action', 'delete'];
+  displayedColumns: string[] = ['name', 'members', 'manager', 'team_calendar','members_action', 'delete'];
 
   isManager: Boolean = false;
 

@@ -23,7 +23,9 @@ import { AddWksUserComponent } from './add-wks-user/add-wks-user.component';
 import { AddWksMemberComponent } from './add-wks-member/add-wks-member.component';
 import { AddWksPeriodComponent } from './add-wks-period/add-wks-period.component';
 import { AddWksAutoComponent } from './add-wks-auto/add-wks-auto.component';
-import { ListTeamMembersComponent } from './list-team-members/list-team-members.component'
+import { ListTeamMembersComponent } from './list-team-members/list-team-members.component';
+import { TeamCalendarComponent } from './team-calendar/team-calendar.component';
+
 
 export const routes: Routes = [
     { path: '', component: ProfileComponent, canActivate:[AuthGuard] },
@@ -50,6 +52,8 @@ export const routes: Routes = [
     { path: 'add-wks-period/:id', component: AddWksPeriodComponent, canActivate:[AuthGuard]},
     { path: 'add-wks-auto/:id', component: AddWksAutoComponent, canActivate:[AuthGuard]},
     { path: 'list-team-members/:id', component: ListTeamMembersComponent, canActivate:[AuthGuard]},
+    { path: 'team-calendar/:id', component: TeamCalendarComponent, canActivate:[AuthGuard]},
+
 ];
 
 @NgModule({

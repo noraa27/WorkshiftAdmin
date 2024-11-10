@@ -16,7 +16,6 @@ import { Workshift } from '../models/workshift';
 import { Holiday } from '../models/holiday';
 import { UserWorkshift } from './../models/user_workshift';
 import { MatDialog } from '@angular/material/dialog';
-import { ModalSelectionComponent } from '../modal-selection/modal-selection.component';
 import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { UsersService } from '../services/users.service';
 import { provideNativeDateAdapter } from '@angular/material/core';

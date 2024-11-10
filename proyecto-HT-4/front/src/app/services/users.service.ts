@@ -35,6 +35,11 @@ export class UsersService {
     return this.httpClient.get<User>(this.baseUrl+"/"+id);
   }
 
+   async getPromiseUserbyId(id: number): Promise<any> {
+     const user = await this.httpClient.get<any>(this.baseUrl + id).toPromise();
+     return user;
+   }
+
   getUserByUsername(username: any): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'

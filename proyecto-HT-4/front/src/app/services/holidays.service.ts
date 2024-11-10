@@ -23,6 +23,19 @@ export class HolidaysService {
   public listHolidays(){
     return this.httpClient.get<Holiday[]>(this.baseUrl+'/all');
   }
+
+  public getHolidaybyUserId(userId: any){
+    return this.httpClient.get<Holiday[]>(this.baseUrl+'/userID');
+  }
+
+  async getPromiseHolidaybyId(userId: any): Promise<any>{
+    const holiday = await this.httpClient.get<any>(this.baseUrl + userId).toPromise();
+    return holiday;
+  }
+
+  public deleteHolidayById(holidayId: any): Observable<any>{
+    return this.httpClient.delete(this.baseUrl+"/"+holidayId+'/remove');
+  }
 /*
   deleteUser(userId: any)
   {

@@ -20,10 +20,10 @@ export class Workshift{
   /**
    * User last name
    */
-  @autoserializeAs(() => String, 'starting_hour') startingHour?: Time;
+  @autoserializeAs(() => String, 'starting_hour') starting_hour?: Time;
 
   /**
    * User date of birth
    */
-  @autoserializeAs(() => Date, 'ending_hour') endingHour?: Time;
+  @autoserializeAs(() => Date, 'ending_hour') ending_hour?: Time;
 }

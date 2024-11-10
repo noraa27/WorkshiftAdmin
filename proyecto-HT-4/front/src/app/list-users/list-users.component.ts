@@ -23,7 +23,7 @@ export class ListUsersComponent implements OnInit{
 
   users = new MatTableDataSource<User>();
 
-  displayedColumns: string[] = ['username', 'name', 'lastName', 'dni', 'dateOfBirth', 'mail', 'teams', 'role', 'add_wks', 'edit', 'delete'];
+  displayedColumns: string[] = ['username', 'name', 'lastName', 'dni', 'dateOfBirth', 'mail', 'teams', 'role', 'edit', 'delete'];
 
 
   @ViewChild(MatPaginator) paginator: MatPaginator;

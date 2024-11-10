@@ -179,6 +179,70 @@ def add_wks_to_user():
 
     return jsonify(user_wks_association_dict)
 
+@blp.route('/<int:wks_id>/<int: user_id>/<string: date>', methods=['GET'])
+def get_wks_user(wks_id):
+    """
+    Returns the workshift whose id corresponds to the one introduced
+    """
+    from database import Workshift
+    wks = Workshift.get_workshift_by_id(wks_id)
+    if wks != []:
+        wks_dict = {
+            'id': wks.id,
+            'name': wks.name,
+            'starting_hour': str(wks.starting_hour.strftime('%H:%M')),
+            'ending_hour': str(wks.ending_hour.strftime('%H:%M'))
+        }
+    else:
+        wks_dict = {}
+    return jsonify(wks_dict)
+
+
+@blp.route('/delete_wks_to_user', methods=['GET', 'DELETE'])
+def delete_wks_to_user():
+    """
+    Deletes a workshift assigned to a user in the database
+    :param wksID: workshift ID
+    :param userID: user ID
+    :param date: date of the workshift assignment
+    :return: confirmation message
+    """
+    from database import Workshift, User, UserWorkshift
+    from app import db_session
+    from datetime import datetime
+
+    # Get the data to be used
+    data = request.json
+    print("DATOS        ")
+    print(data)
+
+    wks_id = data.get('wksID')
+    user_id = data.get('userID')
+    date = data.get('date')
+
+    # Find the workshift and user
+    wks = Workshift.get_workshift_by_id(wks_id)
+    user = User.get_user_by_id(user_id)
+
+    if user and wks:
+        # Find the specific UserWorkshift entry
+        dt_object = datetime.fromisoformat(date.replace("Z", "+00:00"))
+        mysql_date = dt_object.date().strftime('%Y-%m-%d')
+
+        # Find the UserWorkshift object to delete
+        user_wks_association = db_session.query(UserWorkshift).filter_by(user_id=user_id, wks_id=wks_id, date=mysql_date).first()
+
+        if user_wks_association:
+            # If the association is found, delete it
+            db_session.delete(user_wks_association)
+            db_session.commit()
+            return jsonify({"message": "Workshift removed from user successfully."}), 200
+        else:
+            return jsonify({"message": "No association found to delete."}), 404
+    else:
+        return jsonify({"message": "Workshift or User not found."}), 404
+
+
 
 @blp.route('/add_wks_to_user_on_period', methods=['GET', 'POST', 'PATCH', 'PUT'])
 def add_wks_to_user_on_period():
