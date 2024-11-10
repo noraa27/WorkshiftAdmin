@@ -12,9 +12,9 @@
   "dependencies": {
     "@angular/animations": "^18.2.11",
     "@angular/cdk": "^17.3.10",
-    "@angular/common": "^17.0.0",
+    "@angular/common": "^18.2.11",
     "@angular/compiler": "^18.2.11",
-    "@angular/core": "^17.0.0",
+    "@angular/core": "^18.2.11",
     "@angular/forms": "^18.2.11",
     "@angular/material": "^17.3.10",
     "@angular/platform-browser": "^18.2.11",
@@ -47,7 +47,7 @@
     "undici": "^6.18.2",
     "vite": "^5.2.13",
     "webpack-dev-middleware": "^7.2.1",
-    "zone.js": "~0.14.2"
+    "zone.js": "~0.14.10"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^18.2.11",

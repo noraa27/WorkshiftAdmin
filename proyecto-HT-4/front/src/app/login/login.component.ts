@@ -7,14 +7,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {MatCheckboxModule} from '@angular/material/checkbox';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../services/auth.service';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
   standalone:true,
-  imports: [ReactiveFormsModule, FormsModule, FormsModule, MatFormFieldModule, MatInputModule,
-     MatButtonModule, MatIconModule, HttpClientModule, MatCheckboxModule],
+  imports: [ReactiveFormsModule, FormsModule, FormsModule, MatFormFieldModule, MatInputModule, HttpClientModule,
+     MatButtonModule, MatIconModule, MatCheckboxModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

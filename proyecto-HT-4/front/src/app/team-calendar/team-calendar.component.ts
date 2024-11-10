@@ -20,7 +20,7 @@ import { ModalSelectionComponent } from '../modal-selection/modal-selection.comp
 import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { UsersService } from '../services/users.service';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { TeamsService } from '../services/team.service';
 import { Team } from '../models/team';
 import { Location } from '@angular/common';
@@ -31,6 +31,7 @@ import  { VacationDetailsComponent } from '../vacation-details/vacation-details.
 import { forkJoin } from 'rxjs';
 import { tap, switchMap } from 'rxjs/operators';
 import { FullCalendarComponent } from '@fullcalendar/angular';  // Importar FullCalendarComponent
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-team-calendar',

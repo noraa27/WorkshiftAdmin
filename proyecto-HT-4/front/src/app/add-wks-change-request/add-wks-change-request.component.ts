@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -17,12 +17,13 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSelectChange } from '@angular/material/select'; // Importa MatSelectChange
 import { ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({
   selector: 'app-add-wks-change-request',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, ReactiveFormsModule],
+  imports: [MaterialModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, MatSelectModule, ReactiveFormsModule, HttpClientModule],
   templateUrl: './add-wks-change-request.component.html',
   styleUrl: './add-wks-change-request.component.css',
   providers: [ChangeWKSRequestService, WorkshiftService, provideNativeDateAdapter()]

@@ -22,7 +22,6 @@ import { CalendarComponent } from './calendar/calendar.component';
 import { AddWksUserComponent } from './add-wks-user/add-wks-user.component';
 import { AddWksMemberComponent } from './add-wks-member/add-wks-member.component';
 import { AddWksPeriodComponent } from './add-wks-period/add-wks-period.component';
-import { AddWksAutoComponent } from './add-wks-auto/add-wks-auto.component';
 import { ListTeamMembersComponent } from './list-team-members/list-team-members.component'
 
 export const routes: Routes = [
@@ -48,7 +47,6 @@ export const routes: Routes = [
     { path: 'add-wks-user/:id', component: AddWksUserComponent, canActivate:[AuthGuard]},
     { path: 'add-wks-member/:id', component: AddWksMemberComponent, canActivate:[AuthGuard]},
     { path: 'add-wks-period/:id', component: AddWksPeriodComponent, canActivate:[AuthGuard]},
-    { path: 'add-wks-auto/:id', component: AddWksAutoComponent, canActivate:[AuthGuard]},
     { path: 'list-team-members/:id', component: ListTeamMembersComponent, canActivate:[AuthGuard]},
 ];
 

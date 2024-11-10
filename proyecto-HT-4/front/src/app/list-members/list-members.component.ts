@@ -5,16 +5,17 @@ import { ToastrService } from 'ngx-toastr';
 import { Team } from '../models/team';
 import { TeamsService } from '../services/team.service';
 import { UsersService } from '../services/users.service';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { MatPaginator } from '@angular/material/paginator';
 import { CommonModule } from '@angular/common';
 import { MaterialModule } from '../material.module';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-list-members',
   standalone: true,
-  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, MatPaginator],
+  imports: [ CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, MatPaginator, HttpClientModule],
   providers: [TeamsService, UsersService],
   templateUrl: './list-members.component.html',
   styleUrl: './list-members.component.css'

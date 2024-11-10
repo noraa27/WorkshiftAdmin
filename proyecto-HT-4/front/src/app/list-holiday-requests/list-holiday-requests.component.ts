@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { HolidayRequest } from '../models/holiday_request';
@@ -9,13 +9,13 @@ import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { HolidayRequestService } from '../services/holiday_request.service';
 import { DatePipe } from '@angular/common';
-
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({
   selector: 'app-list-holiday-requests',
   standalone: true,
-  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [ CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, HttpClientModule],
   templateUrl: './list-holiday-requests.component.html',
   template: '<td>EDIT <button (click)="acceptHoliday(holiday.id)">Delete</button></td>',
   styleUrl: './list-holiday-requests.component.css',

@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { HolidaysService } from '../services/holidays.service';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
@@ -8,6 +8,7 @@ import { Location } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { UsersService } from '../services/users.service';
 import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({
@@ -15,7 +16,7 @@ import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '
   templateUrl: './vacation-details.component.html',
   styleUrls: ['./vacation-details.component.css'],
   standalone: true,
-  imports: [HttpClientModule, CommonModule, RouterOutlet],
+  imports: [ CommonModule, RouterOutlet, HttpClientModule],
   providers: [HolidaysService, DatePipe, UsersService]
 })
 export class VacationDetailsComponent implements OnInit {

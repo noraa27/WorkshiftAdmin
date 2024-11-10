@@ -1,4 +1,4 @@
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -6,11 +6,12 @@ import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { WorkshiftService } from '../services/workshift.service';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-add-workshift',
   standalone: true,
-  imports: [HttpClientModule, MaterialModule, NgxMaterialTimepickerModule],
+  imports: [MaterialModule, NgxMaterialTimepickerModule, HttpClientModule],
   templateUrl: './add-workshift.component.html',
   styleUrl: './add-workshift.component.css',
   providers: [WorkshiftService]
@@ -36,7 +37,7 @@ export class AddWorkshiftComponent {
 
   postdata(){
     if(this.angForm.valid){
-      this.workshiftService.addWorkshift(this.angForm.value.name, this.angForm.value.startingHour, 
+      this.workshiftService.addWorkshift(this.angForm.value.name, this.angForm.value.startingHour,
         this.angForm.value.endingHour).
       subscribe( res => {
           this.toastr.success('Turno añadido correctamente')

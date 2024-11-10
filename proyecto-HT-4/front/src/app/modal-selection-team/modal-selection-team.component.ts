@@ -7,9 +7,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TeamsService } from '../services/team.service';
-import { HttpClientModule } from '@angular/common/http';
 import { WorkshiftService } from '../services/workshift.service';
 import { ToastrService } from 'ngx-toastr';
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({

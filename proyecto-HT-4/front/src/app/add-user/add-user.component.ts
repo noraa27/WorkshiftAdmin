@@ -1,4 +1,4 @@
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,15 +7,16 @@ import { MaterialModule } from '../material.module';
 import { CommonModule } from '@angular/common';
 import { AsyncSubject, BehaviorSubject, Observable, Subject } from 'rxjs';
 import { UsersService } from '../services/users.service';
-import { MatDatepickerModule } from '@angular/material/datepicker'; 
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-add-user',
   standalone:true,
-  imports: [MaterialModule, HttpClientModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule],
+  imports: [MaterialModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, HttpClientModule],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css',
   providers: [UsersService, provideNativeDateAdapter()]
@@ -40,35 +41,35 @@ export class AddUserComponent{
       mail: this.fb.control('', Validators.compose([Validators.required, Validators.email])),
       password: this.fb.control('', Validators.required),
       dni: this.fb.control('', Validators.compose([Validators.required, Validators.pattern('^[1-9][0-9]{7}[A-Z]$'), /*this.checkDNI*/])),
-      dateOfBirth: this.fb.control('', Validators.compose([Validators.required, this.dateBeforeToday])),      
+      dateOfBirth: this.fb.control('', Validators.compose([Validators.required, this.dateBeforeToday])),
       phone: this.fb.control('', Validators.compose([Validators.required, Validators.pattern('^(0034|\\+34)?\\s?[1-9][0-9]{2}\\s?[0-9]{3}\\s?[0-9]{3}$')])),
       // ^(0034|\\+34)?\\s?[1-9][0-9]{2}\\s?[0-9]{3}\\s?[0-9]{3}$
     })
-    
+
   }
 
   postdata(){
     if(this.angForm.valid){
-      this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail, 
+      this.userService.addUser(this.angForm.value.name, this.angForm.value.lastName, this.angForm.value.username, this.angForm.value.mail,
         this.angForm.value.password, this.angForm.value.dni, this.angForm.value.dateOfBirth, this.angForm.value.phone).
       subscribe( res => {
-          this.toastr.success('Usuario añadido correctamente');          
+          this.toastr.success('Usuario añadido correctamente');
           this.route.navigate(['list-users']);
       });
     }
     else{
       this.toastr.warning('Introducir datos');
     }
-  } 
+  }
 
   dateBeforeToday(control: FormControl): { [key: string]: any } | null {
     const inputDate = new Date(control.value);
     const today = new Date();
-  
+
     if (inputDate > today) {
       return { 'dateBeforeToday': true };
     }
-  
+
     return null;
   }
 
@@ -92,7 +93,7 @@ export class AddUserComponent{
       // }
     // })
     // this.checkSubject.next(this.userService.checkIfUsernameAvailable(control.value).subscribe(data => {this.checkSubject.next(data)}));
-    // this.checkSubject.complete(); 
+    // this.checkSubject.complete();
     // if(this.checkSubject.observed){
     //   return  { 'checkUsername': true };
     // }
@@ -100,14 +101,14 @@ export class AddUserComponent{
   //   return { 'checkUsername': true };
   // }
     // console.log("fuera " + aux)
-    
+
   //   // this.userService.checkIfUsernameAvailable(control.value).subscribe(data => {
   //   //   this.checkSubject.next(data)
   //   //   this.checkSubject = data;
   //   //   console.log(data)
   //   // });
   //   // console.log("fuera " + this.checkSubject.asObservable)
-    
+
   //   return null;
   // }
 
@@ -148,7 +149,7 @@ export class AddUserComponent{
   //     this.check_dni = data;
   //    });
   //   setTimeout(()=>{
-  //     if (this.check_dni) {      
+  //     if (this.check_dni) {
   //       console.log("available")
   //       return { 'checkDNI': true };
   //     } else {
@@ -165,7 +166,7 @@ export class AddUserComponent{
   //       this.check_dni = data;
   //       console.log(data)
   //       setTimeout(() => {
-  //         if (this.check_dni) {      
+  //         if (this.check_dni) {
   //           console.log("available");
   //           observer.next({ 'checkDNI': true }); // Emitting the result
   //         } else {
@@ -177,6 +178,6 @@ export class AddUserComponent{
   //     });
   //   });
   // }
-  
+
 
 }

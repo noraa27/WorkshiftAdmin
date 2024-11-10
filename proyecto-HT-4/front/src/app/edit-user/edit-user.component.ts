@@ -1,4 +1,4 @@
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
@@ -11,12 +11,13 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule],
+  imports: [MaterialModule, RouterModule, RouterLink, RouterOutlet, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, HttpClientModule],
   templateUrl: './edit-user.component.html',
   styleUrl: './edit-user.component.css',
   providers: [UsersService, provideNativeDateAdapter()]
@@ -38,9 +39,9 @@ export class EditUserComponent implements OnInit{
     private activateRoute: ActivatedRoute,
     private toastr: ToastrService
   ){
-    
+
     this.angForm = this.fb.group({
-      
+
       id: [''],
       name: this.fb.control('', Validators.required),
       lastName: this.fb.control('', Validators.required),
@@ -48,13 +49,13 @@ export class EditUserComponent implements OnInit{
       mail: this.fb.control('', Validators.compose([Validators.required, Validators.email])),
       password: this.fb.control('', Validators.required),
       dni: this.fb.control('', Validators.compose([Validators.required, Validators.pattern('^[1-9][0-9]{7}[A-Z]$')])),
-      dateOfBirth: this.fb.control('', Validators.compose([Validators.required, this.dateBeforeToday])),      
+      dateOfBirth: this.fb.control('', Validators.compose([Validators.required, this.dateBeforeToday])),
       phone: this.fb.control('', Validators.compose([Validators.required, Validators.pattern('^(0034|\\+34)?\\s?[1-9][0-9]{2}\\s?[0-9]{3}\\s?[0-9]{3}$')])),
       // ^(0034|\\+34)?\\s?[1-9][0-9]{2}\\s?[0-9]{3}\\s?[0-9]{3}$
 
     })
 
-    // You can use ActivatedRoute to access route parameters. 
+    // You can use ActivatedRoute to access route parameters.
     // For example, if your route has a parameter named id, you can access it like this:
     this.subscription = this.activateRoute.paramMap
     .subscribe(params => {
@@ -93,17 +94,17 @@ export class EditUserComponent implements OnInit{
     }
     else{
       this.toastr.warning('Introducir datos')
-    }    
+    }
   }
 
   dateBeforeToday(control: FormControl): { [key: string]: any } | null {
     const inputDate = new Date(control.value);
     const today = new Date();
-  
+
     if (inputDate > today) {
       return { 'dateBeforeToday': true };
     }
-  
+
     return null;
   }
 

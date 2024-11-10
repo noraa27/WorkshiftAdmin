@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
@@ -7,11 +7,13 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { MaterialModule } from '../material.module';
 import { UsersService } from '../services/users.service';
+import { HttpClientModule } from '@angular/common/http';
+
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [HttpClientModule, MatCardModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [MatCardModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, HttpClientModule],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css',
   providers: [UsersService]

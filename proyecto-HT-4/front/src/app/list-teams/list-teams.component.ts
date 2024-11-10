@@ -1,6 +1,6 @@
 import { ToastrService } from 'ngx-toastr';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Team } from '../models/team';
@@ -9,11 +9,12 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { UsersService } from '../services/users.service';
 import { TeamsService } from '../services/team.service';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-list-teams',
   standalone: true,
-  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [ CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, HttpClientModule],
   templateUrl: './list-teams.component.html',
   styleUrl: './list-teams.component.css',
   providers: [TeamsService, UsersService]

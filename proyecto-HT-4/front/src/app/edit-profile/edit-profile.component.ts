@@ -1,4 +1,4 @@
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
@@ -11,11 +11,12 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-edit-profile',
  standalone: true,
-   imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule],
+   imports: [MaterialModule, RouterModule, RouterLink, RouterOutlet, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, HttpClientModule],
   templateUrl: './edit-profile.component.html',
   styleUrl: './edit-profile.component.css',
   providers: [UsersService, provideNativeDateAdapter()]

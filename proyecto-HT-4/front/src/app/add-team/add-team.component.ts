@@ -1,18 +1,20 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import { MaterialModule } from '../material.module';
-import { MatPaginator } from '@angular/material/paginator';
-import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms'; // Importar FormBuilder y Validators
+import { HttpClient } from '@angular/common/http'; // Importar HttpClient
+import { RouterModule } from '@angular/router'; // Asegurarse de que RouterModule esté importado
+import { ToastrService } from 'ngx-toastr'; // Importar ToastrService
+import { MaterialModule } from '../material.module'; // Asegurarse de que MaterialModule esté correctamente definido
+import { MatPaginatorModule } from '@angular/material/paginator'; // Asegurarse de que MatPaginatorModule esté importado
+import { CommonModule } from '@angular/common'; // Importar CommonModule
 import { TeamsService } from '../services/team.service';
 import { UsersService } from '../services/users.service';
+import { Router } from '@angular/router'; // Asegúrate de importar Router desde @angular/router
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-add-team',
   standalone: true,
-  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, MatPaginator],
+  imports: [CommonModule, MaterialModule, RouterModule, MatPaginatorModule, HttpClientModule],
   templateUrl: './add-team.component.html',
   styleUrl: './add-team.component.css',
   providers: [TeamsService, UsersService]

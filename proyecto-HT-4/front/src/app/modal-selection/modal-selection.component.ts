@@ -4,14 +4,15 @@ import { UsersService } from '../services/users.service'; // Asegúrate de impor
 import { Router } from '@angular/router';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDialogModule } from '@angular/material/dialog';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-modal-selection',
   standalone: true,
-  imports: [MatDialogModule, HttpClientModule, CommonModule],
+  imports: [MatDialogModule, CommonModule, HttpClientModule],
   providers: [UsersService],
   templateUrl: './modal-selection.component.html',
   styleUrl: './modal-selection.component.css'

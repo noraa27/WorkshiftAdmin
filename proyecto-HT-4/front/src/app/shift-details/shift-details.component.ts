@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { WorkshiftService } from '../services/workshift.service';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { Location } from '@angular/common';
@@ -9,13 +9,14 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { UsersService } from '../services/users.service';
 import { CommonModule } from '@angular/common';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-shift-details',
   styleUrl: './shift-details.component.css',
   templateUrl: './shift-details.component.html',
   standalone: true,
-  imports: [HttpClientModule, CommonModule],
+  imports: [CommonModule, HttpClientModule],
   providers: [WorkshiftService, DatePipe, UsersService, provideNativeDateAdapter()]
 })
 export class ShiftDetailsComponent {

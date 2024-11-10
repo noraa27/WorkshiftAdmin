@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { ChangeWKSRequest } from '../models/change_wks';
@@ -9,11 +9,12 @@ import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { ChangeWKSRequestService } from '../services/change_wks_request.service';
 import { DatePipe } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-list-wks-change-requests',
   standalone: true,
-  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [ CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, HttpClientModule],
   templateUrl: './list-wks-change-requests.component.html',
   styleUrl: './list-wks-change-requests.component.css',
   providers: [ChangeWKSRequestService, DatePipe]

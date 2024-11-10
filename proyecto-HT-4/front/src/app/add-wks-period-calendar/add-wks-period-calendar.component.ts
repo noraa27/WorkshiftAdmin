@@ -23,8 +23,7 @@ import { HttpClientModule } from '@angular/common/http';
               MatFormFieldModule,
               MatSelectModule,
               MatInputModule,
-              MatDatepickerModule,
-              HttpClientModule],  // Aquí importamos CommonModule
+              MatDatepickerModule,HttpClientModule]
     providers: [WorkshiftService, UsersService],
     templateUrl: './add-wks-period-calendar.component.html',
     styleUrls: ['./add-wks-period-calendar.component.css']

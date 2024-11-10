@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
@@ -18,11 +18,12 @@ import { WorkshiftService } from '../services/workshift.service';
 import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table'; // Asegúrate de que Material Table esté importado
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-add-wks-period',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatSelectModule, MatInputModule,  RouterModule, RouterLink, RouterOutlet, MatPaginator],
+  imports: [MaterialModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatSelectModule, MatInputModule,  RouterModule, RouterLink, RouterOutlet, MatPaginator, HttpClientModule],
   templateUrl: './add-wks-period.component.html',
   styleUrl: './add-wks-period.component.css',
   providers: [ChangeWKSRequestService, WorkshiftService, provideNativeDateAdapter(), UsersService]

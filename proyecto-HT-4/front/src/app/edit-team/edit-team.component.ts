@@ -1,4 +1,4 @@
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
@@ -8,12 +8,13 @@ import { TeamsService } from '../services/team.service';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { Team } from '../models/team';
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({
   selector: 'app-edit-team',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, RouterModule, CommonModule, RouterLink, RouterOutlet, MatSelectModule],
+  imports: [MaterialModule, RouterModule, CommonModule, RouterLink, RouterOutlet, MatSelectModule, HttpClientModule],
   templateUrl: './edit-team.component.html',
   styleUrl: './edit-team.component.css',
   providers: [TeamsService]

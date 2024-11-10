@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { FormBuilder, FormControl, FormGroup, Validators, ValidationErrors, AbstractControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -11,11 +10,13 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { provideNativeDateAdapter } from '@angular/material/core';
+import { HttpClientModule } from '@angular/common/http';
+
 
 @Component({
   selector: 'app-add-holiday-request',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule],
+  imports: [MaterialModule, CommonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule, HttpClientModule],
   templateUrl: './add-holiday-request.component.html',
   styleUrl: './add-holiday-request.component.css',
   providers: [HolidayRequestService, provideNativeDateAdapter()]

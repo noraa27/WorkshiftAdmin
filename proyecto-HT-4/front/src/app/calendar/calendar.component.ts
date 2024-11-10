@@ -11,9 +11,10 @@ import { INITIAL_EVENTS, createEventId } from './event-utils';
 //import { EventService } from '../services/event.service';
 import { HolidayRequestService } from '../services/holiday_request.service';
 import { ChangeWKSRequestService } from '../services/change_wks_request.service';
-import { HttpClientModule } from '@angular/common/http';  // Importa HttpClientModule
+import {} from '@angular/common/http';  // Importa HttpClientModule
 import { ChangeWKSRequest } from '../models/change-wks-request.model';
 import { HolidayRequest } from '../models/holiday-request.model';
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({

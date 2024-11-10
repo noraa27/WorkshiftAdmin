@@ -2,17 +2,18 @@ import { Workshift } from '../models/workshift';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { WorkshiftService } from '../services/workshift.service';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-list-workshifts',
   standalone: true,
-  imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
+  imports: [ CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet, HttpClientModule],
   templateUrl: './list-workshifts.component.html',
   styleUrl: './list-workshifts.component.css',
   providers: [WorkshiftService]
@@ -27,10 +28,10 @@ export class ListWorkshiftsComponent implements OnInit{
 
   constructor(private workshiftService: WorkshiftService, private route: Router, private toastr: ToastrService) { }
 
-  ngOnInit(): void {    
+  ngOnInit(): void {
     this.loadData();
   };
-  
+
   loadData(){
     this.workshiftService.listWorkshifts().subscribe((data) => {
       this.workshifts = new MatTableDataSource<Workshift>(data);
@@ -48,7 +49,7 @@ export class ListWorkshiftsComponent implements OnInit{
             this.workshifts = data;
             this.toastr.success('Turno borrado correctamente')
           });
-        },1000);        
+        },1000);
     });
   }
 

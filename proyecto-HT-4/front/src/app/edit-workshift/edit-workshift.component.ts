@@ -1,4 +1,4 @@
-import { HttpClientModule } from '@angular/common/http';
+import {} from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule, RouterLink, RouterOutlet } from '@angular/router';
@@ -6,12 +6,13 @@ import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { WorkshiftService } from '../services/workshift.service';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({
   selector: 'app-edit-workshift',
   standalone: true,
-  imports: [MaterialModule, HttpClientModule, RouterModule, RouterLink, RouterOutlet, NgxMaterialTimepickerModule],
+  imports: [MaterialModule, RouterModule, RouterLink, RouterOutlet, NgxMaterialTimepickerModule, HttpClientModule],
   templateUrl: './edit-workshift.component.html',
   styleUrl: './edit-workshift.component.css',
   providers: [WorkshiftService]
@@ -33,9 +34,9 @@ export class EditWorkshiftComponent implements OnInit{
     private activateRoute: ActivatedRoute,
     private toastr: ToastrService
   ){
-    
+
     this.angForm = this.fb.group({
-      
+
       id: [''],
       name: ['', Validators.required],
       startingHour: ['', Validators.required],
@@ -78,7 +79,7 @@ export class EditWorkshiftComponent implements OnInit{
     }
     else{
       this.toastr.warning('Introducir datos')
-    }    
+    }
   }
 
 }

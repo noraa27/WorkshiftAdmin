@@ -19,7 +19,8 @@ import { MatSelectChange } from '@angular/material/select'; // Importa MatSelect
 import { MatPaginator } from '@angular/material/paginator';
 import { User } from '../models/user';
 import { MatTableDataSource } from '@angular/material/table';
-import { HttpClientModule } from '@angular/common/http'; // Importa HttpClientModule
+import {} from '@angular/common/http'; // Importa HttpClientModule
+import { HttpClientModule } from '@angular/common/http';
 
 
 @Component({
