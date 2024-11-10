@@ -1,0 +1,13 @@
+mat-form-field {
+  width: 100%;
+}
+
+mat-dialog-content {
+  padding: 1em;
+}
+
+mat-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1em;
+}

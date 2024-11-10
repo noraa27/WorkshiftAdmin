@@ -1,0 +1,33 @@
+<h2>Elige el tipo de petición</h2>
+
+<div class="button-group">
+  <!-- Botón de cambio de turno -->
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="selectRequest('shiftChange')"
+    [disabled]="!hasAssignedShift && multipleDays"
+  >
+    Solicitar Cambio de Turno
+  </button>
+
+  <!-- Botón de vacaciones -->
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="selectRequest('vacation')"
+    [disabled]="hasAssignedHoliday"
+  >
+    Solicitar Vacaciones
+  </button>
+</div>
+
+<!-- Mensaje opcional para el usuario -->
+<p *ngIf="!hasAssignedShift" class="warning-text">
+  No hay turno asignado en la fecha seleccionada para realizar un cambio.
+</p>
+
+<!-- Mensaje opcional para el usuario -->
+<p *ngIf="hasAssignedHoliday" class="warning-text">
+  Ya hay vacaciones asignadas en la fecha seleccionada
+</p>

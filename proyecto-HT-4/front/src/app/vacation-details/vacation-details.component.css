@@ -1,0 +1,17 @@
+.back-btn {
+    background-color:  #0056b3; /* Color de fondo azul */
+    color: white; /* Color del texto */
+    border: none; /* Sin borde */
+    border-radius: 5px; /* Bordes redondeados */
+    /*padding: 10px 20px; /* Espaciado interno */
+    transition: background-color 0.3s; /* Transición suave */
+}
+
+.back-btn:hover {
+    background-color: #007bff; /* Color más oscuro al pasar el ratón */
+}
+
+.dialog-content {
+  padding: 10px;    /* Reduce el relleno del contenido */
+  margin: 0 auto;   /* Centra el contenido */
+}

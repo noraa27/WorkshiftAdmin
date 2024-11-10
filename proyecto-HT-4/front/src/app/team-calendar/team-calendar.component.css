@@ -1,0 +1,140 @@
+/* calendar.component.css */
+.event-work {
+  background-color: #ff5733; /* Color para eventos de trabajo */
+  border-color: #ff5733;
+}
+
+.event-personal {
+  background-color: #33c1ff; /* Color para eventos personales */
+  border-color: #33c1ff;
+}
+
+
+/* Eliminar subrayado y color azul de los enlaces en los días del calendario */
+::ng-deep .fc .fc-daygrid-day-top a {
+  color: #000 !important; /* Cambiar el color de los enlaces a negro */
+  text-decoration: none !important; /* Quitar el subrayado de los enlaces */
+  font-weight: normal !important; /* Peso normal para el texto */
+}
+
+/* Eliminar subrayado y color azul de los enlaces en los encabezados (días de la semana) */
+::ng-deep .fc .fc-col-header-cell a {
+  color: #333 !important; /* Cambiar el color de los enlaces a gris oscuro */
+  text-decoration: none !important; /* Quitar el subrayado de los enlaces */
+  font-weight: normal !important; /* Peso normal para el texto */
+}
+
+/* Estilo neutral para el resto del calendario */
+::ng-deep .fc .fc-daygrid-day {
+  background-color: #fff !important; /* Fondo blanco para las celdas */
+  border-color: #e0e0e0 !important; /* Borde gris claro */
+}
+
+/* Día actual */
+::ng-deep .fc .fc-day-today {
+  background-color: #f0f0f0 !important; /* Fondo gris claro para el día actual */
+  border-color: #ccc !important; /* Borde gris */
+}
+
+/* Quitar el fondo azul de los eventos y hacerlos grises */
+::ng-deep .fc .fc-daygrid-event {
+  background-color: #6c757d !important; /* Fondo gris oscuro para los eventos */
+  color: white !important; /* Texto blanco para eventos */
+  border: none !important; /* Sin bordes */
+  border-radius: 4px !important; /* Bordes redondeados */
+}
+
+/* Asegurarse de que los eventos no tengan estilos por defecto de FullCalendar */
+::ng-deep .fc .fc-event {
+  background-color: #6c757d !important; /* Cambia el color de fondo de los eventos a gris oscuro */
+  color: white !important; /* Texto blanco */
+  border: none !important; /* Sin bordes */
+}
+
+/* Estilos para los elementos en la vista de lista */
+.fc-list-item {
+  background-color: #f5f5f5; /* Color de fondo */
+  color: #333; /* Color del texto */
+  border: 1px solid #ddd; /* Bordes */
+  padding: 10px; /* Espaciado interno */
+  border-radius: 4px; /* Bordes redondeados */
+}
+
+/* Estilos cuando se pasa el ratón por encima de los elementos de la lista */
+.fc-list-item:hover {
+  background-color: black; /* Color de fondo al pasar el ratón */
+  color: black; /* Color del texto al pasar el ratón */
+}
+
+/* Asegurarse de que el título del evento sea visible y tenga contraste */
+.fc-list-item .fc-list-item-title {
+  font-weight: bold; /* Negrita para el título */
+  color: #000; /* Color del título */
+}
+
+/* Estilo para la fecha y hora en la lista de eventos */
+.fc-list-item .fc-list-item-time {
+  color: #666; /* Color de la hora del evento */
+}
+
+/* Mantener la opacidad al hacer hover */
+.fc-list-item:hover {
+  opacity: 1; /* Asegura que la opacidad sea 1 al hacer hover */
+}
+
+/* Evitar que los eventos aparezcan en blanco por el hover */
+.fc-list-item:hover .fc-list-item-title {
+  color: #000 !important; /* Forzar el color del título en hover */
+}
+
+.fc-list .fc-event {
+    background-color: #6c757d !important;
+    color: white !important;
+    border: none !important;
+}
+
+.fc-list .fc-event:hover {
+    background-color: #5a6268 !important; /* Darken slightly on hover */
+    color: white !important; /* Maintain text color */
+}
+
+
+/* Contenedor del botón */
+.button-container {
+  position: absolute;          /* Lo posicionamos de forma absoluta dentro del body */
+  bottom: 20px;                /* Lo colocamos en la parte inferior de la pantalla */
+  left: 50%;                   /* Lo colocamos en el centro de la pantalla horizontalmente */
+  transform: translateX(-50%); /* Lo ajustamos para que se centre exactamente */
+  z-index: 1000;               /* Asegura que el botón esté por encima de otros elementos */
+  width: 100%;                 /* El contenedor ocupa todo el ancho */
+  text-align: center;          /* Asegura que el contenido dentro esté centrado */
+}
+
+/* Estilos del botón */
+.back-btn {
+  background-color: #0056b3;  /* Color de fondo azul */
+  color: white;                /* Color del texto */
+  border: none;                /* Sin borde */
+  border-radius: 5px;          /* Bordes redondeados */
+  padding: 10px 20px;          /* Espaciado interno */
+  transition: background-color 0.3s; /* Transición suave */
+}
+
+.back-btn:hover {
+  background-color: #007bff;  /* Color más oscuro al pasar el ratón */
+}
+
+.small-dialog-container {
+  width: 85vw;      /* Aumenta el ancho al 85% del viewport */
+  max-width: 700px; /* Aumenta el ancho máximo */
+  height: 65vh;     /* Ajusta el alto al 65% del viewport */
+  max-height: 500px; /* Ajusta el alto máximo */
+  padding: 10px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+
+.centered-title {
+    text-align: center;
+}

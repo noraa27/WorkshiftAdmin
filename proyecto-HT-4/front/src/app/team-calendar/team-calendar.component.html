@@ -1,0 +1,8 @@
+<h2  *ngIf="team" class="centered-title">{{team.name}} Calendar</h2>
+<div *ngIf="isLoading" class="loading-message">
+  Cargando calendario, por favor espera...
+</div>
+<full-calendar [options]="calendarOptions()"></full-calendar>
+<div class="button-container">
+  <button (click)="back()" class="btn back-btn">Back</button>
+</div>

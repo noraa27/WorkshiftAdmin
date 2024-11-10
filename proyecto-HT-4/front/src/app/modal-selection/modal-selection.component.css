@@ -1,0 +1,14 @@
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.button-group {
+  display: flex;
+  justify-content: space-around;
+}
+
+button {
+  width: 150px;
+  font-size: 16px;
+}

@@ -1,0 +1,15 @@
+<form [formGroup]="angForm">
+  <mat-form-field appearance="fill">
+    <mat-label>Selecciona Turno</mat-label>
+    <mat-select formControlName="workshift" (selectionChange)="onSelect($event)">
+      <mat-option *ngFor="let shift of workshifts$ | async" [value]="shift.id">
+        {{ shift.name }} <!-- Asegúrate de que estos sean los atributos correctos -->
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+</form>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="dialogRef.close()">Cancelar</button>
+  <button mat-button color="primary" (click)="postData()" [disabled]="!angForm.valid">Guardar</button>
+</div>

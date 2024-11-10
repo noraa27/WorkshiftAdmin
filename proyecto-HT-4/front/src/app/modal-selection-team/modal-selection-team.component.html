@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>Seleccionar usuario y tipo de turno</h2>
+
+<div mat-dialog-content>
+  <div *ngIf="data.selectedDates.length > 0">
+      <p *ngFor="let dateRange of data.selectedDates">
+        <!-- Si el start y el end son iguales, solo muestra una fecha -->
+        <span *ngIf="dateRange.start.toDateString() === dateRange.end.toDateString()">
+        Selected: {{ dateRange.start | date: 'shortDate' }}
+        </span>
+        <!-- Si el start y el end son diferentes, muestra el rango -->
+        <span *ngIf="dateRange.start.toDateString() !== dateRange.end.toDateString()">
+        Selected: From {{ dateRange.start | date: 'shortDate' }} to {{ dateRange.end | date: 'shortDate' }}
+        </span>
+      </p>
+  </div>
+
+  <!-- Selector de usuario -->
+  <mat-form-field appearance="fill">
+    <mat-label>Seleccionar usuario</mat-label>
+    <mat-select [(ngModel)]="selectedUser">
+      <mat-option *ngFor="let user of users" [value]="user">
+        {{ user.name }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <!-- Selector de tipo de turno -->
+  <!-- Selector de usuario -->
+  <mat-form-field appearance="fill">
+    <mat-label>Seleccionar turno</mat-label>
+    <mat-select [(ngModel)]="selectedShift">
+      <mat-option *ngFor="let shift of workshifts" [value]="shift">
+        {{ shift.name }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+</div>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onCancel()">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="onConfirm()">Confirmar</button>
+</div>

@@ -1,0 +1,11 @@
+<div class="dialog-content">
+  <h2>Detalles del turno {{wks.__zone_symbol__value.name}}</h2>
+  <p *ngIf="user"><strong>Usuario:</strong> {{ user.name }} {{ user.lastName }}</p>
+  <p><strong>Fecha:</strong> {{ date }}</p>
+  <p><strong>Hora de inicio:</strong> {{ wks.__zone_symbol__value.starting_hour }}</p>
+  <p><strong>Hora de fin:</strong> {{ wks.__zone_symbol__value.ending_hour }}</p>
+
+  <!-- Botón para eliminar el evento -->
+  <button *ngIf="isManager" (click)="deleteWKS()" class="btn btn-danger">Eliminar Evento</button>
+  <button  class="btn back-btn" (click)="backToCalendar()">Close</button>
+</div>
