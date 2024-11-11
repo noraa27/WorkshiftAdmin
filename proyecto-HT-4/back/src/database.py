@@ -295,6 +295,15 @@ class Holiday(db.Model):
         else: holiday = None
         return holiday
 
+    def get_holiday_by_user_id(id):
+        from app import db_session
+        stmt = select(Holiday).where(Holiday.user_id == id)
+        res = db_session.execute(statement=stmt)
+        aux = res.fetchall()
+        if aux != []:
+            holiday = aux[0][0]
+        else: holiday = None
+        return holiday
 
 class RequestStatus(PythonEnum):
     # Possible status for request

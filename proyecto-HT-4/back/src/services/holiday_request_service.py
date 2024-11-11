@@ -11,30 +11,53 @@ blp = Blueprint(
     import_name=__name__,
 )
 
-
 @blp.route('/new', methods=['POST', 'GET'])
 def insert_holiday_request():
+    from database import HolidayRequest
+    from app import  db_session
     """
-    Add a new holiday request to the application
-    :return: inserts a new holiday request
+    Add a new holiday request to the application.
+    :return: Inserts a new holiday request if no conflict exists.
     """
-    from database import HolidayRequest, User, RequestStatus
-    from app import db_session
-    # Create a new user instance
+    # Create a new HolidayRequest instance
     hr = HolidayRequest()
-    # Get the data to be inserted
+
+    # Get the incoming JSON data
     holiday_request_data = request.json
     print(holiday_request_data)
-    # Assign the data
-    hr.user_id = User.get_user_by_username(holiday_request_data.get('username')).id
-    #print(User.get_user_by_username(holiday_request_data.get('username')))
-    print(User.get_user_by_username(holiday_request_data.get('username')).id)
-    hr.start_date = datetime.strptime(holiday_request_data.get('start_date'), "%Y-%m-%dT%H:%M:%S.%fZ")+timedelta(days=1),
-    hr.end_date = datetime.strptime(holiday_request_data.get('end_date'), "%Y-%m-%dT%H:%M:%S.%fZ")+timedelta(days=1),
+
+    # Get the user ID based on the username
+    user = User.get_user_by_username(holiday_request_data.get('username'))
+
+    if not user:
+        return jsonify({'message': 'User not found'}), 404
+
+    hr.user_id = user.id
+
+    # Convert start and end dates to datetime objects
+    start_date = datetime.strptime(holiday_request_data.get('start_date'), "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(days=1)
+    end_date = datetime.strptime(holiday_request_data.get('end_date'), "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(days=1)
+
+    # Check if there are existing holiday requests that overlap with the new dates
+    overlapping_requests = db_session.query(HolidayRequest).filter(
+        HolidayRequest.user_id == user.id,
+        HolidayRequest.status == RequestStatus.PENDING,
+        (HolidayRequest.start_date <= end_date) & (HolidayRequest.end_date >= start_date)
+    ).all()
+
+    if overlapping_requests:
+        return jsonify({'message': 'There is already a pending holiday request during the selected dates'}), 400
+
+    # If no overlap, assign the dates to the new holiday request
+    hr.start_date = start_date
+    hr.end_date = end_date
     hr.status = RequestStatus.PENDING
 
+    # Add the holiday request to the database and commit
     db_session.add(hr)
     db_session.commit()
+
+    # Return the created holiday request as a response
     hr_dict = {
         'id': hr.id,
         'user_id': hr.user_id,
@@ -42,6 +65,7 @@ def insert_holiday_request():
         'end_date': hr.end_date,
         'status': str(hr.status)
     }
+
     return jsonify({'holiday_request': hr_dict})
 
 
@@ -150,25 +174,50 @@ def accept_holiday_request():
     Accepts a holiday request and returns the updated status
     :return: updated holiday request details
     """
-    from database import HolidayRequest, RequestStatus
+    from database import HolidayRequest, RequestStatus, Holiday, UserWorkshift, ChangeWKSRequest
     from app import db_session
     id = request.json.get('id')  # Get the request ID from the JSON payload
-    hr = db_session.query(HolidayRequest).with_for_update().filter_by(id=id).one_or_none()  # with_for_update() will lock the selected row for update to ensure no other transactions are modifying it simultaneously.
+    hr = db_session.query(HolidayRequest).with_for_update().filter_by(id=id).one_or_none()  # Lock the selected row for update
     print("HR before changes -> hr.id: " + str(hr.id) + ", hr.user_id: " + str(hr.user_id) + ", hr.start_date: " + str(hr.start_date) + ", hr.end_date: " + str(hr.end_date) + ", hr.status: " + str(hr.status))
     hr_dict = {}
+
     if hr:
-        hr.status = RequestStatus.APPROVED  # Call accept to update the status
+        # Update the status of the holiday request to APPROVED
+        hr.status = RequestStatus.APPROVED
         db_session.flush()  # Force flush to push changes
         db_session.merge(hr)  # Ensure object is attached to the session
+
+        # Eliminate existing workshifts within the requested holiday dates
+        db_session.query(UserWorkshift).filter(
+            UserWorkshift.user_id == hr.user_id,
+            UserWorkshift.date >= hr.start_date.date(),
+            UserWorkshift.date <= hr.end_date.date()
+        ).delete(synchronize_session='fetch')  # Delete all workshifts for the user within the holiday date range
+
+        # Eliminate existing change workshift requests within the requested holiday dates
+        db_session.query(ChangeWKSRequest).filter(
+            ChangeWKSRequest.user_id == hr.user_id,
+            ChangeWKSRequest.date >= hr.start_date.date(),
+            ChangeWKSRequest.date <= hr.end_date.date()
+        ).delete(synchronize_session='fetch')  # Delete all change workshift requests for the user within the holiday date range
+
+        # Create a new holiday entry
+        new_holiday = Holiday()
+        new_holiday.user_id = hr.user_id
+        new_holiday.start_date = hr.start_date
+        new_holiday.end_date = hr.end_date
+
+        db_session.add(new_holiday)
         db_session.commit()  # Commit the transaction
 
         hr_dict = {
             'id': id,
-            'status': hr.status.name # Get the updated status
+            'status': hr.status.name  # Get the updated status
         }
         print(hr_dict)
     else:
         return jsonify({'error': 'Failed to update the status'}), 400
+
     return jsonify(hr_dict)
 
 

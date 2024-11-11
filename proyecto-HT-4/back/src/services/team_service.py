@@ -169,33 +169,77 @@ def delete_team(team_id):
     return jsonify(team_dict)
 
 
-@blp.route('<int:team_id>/insert_member/<int:user_id>', methods=['GET', 'POST'])
-def insert_member(team_id, user_id):
+@blp.route('/new', methods=['POST', 'GET'])
+def insert_user():
     """
-    Adds a new member to the team
-    :return: created team
+    Inserta un nuevo usuario en la base de datos. Verifica si ya existe un usuario con el mismo nombre de usuario o correo electrónico.
     """
-    from database import Team, User
+    from database import User, AccountStatus, UserRole
     from app import db_session
-    team_dict = {}
-    # Get the team that is goig to be updated
-    team = Team.get_team_by_id(team_id)
-    if team:
-        user = User.get_user_by_id(user_id)
-        if user: 
-            team.members.append(user)      
-        else:
-            print("Error: no existe el usuario")
-        # Save the changes to the database
+    from sqlalchemy.exc import IntegrityError
+    import traceback
+
+    try:
+        # Crear una nueva instancia de usuario
+        user = User()
+        user_data = request.json
+
+        # Verificar si ya existe un usuario con el mismo nombre de usuario o correo electrónico
+        existing_user = db_session.query(User).filter(
+            (User.username == user_data.get('username')) |
+            (User.mail == user_data.get('mail'))
+        ).first()
+
+        if existing_user:
+            return jsonify({
+                'error': 'El nombre de usuario o el correo electrónico ya están registrados. Intenta con otros datos.'
+            }), 409  # 409 Conflict
+
+        # Asignar los datos del nuevo usuario
+        user.name = user_data.get('name')
+        user.last_name = user_data.get('lastName')
+        user.username = user_data.get('username')
+        user.mail = user_data.get('mail')
+        user.password = user_data.get('password')
+        user.dni = user_data.get('dni')
+        user.date_of_birth = datetime.strptime(user_data.get('dateOfBirth'), "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(days=1)
+        user.phone = user_data.get('phone')
+        user.account_status = AccountStatus.ACTIVATED
+        user.role = UserRole.REGULAR_WORKER
+
+        # Agregar el nuevo usuario a la base de datos
+        db_session.add(user)
         db_session.commit()
-        team_dict = {
-            'id': team.id,
-            'name': team.name,
-            'members': Team.members_to_dict(team_id)
+
+        # Crear el diccionario del usuario para confirmar la creación
+        user_dict = {
+            'id': user.id,
+            'dni': user.dni,
+            'name': user.name,
+            'last_name': user.last_name,
+            'username': user.username,
+            'date_of_birth': str(user.date_of_birth),
+            'mail': user.mail,
+            'phone': user.phone,
+            'status': str(user.account_status),
+            'role': str(user.role)
         }
-    else:
-        print("Error: no existe el equipo")
-    return jsonify(team_dict)
+
+        return jsonify({'user': user_dict}), 201  # 201 Created
+
+    except IntegrityError:
+        db_session.rollback()
+        return jsonify({
+            'error': 'Ocurrió un error de integridad al intentar crear el usuario. Revisa los datos ingresados.'
+        }), 500  # 500 Internal Server Error
+
+    except Exception as e:
+        db_session.rollback()
+        traceback.print_exc()
+        return jsonify({
+            'error': f'Error inesperado: {str(e)}'
+        }), 500  # 500 Internal Server Error
+
 
 
 @blp.route('<int:team_id>/delete_member/<int:user_id>', methods=['GET', 'POST'])

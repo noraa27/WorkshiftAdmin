@@ -25,7 +25,7 @@ export class HolidaysService {
   }
 
   public getHolidaybyUserId(userId: any){
-    return this.httpClient.get<Holiday[]>(this.baseUrl+'/userID');
+    return this.httpClient.get<Holiday[]>(this.baseUrl+'/user/'+userId+'/all');
   }
 
   async getPromiseHolidaybyId(userId: any): Promise<any>{

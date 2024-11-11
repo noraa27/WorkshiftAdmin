@@ -24,7 +24,7 @@ export class WorkshiftService {
   }
 
   public listWorkshiftsByUserId(userId: any){
-     return this.httpClient.get<any[]>(this.baseUrl+'/userId/all');
+     return this.httpClient.get<any[]>(this.baseUrl+'user/'+userId +'/all');
    }
 
   deleteWorkshiftById(workshiftId: any)

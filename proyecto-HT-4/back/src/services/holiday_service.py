@@ -77,6 +77,26 @@ def all_holidays():
             holidaysDict.append(holiday_dict)
     return holidaysDict
 
+@blp.route('user/<int:user_id>/all', methods=['GET'])
+def all_holidays_by_user_id(user_id):
+    """
+    Returns all the holidays added to the database
+    :return: all holidays registered in the database
+    """
+    from database import Holiday
+    holidays = Holiday.query.all()
+    holidaysDict = []
+    if holidays != []:
+        for holiday in holidays:
+            holiday_dict = {
+                'id': holiday.id,
+                'user_id': holiday.user_id,
+                'start_date': holiday.start_date,
+                'end_date': holiday.end_date
+            }
+            holidaysDict.append(holiday_dict)
+    return holidaysDict
+
 
 @blp.route('/<int:holiday_id>/update', methods=['GET', 'PATCH', 'PUT'])
 def update_holiday(holiday_id):

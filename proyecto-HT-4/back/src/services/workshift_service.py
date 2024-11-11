@@ -80,6 +80,30 @@ def all_workshifts():
             wksDict.append(wks_dict)
     return wksDict
 
+@blp.route('/user/<int:user_id>/all', methods=['GET'])
+def all_user_workshifts(user_id):
+    """
+    Returns all the workshifts for a specific user from the database
+    :param user_id: ID of the user to get workshifts for
+    :return: all workshifts associated with the user in the database
+    """
+    from database import UserWorkshift  # Asegúrate de importar la clase correcta
+
+    # Filtra los turnos de trabajo por el user_id
+    workshifts = UserWorkshift.query.filter_by(user_id=user_id).all()  # Cambié 'Workshift' por 'UserWorkshift'
+    wksDict = []
+
+    # Si se encuentran turnos, prepara el resultado
+    if workshifts:
+        for wks in workshifts:
+            wks_dict = {
+                'user_id': wks.user_id,
+                'wks_id': wks.wks_id,
+                'date': wks.date.strftime('%Y-%m-%dT%H:%M')
+            }
+            wksDict.append(wks_dict)
+
+    return wksDict
 
 @blp.route('/<int:wks_id>/update', methods=['GET', 'PATCH', 'PUT'])
 def update_wks(wks_id):
@@ -179,7 +203,7 @@ def add_wks_to_user():
 
     return jsonify(user_wks_association_dict)
 
-@blp.route('/<int:wks_id>/<int: user_id>/<string: date>', methods=['GET'])
+@blp.route('/<int:wks_id>/<int:user_id>/<string:date>', methods=['GET'])
 def get_wks_user(wks_id):
     """
     Returns the workshift whose id corresponds to the one introduced

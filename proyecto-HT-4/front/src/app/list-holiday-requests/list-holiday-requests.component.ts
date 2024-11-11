@@ -25,7 +25,7 @@ export class ListHolidayRequestsComponent {
 
   holiday_requests = new MatTableDataSource<HolidayRequest>();
 
-  displayedColumns: string[] = [ 'id', 'user_id', 'start_time', 'end_time', 'status', 'accept', 'reject'];
+  displayedColumns: string[] = [ /*'id', 'user_id',*/ 'start_time', 'end_time', 'status', 'accept', 'reject'];
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
@@ -38,13 +38,19 @@ export class ListHolidayRequestsComponent {
   };
 
   loadData(){
-    status = "PENDING";
     this.holidayRequestService.listHolidayRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
       console.log(data)
        data.forEach((holiday) => {
-              holiday.start_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
-              holiday.end_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
-            });
+               console.log(holiday.start_time);
+               // Convertimos los strings a fechas si es necesario
+                const startDate = new Date(holiday.start_time);
+                const endDate = new Date(holiday.end_time);
+
+                // Formateamos las fechas como día, mes y año
+                holiday.start_time = this.datePipe.transform(startDate, 'dd/MM/yyyy', 'es');
+                holiday.end_time = this.datePipe.transform(endDate, 'dd/MM/yyyy', 'es');
+            }
+        );
        //data.forEach((holiday) => {
        //       holiday.start_time = this.datePipe.transform(holiday.start_time, 'EEEE', 'UTC', 'es');
        //       holiday.end_time = this.datePipe.transform(holiday.end_time, 'EEEE', 'UTC', 'es');

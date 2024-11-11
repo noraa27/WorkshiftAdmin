@@ -1,26 +1,41 @@
-import { Component , signal, ChangeDetectorRef, WritableSignal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
+import { Component , signal, ChangeDetectorRef, WritableSignal, ViewChild, AfterViewInit } from '@angular/core';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions, DateSelectArg, EventClickArg, EventApi, EventInput } from '@fullcalendar/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
-import { INITIAL_EVENTS, createEventId } from './event-utils';
-//import { EventService } from '../services/event.service';
 import { HolidayRequestService } from '../services/holiday_request.service';
+import { HolidaysService } from '../services/holidays.service';
 import { ChangeWKSRequestService } from '../services/change_wks_request.service';
-import { HttpClientModule } from '@angular/common/http';  // Importa HttpClientModule
-import { ChangeWKSRequest } from '../models/change-wks-request.model';
+import { WorkshiftService } from '../services/workshift.service';
+import { ChangeWKSRequest } from '../models/change_wks';
 import { HolidayRequest } from '../models/holiday-request.model';
-
+import { Workshift } from '../models/workshift';
+import { Holiday } from '../models/holiday';
+import { UserWorkshift } from './../models/user_workshift';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
+import { UsersService } from '../services/users.service';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { TeamsService } from '../services/team.service';
+import { Team } from '../models/team';
+import { Location } from '@angular/common';
+import { ModalSelectionTeamComponent } from '../modal-selection-team/modal-selection-team.component';
+import { ToastrService } from 'ngx-toastr';
+import  { ShiftDetailsComponent } from '../shift-details/shift-details.component';
+import  { VacationDetailsComponent } from '../vacation-details/vacation-details.component';
+import { forkJoin } from 'rxjs';
+import { tap, switchMap } from 'rxjs/operators';
+import { FullCalendarComponent } from '@fullcalendar/angular';  // Importar FullCalendarComponent
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [FullCalendarModule, HttpClientModule],
-  providers: [ChangeWKSRequestService, HolidayRequestService],
+  imports: [FullCalendarModule, HttpClientModule, CommonModule],
+  providers: [HolidayRequestService, HolidaysService, ChangeWKSRequestService, WorkshiftService, provideNativeDateAdapter(), UsersService, TeamsService],
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.css'
 })
@@ -35,10 +50,26 @@ export class CalendarComponent{
   };
   */
 
-  constructor(private holidayRequestService: HolidayRequestService, private changeRequestService: ChangeWKSRequestService, private cdr: ChangeDetectorRef) {}
+  constructor(
+               private cdr: ChangeDetectorRef,
+               private workshiftService: WorkshiftService,
+               private holidayService: HolidaysService,
+               private router: Router,
+               private dialog: MatDialog,
+               private activateRoute: ActivatedRoute,
+               private teamService: TeamsService,
+               private location: Location,
+               private userService: UsersService,
+               private toastr: ToastrService,
+               ) {}
 
    //calendarOptions: CalendarOptions;
    events: EventInput[] = [];  // Aquí almacenaremos los eventos del calendario
+
+    isLoading = true;  // Indicador de carga
+
+     workshiftTypes: Workshift[] = [];
+
 
     ngOnInit(): void {
       // Cargar las solicitudes de vacaciones y cambio de turno
@@ -68,16 +99,29 @@ export class CalendarComponent{
     editable: false,
     selectable: false,
     selectMirror: true,
-    dayMaxEvents: true,
-    select: this.handleDateSelect.bind(this),
-    events: [],
+    //dayMaxEvents: true,
+    //select: this.handleDateSelect.bind(this),
+    events: this.events,
     //eventClick: this.handleEventClick.bind(this),
-    eventsSet: this.handleEvents.bind(this)
+    eventsSet: this.handleEvents.bind(this),
+    eventClick: this.handleEventClick.bind(this), // Llama a la función que manejará el clic en el evento
     //you can update a remote database when these fire:
     //eventAdd:
     //eventChange:
     //eventRemove:
+    eventDidMount: (info) => {
+        let color = '#6c757d';  // Default color
 
+        if (info.event.title === 'Vacaciones') {
+          color = '#90EE90';
+        } else {
+          color = '#AFEEEE';
+        }
+
+        // Apply the color to the event element and force it with !important
+        info.el.style.setProperty('background-color', color, 'important');
+        info.el.style.setProperty('color', 'white', 'important');  // Set the text color to white with !important
+    },
   });
 
 
@@ -94,22 +138,6 @@ export class CalendarComponent{
     }));
   }
 
-  handleDateSelect(selectInfo: DateSelectArg) {
-    const title = prompt('Please enter a new title for your event');
-    const calendarApi = selectInfo.view.calendar;
-
-    calendarApi.unselect(); // clear date selection
-
-    if (title) {
-      calendarApi.addEvent({
-        id: createEventId(),
-        title,
-        start: selectInfo.startStr,
-        end: selectInfo.endStr,
-        allDay: selectInfo.allDay
-      });
-    }
-  }
 
   handleEventClick(clickInfo: EventClickArg) {
     if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
@@ -122,41 +150,86 @@ export class CalendarComponent{
     this.cdr.detectChanges(); // workaround for pressionChangedAfterItHasBeenCheckedError
   }
 
-loadEvents() {
-    // Obtener solicitudes de vacaciones
-    this.holidayRequestService.listHolidayRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe((holidays: HolidayRequest[]) => {
-      holidays.forEach((holiday) => {
-        this.events.push({
-          id: holiday.id.toString(),
-          title: 'Vacaciones',
-          start: new Date(holiday.start_time).toISOString().split('T')[0],
-          end: new Date(holiday.end_time).toISOString().split('T')[0],
-          allDay: true
+  loadEvents() {
+    this.isLoading = true;
+    this.events = [];  // Limpiar eventos actuales
+
+    // Obtener el ID del usuario logado
+    const userId = Number(sessionStorage.getItem('user_id'));
+
+    // Cargar las vacaciones del usuario logado
+    const holidaysObservable = this.holidayService.getHolidaybyUserId(userId).pipe(
+      tap((holidays: Holiday[]) => {
+        holidays.forEach((holiday) => {
+          const startDate = new Date(holiday.start_date);
+          const endDate = new Date(holiday.end_date);
+          this.events.push({
+            id: holiday.id.toString(),
+            title: 'Vacaciones',
+            start: startDate.toISOString().split('T')[0],
+            end: endDate.toISOString().split('T')[0],
+            allDay: true,
+          });
         });
-      });
+      })
+    );
 
-      // Actualizar las opciones del calendario después de obtener las vacaciones
-      //this.updateCalendarOptions();
-    });
+    // Cargar los turnos del usuario logado
+    const workshiftsObservable = this.workshiftService.listWorkshiftsByUserId(userId).pipe(
+      switchMap((shifts: UserWorkshift[]) =>
+        this.workshiftService.listWorkshifts().pipe(
+          tap((workshiftTypes) => {
+            this.workshiftTypes = workshiftTypes;
+            shifts.forEach((shift) => {
+              const workshiftType = this.workshiftTypes.find(type => type.id === shift.wks_id);
+              if (workshiftType) {
+                const start_hour = workshiftType.starting_hour;
+                const end_hour = workshiftType.ending_hour;
+                const date = new Date(shift.date).toISOString().split('T')[0];
+                this.events.push({
+                  user_id: shift.user_id.toString(),
+                  id: shift.wks_id.toString(),
+                  title: workshiftType.name,
+                  date: date,
+                  start: new Date(`${date}T${start_hour}:00`).toISOString(),
+                  end: new Date(`${date}T${end_hour}:00`).toISOString(),
+                  allDay: false,
+                });
+              }
+            });
+          })
+        )
+      )
+    );
 
-    // Obtener solicitudes de cambio de turno
-    this.changeRequestService.listChangeWKSRequestByStatusAndUser('APPROVED',sessionStorage.getItem('username')).subscribe((shifts: ChangeWKSRequest[]) => {
-      shifts.forEach((shift) => {
-        this.events.push({
-          id: shift.id.toString(),
-          title: 'Turno',
-          start: new Date(shift.date).toISOString().split('T')[0],
-          allDay: true
+    // Usar forkJoin para ejecutar ambas observables en paralelo y esperar a que ambas se completen
+    forkJoin([holidaysObservable, workshiftsObservable]).subscribe({
+      next: () => {
+        // Este bloque se ejecuta cuando todas las observables se completan
+      },
+      complete: () => {
+        console.log("Eventos antes de asignar a calendarOptions:", this.events);
+
+        // Actualizar los eventos en la configuración del calendario
+        this.calendarOptions.set({
+          ...this.calendarOptions(),  // Usar el valor actual del calendario
+          events: this.events  // Actualizamos los eventos
         });
-      });
-      // Actualizar las opciones del calendario después de obtener los cambios de turno
-      this.updateCalendarOptions();
-    });
-   console.log('Eventos para el calendario:', this.events); // Verifica los eventos antes de asignar
 
-    // Llama a detectChanges
-    this.cdr.detectChanges();
+        this.cdr.detectChanges();  // Forzar la detección de cambios
+
+        console.log('Eventos en calendarOptions:', this.calendarOptions().events);
+
+        // Cambiar el indicador de carga a falso una vez que se ha completado
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar eventos:', err);
+        this.isLoading = false;  // Cambiar el estado de carga en caso de error
+      }
+    });
   }
+
 
   updateCalendarOptions() {
     // Usar el API de Signals para actualizar los eventos
@@ -177,5 +250,9 @@ loadEvents() {
     };
   }
 */
+
+  back(){
+      this.location.back();
+  }
 
 }

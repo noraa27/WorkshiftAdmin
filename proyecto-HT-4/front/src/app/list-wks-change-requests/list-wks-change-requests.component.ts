@@ -24,7 +24,7 @@ export class ListWksChangeRequestsComponent {
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  displayedColumns: string[] = [ 'id', 'user_id', 'date', 'wks_old', 'wks_new', 'status', 'accept', 'reject'];
+  displayedColumns: string[] = [ /*'id', 'user_id', */'date', 'wks_old', 'wks_new', 'status', 'accept', 'reject'];
 
   constructor(private service: ChangeWKSRequestService, private route: Router, private toastr: ToastrService, private datePipe: DatePipe) {
         this.change_wks_requests.filter = '';
@@ -35,13 +35,16 @@ export class ListWksChangeRequestsComponent {
     };
 
     loadData(){
-      status = "PENDING";
       this.service.listChangeWKSRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
-        console.log(data)
-        // data.forEach((holiday) => {
-        //        holiday.start_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
-        //        holiday.end_date = this.datePipe.transform(holiday.start_date, 'EEEE', 'UTC', 'es');
-        //      });
+       data.forEach((wks) => {
+                      console.log(wks.date);
+                      // Convertimos los strings a fechas si es necesario
+                       const date = new Date(wks.date);
+
+                       // Formateamos las fechas como día, mes y año
+                       wks.date = this.datePipe.transform(date, 'dd/MM/yyyy', 'es');
+                   }
+               );
         this.change_wks_requests = new MatTableDataSource<ChangeWKSRequest>(data);
         this.change_wks_requests.paginator = this.paginator;
       });
