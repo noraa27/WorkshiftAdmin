@@ -13,7 +13,7 @@ blp = Blueprint(
 
 @blp.route('/new', methods=['POST', 'GET'])
 def insert_holiday_request():
-    from database import HolidayRequest
+    from database import HolidayRequest, User, RequestStatus
     from app import  db_session
     """
     Add a new holiday request to the application.

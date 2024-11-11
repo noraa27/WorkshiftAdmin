@@ -56,6 +56,7 @@ export class LoginComponent{
             this.userdata = res;
             if(this.userdata.password === this.loginForm.value.password){
               if(this.userdata.status === 'AccountStatus.ACTIVATED'){
+                sessionStorage.setItem('user_id', this.userdata.id)
                 sessionStorage.setItem('username', this.userdata.username)
                 sessionStorage.setItem('name', this.userdata.name)
                 sessionStorage.setItem('lastName', this.userdata.last_name)

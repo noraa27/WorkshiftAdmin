@@ -2,7 +2,7 @@
   <h2>Detalles de vacaciones</h2>
   <p *ngIf="user"><strong>Usuario:</strong> {{ user.name }} {{ user.lastName }}</p>
   <p><strong>Fecha de inicio:</strong> {{ startDate  }}</p>
-  <p><strong>Fecha de fin:</strong> {{ endDate  }}</p>
+  <p><strong>Fecha de fin:</strong> {{ endDate }}</p>
 
   <!-- Botón para eliminar el evento -->
   <button *ngIf="isManager" (click)="deleteVacation()" class="btn btn-danger">Eliminar Evento</button>

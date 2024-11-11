@@ -41,6 +41,9 @@ export class ListWksChangeRequestsComponent {
                       // Convertimos los strings a fechas si es necesario
                        const date = new Date(wks.date);
 
+                       // Restamos un día a la fecha
+                       date.setDate(date.getDate() - 1);
+
                        // Formateamos las fechas como día, mes y año
                        wks.date = this.datePipe.transform(date, 'dd/MM/yyyy', 'es');
                    }

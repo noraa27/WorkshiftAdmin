@@ -40,8 +40,8 @@ def insert_change_wks_request():
     # Check if there is already a user workshift on the requested date
     existing_shift = db_session.query(UserWorkshift).filter(
         UserWorkshift.user_id == user.id,
-        UserWorkshift.date == change_request_date.date(),  # Ensuring we're checking the exact date (not time)
-        UserWorkshift.wks_id ==  change_request_data.get('wks_old')
+        UserWorkshift.date == change_request_date.date() + timedelta(days=1),  # Ensuring we're checking the exact date (not time)
+        UserWorkshift.wks_id == change_request_data.get('wks_old')
     ).first()
 
     if existing_shift:

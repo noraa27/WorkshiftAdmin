@@ -139,11 +139,71 @@ export class CalendarComponent{
   }
 
 
-  handleEventClick(clickInfo: EventClickArg) {
-    if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
-      clickInfo.event.remove();
-    }
-  }
+   handleEventClick(info: any) {
+        const event = info.event;
+
+        // Verifica el título para identificar el tipo de evento
+        switch (event.title) {
+          case 'Vacaciones':
+             const startDate = new Date(event.start);
+             let endDate = new Date(event.end);
+             let today = new Date();
+             endDate.setDate(endDate.getDate() - 1); // Restar un día
+             const optionsDate: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+             const formattedStartDate = startDate.toLocaleDateString('es-ES', optionsDate); // Format as "Mon, 28 Oct 2024"
+             const formattedEndDate = endDate.toLocaleDateString('es-ES', optionsDate); // Format as "Mon, 28 Oct 2024"
+             console.log("formattred ", formattedStartDate, formattedEndDate);
+             this.isLoading = true;
+             const dialogRefHoliday = this.dialog.open(VacationDetailsComponent, {
+                     data: { event: event, startDate: formattedStartDate, endDate: formattedEndDate },
+                     panelClass: 'small-dialog-container'  // Aplica la clase con las dimensiones reducidas
+             });
+            dialogRefHoliday.afterClosed().subscribe(result => {
+               if (result && result.success===true) {
+                  console.log("reloading events...")
+                  //this.loadEvents(); // Recargar los eventos solo si la respuesta es exitosa
+                  window.location.reload()
+
+                }
+                //this.isLoading = false;
+                this.cdr.detectChanges();  // Forzar la detección de cambios si es necesario
+                //console.log(this.events);
+            });
+            break;
+
+          default:
+            const eventDate = info.event;
+            console.log("event.date ",event, " ", event.start);
+            const date = new Date(event.start);
+            const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+            const formattedDate = date.toLocaleDateString('es-ES', options); // Format as "Mon, 28 Oct 2024"
+            const dialogRefShift = this.dialog.open(ShiftDetailsComponent, {
+                    data: { event: event, date: formattedDate },
+                    panelClass: 'small-dialog-container'  // Aplica la clase con las dimensiones reducidas
+            });
+            dialogRefShift.afterClosed().subscribe(result => {
+              if (result && result.success===true) {
+                console.log("reloading events...")
+                //this.loadEvents(); // Recargar los eventos solo si la respuesta es exitosa
+                window.location.reload();
+              }
+              //this.isLoading = false;
+              this.cdr.detectChanges();  // Forzar la detección de cambios si es necesario
+              //console.log(this.events);
+            });
+            break;
+            /*
+            // Redirige o maneja el evento como un turno
+            const eventDate = info.event;
+            console.log("event.date ",event, " ", event.start);
+            const date = new Date(event.start);
+            const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+            const formattedDate = date.toLocaleDateString('es-ES', options); // Format as "Mon, 28 Oct 2024"
+            this.router.navigate(['/shift-details', event.id, formattedDate]);
+            break;
+            */
+        }
+      }
 
   handleEvents(events: EventApi[]) {
     this.currentEvents.set(events);
@@ -154,8 +214,10 @@ export class CalendarComponent{
     this.isLoading = true;
     this.events = [];  // Limpiar eventos actuales
 
+
     // Obtener el ID del usuario logado
-    const userId = Number(sessionStorage.getItem('user_id'));
+    let userId = Number(sessionStorage.getItem('user_id'));
+    console.log("USER ID:", userId);
 
     // Cargar las vacaciones del usuario logado
     const holidaysObservable = this.holidayService.getHolidaybyUserId(userId).pipe(

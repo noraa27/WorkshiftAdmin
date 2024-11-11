@@ -29,7 +29,7 @@ export class HolidaysService {
   }
 
   async getPromiseHolidaybyId(userId: any): Promise<any>{
-    const holiday = await this.httpClient.get<any>(this.baseUrl + userId).toPromise();
+    const holiday = await this.httpClient.get<any>(this.baseUrl +'/'+ userId).toPromise();
     return holiday;
   }
 

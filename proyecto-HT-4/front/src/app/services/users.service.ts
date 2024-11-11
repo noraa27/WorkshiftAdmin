@@ -36,7 +36,7 @@ export class UsersService {
   }
 
    async getPromiseUserbyId(id: number): Promise<any> {
-     const user = await this.httpClient.get<any>(this.baseUrl + id).toPromise();
+     const user = await this.httpClient.get<any>(this.baseUrl +'/'+ id).toPromise();
      return user;
    }
 
