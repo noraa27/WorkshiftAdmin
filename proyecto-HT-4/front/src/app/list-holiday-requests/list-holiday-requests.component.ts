@@ -9,7 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { HolidayRequestService } from '../services/holiday_request.service';
 import { DatePipe } from '@angular/common';
-
+import { UsersService } from '../services/users.service';
 
 
 @Component({
@@ -19,22 +19,25 @@ import { DatePipe } from '@angular/common';
   templateUrl: './list-holiday-requests.component.html',
   template: '<td>EDIT <button (click)="acceptHoliday(holiday.id)">Delete</button></td>',
   styleUrl: './list-holiday-requests.component.css',
-  providers: [HolidayRequestService, DatePipe]
+  providers: [HolidayRequestService, DatePipe, UsersService]
 })
 export class ListHolidayRequestsComponent {
 
   holiday_requests = new MatTableDataSource<HolidayRequest>();
 
+  isManager: Boolean = false;
+
   displayedColumns: string[] = [ /*'id', 'user_id',*/ 'start_time', 'end_time', 'status', 'accept', 'reject'];
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  constructor(private holidayRequestService: HolidayRequestService, private route: Router, private toastr: ToastrService, private datePipe: DatePipe) {
+  constructor(private holidayRequestService: HolidayRequestService, private route: Router, private toastr: ToastrService, private datePipe: DatePipe, private UsersService: UsersService) {
       this.holiday_requests.filter = '';
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.loadData();
+    await this.checkIfManager();
   };
 
   loadData(){
@@ -86,6 +89,15 @@ export class ListHolidayRequestsComponent {
         console.log(data);
       });
     this.loadData();
+  }
+
+  async checkIfManager() {
+        try {
+            const data = await this.UsersService.checkIfManager(sessionStorage['username']).toPromise();
+            this.isManager = data.is_manager;
+        } catch (error) {
+            console.error("Error checking if manager:", error);
+        }
   }
 
 }

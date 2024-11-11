@@ -230,7 +230,8 @@ export class TeamCalendarComponent implements AfterViewInit{
         dialogRef.afterClosed().subscribe(result => {
             console.log('El modal se cerró con resultado:', result);
             // Limpiar `selectedDates` después de cerrar el modal
-            this.loadEvents();
+            window.location.reload()
+            //this.loadEvents();
             this.selectedDates = [];
         });
     }
@@ -318,7 +319,7 @@ export class TeamCalendarComponent implements AfterViewInit{
      });
    }
 */
-
+/*
    loadEvents() {
      this.isLoading = true;
      this.events = [];  // Limpiar eventos actuales
@@ -380,6 +381,120 @@ export class TeamCalendarComponent implements AfterViewInit{
                          allDay: false,
                          teamID: this.teamID,
                        });
+                     }
+                   });
+                 })
+               )
+             )
+           )
+         );
+       });
+
+       // Esperar a que todas las observables de vacaciones y turnos se completen
+       forkJoin([...holidaysObservables, ...workshiftsObservables]).subscribe({
+         next: () => {
+           // Este bloque se ejecuta cuando todas las observables se completan
+         },
+         complete: () => {
+           //console.log("Eventos después de la carga:", this.events);
+           console.log("Eventos antes de asignar a calendarOptions:", this.events);
+
+           // Usar set() para actualizar los eventos en la configuración del calendario
+           this.calendarOptions.set({
+             ...this.calendarOptions(),  // Usar el valor actual del calendario
+             events: this.events  // Actualizamos los eventos
+           });
+
+           this.cdr.detectChanges();  // Forzar la detección de cambios
+
+           //console.log('Todos los eventos han sido cargados:', this.events);
+           console.log('Eventos en calendarOptions:', this.calendarOptions().events);
+
+           // Cambiar el indicador de carga a falso una vez que se ha completado
+           this.isLoading = false;
+         },
+         error: (err) => {
+           console.error('Error al cargar eventos:', err);
+           this.isLoading = false;  // Cambiar el estado de carga en caso de error
+         }
+       });
+     });
+   }
+*/
+
+   loadEvents() {
+     this.isLoading = true;
+     this.events = [];  // Limpiar eventos actuales
+
+     let userId = Number(sessionStorage.getItem('user_id'));
+
+     // Obtener información del equipo (suponiendo que ya tienes `teamID` disponible)
+     this.teamService.getTeamById(this.teamID).subscribe((data) => {
+       this.team = data;
+     });
+
+     // Obtener miembros del equipo
+     this.teamService.getMembers(this.teamID).subscribe((members: any) => {
+       const holidaysObservables = [];
+       const workshiftsObservables = [];
+
+       // Para cada miembro, agregar las solicitudes de vacaciones y los turnos
+       members.forEach((member) => {
+         // Agregar solicitudes de vacaciones de cada miembro
+         holidaysObservables.push(
+           this.holidayService.getHolidaybyUserId(Number(member.id)).pipe(
+             tap((holidays: Holiday[]) => {
+               holidays.forEach((holiday) => {
+                 const startDate = new Date(holiday.start_date);
+                 const endDate = new Date(holiday.end_date);
+
+                 // Verificar si el evento ya existe antes de agregarlo
+                 if (!this.events.some(event => event.start === startDate.toISOString().split('T')[0] &&
+                                                 event.end === endDate.toISOString().split('T')[0] &&
+                                                 event.id === holiday.id.toString())) {
+                   this.events.push({
+                     id: holiday.id.toString(),
+                     title: 'Vacaciones',
+                     start: startDate.toISOString().split('T')[0],
+                     end: endDate.toISOString().split('T')[0],
+                     allDay: true,
+                     teamID: this.teamID,
+                   });
+                 }
+               });
+             })
+           )
+         );
+
+         // Agregar turnos de cada miembro
+         workshiftsObservables.push(
+           this.workshiftService.listWorkshiftsByUserId(Number(member.id)).pipe(
+             switchMap((shifts: UserWorkshift[]) =>
+               this.workshiftService.listWorkshifts().pipe(
+                 tap((workshiftTypes) => {
+                   this.workshiftTypes = workshiftTypes;
+                   shifts.forEach((shift) => {
+                     const workshiftType = this.workshiftTypes.find(type => type.id === shift.wks_id);
+                     if (workshiftType) {
+                       const start_hour = workshiftType.starting_hour;
+                       const end_hour = workshiftType.ending_hour;
+                       const date = new Date(shift.date).toISOString().split('T')[0];
+
+                       // Verificar si el evento ya existe antes de agregarlo
+                       if (!this.events.some(event => event.start === new Date(`${date}T${start_hour}:00`).toISOString() &&
+                                                       event.end === new Date(`${date}T${end_hour}:00`).toISOString() &&
+                                                       event.id === shift.wks_id.toString())) {
+                         this.events.push({
+                           user_id: shift.user_id.toString(),
+                           id: shift.wks_id.toString(),
+                           title: workshiftType.name,
+                           date: date,
+                           start: new Date(`${date}T${start_hour}:00`).toISOString(),
+                           end: new Date(`${date}T${end_hour}:00`).toISOString(),
+                           allDay: false,
+                           teamID: this.teamID,
+                         });
+                       }
                      }
                    });
                  })

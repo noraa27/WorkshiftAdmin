@@ -214,7 +214,6 @@ export class CalendarComponent{
     this.isLoading = true;
     this.events = [];  // Limpiar eventos actuales
 
-
     // Obtener el ID del usuario logado
     let userId = Number(sessionStorage.getItem('user_id'));
     console.log("USER ID:", userId);
@@ -225,13 +224,19 @@ export class CalendarComponent{
         holidays.forEach((holiday) => {
           const startDate = new Date(holiday.start_date);
           const endDate = new Date(holiday.end_date);
-          this.events.push({
-            id: holiday.id.toString(),
-            title: 'Vacaciones',
-            start: startDate.toISOString().split('T')[0],
-            end: endDate.toISOString().split('T')[0],
-            allDay: true,
-          });
+
+          // Verificar si el evento ya existe antes de agregarlo
+          if (!this.events.some(event => event.start === startDate.toISOString().split('T')[0] &&
+                                          event.end === endDate.toISOString().split('T')[0] &&
+                                          event.id === holiday.id.toString())) {
+            this.events.push({
+              id: holiday.id.toString(),
+              title: 'Vacaciones',
+              start: startDate.toISOString().split('T')[0],
+              end: endDate.toISOString().split('T')[0],
+              allDay: true,
+            });
+          }
         });
       })
     );
@@ -248,15 +253,21 @@ export class CalendarComponent{
                 const start_hour = workshiftType.starting_hour;
                 const end_hour = workshiftType.ending_hour;
                 const date = new Date(shift.date).toISOString().split('T')[0];
-                this.events.push({
-                  user_id: shift.user_id.toString(),
-                  id: shift.wks_id.toString(),
-                  title: workshiftType.name,
-                  date: date,
-                  start: new Date(`${date}T${start_hour}:00`).toISOString(),
-                  end: new Date(`${date}T${end_hour}:00`).toISOString(),
-                  allDay: false,
-                });
+
+                // Verificar si el evento ya existe antes de agregarlo
+                if (!this.events.some(event => event.start === new Date(`${date}T${start_hour}:00`).toISOString() &&
+                                                event.end === new Date(`${date}T${end_hour}:00`).toISOString() &&
+                                                event.id === shift.wks_id.toString())) {
+                  this.events.push({
+                    user_id: shift.user_id.toString(),
+                    id: shift.wks_id.toString(),
+                    title: workshiftType.name,
+                    date: date,
+                    start: new Date(`${date}T${start_hour}:00`).toISOString(),
+                    end: new Date(`${date}T${end_hour}:00`).toISOString(),
+                    allDay: false,
+                  });
+                }
               }
             });
           })
@@ -291,6 +302,7 @@ export class CalendarComponent{
       }
     });
   }
+
 
 
   updateCalendarOptions() {

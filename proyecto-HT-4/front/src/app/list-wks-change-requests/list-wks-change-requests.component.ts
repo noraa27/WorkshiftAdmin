@@ -9,6 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { ChangeWKSRequestService } from '../services/change_wks_request.service';
 import { DatePipe } from '@angular/common';
+import { UsersService } from '../services/users.service';
 
 @Component({
   selector: 'app-list-wks-change-requests',
@@ -16,7 +17,7 @@ import { DatePipe } from '@angular/common';
   imports: [HttpClientModule, CommonModule, MaterialModule, RouterModule, RouterLink, RouterOutlet],
   templateUrl: './list-wks-change-requests.component.html',
   styleUrl: './list-wks-change-requests.component.css',
-  providers: [ChangeWKSRequestService, DatePipe]
+  providers: [ChangeWKSRequestService, DatePipe, UsersService]
 })
 export class ListWksChangeRequestsComponent {
 
@@ -24,15 +25,18 @@ export class ListWksChangeRequestsComponent {
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
+  isManager: Boolean = false;
+
   displayedColumns: string[] = [ /*'id', 'user_id', */'date', 'wks_old', 'wks_new', 'status', 'accept', 'reject'];
 
-  constructor(private service: ChangeWKSRequestService, private route: Router, private toastr: ToastrService, private datePipe: DatePipe) {
+  constructor(private service: ChangeWKSRequestService, private route: Router, private toastr: ToastrService, private datePipe: DatePipe, private UsersService: UsersService) {
         this.change_wks_requests.filter = '';
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
       this.loadData();
-    };
+      await this.checkIfManager();
+  };
 
     loadData(){
       this.service.listChangeWKSRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
@@ -80,5 +84,15 @@ export class ListWksChangeRequestsComponent {
         });
       this.loadData();
     }
+
+     async checkIfManager() {
+          try {
+              const data = await this.UsersService.checkIfManager(sessionStorage['username']).toPromise();
+              this.isManager = data.is_manager;
+          } catch (error) {
+              console.error("Error checking if manager:", error);
+          }
+      }
+
 
 }

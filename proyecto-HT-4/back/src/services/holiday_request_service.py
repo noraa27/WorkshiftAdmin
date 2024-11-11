@@ -207,6 +207,8 @@ def accept_holiday_request():
         new_holiday.start_date = hr.start_date
         new_holiday.end_date = hr.end_date
 
+        new_holiday.end_date = hr.end_date + timedelta(days=1)
+
         db_session.add(new_holiday)
         db_session.commit()  # Commit the transaction
 

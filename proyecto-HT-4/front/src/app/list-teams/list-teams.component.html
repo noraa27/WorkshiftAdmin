@@ -22,7 +22,7 @@
             <th mat-header-cell *matHeaderCellDef> Members </th>
             <td mat-cell *matCellDef="let team">
               <ng-container *ngFor="let member of team.members; let i = index">
-                {{ member.name }} {{ member.last_name }}<br *ngIf="i < team.members.length - 1"> <!-- Adds a line break after each member except the last one -->
+                {{ member }}<br *ngIf="i < team.members.length - 1"> <!-- Adds a line break after each member except the last one -->
               </ng-container>
             </td>
         </ng-container>
@@ -44,14 +44,14 @@
         <ng-container matColumnDef="members_action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let team">
-                <button mat-raised-button color="primary" [routerLink]="['/list-members/', team.id]">Edit</button><br>
+                <button *ngIf="isManager" mat-raised-button color="primary" [routerLink]="['/list-members/', team.id]">Edit</button><br>
             </td>
         </ng-container>
         <!-- Delete Column -->
         <ng-container matColumnDef="delete">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let team">
-                <button mat-raised-button color="primary" (click)="deleteTeam(team.id)">Delete</button>
+                <button  *ngIf="isManager"  mat-raised-button color="primary" (click)="deleteTeam(team.id)">Delete</button>
             </td>
         </ng-container>
 
