@@ -258,10 +258,12 @@ def delete_wks_to_user():
         mysql_date = dt_object.date().strftime('%Y-%m-%d')  # Format as 'YYYY-MM-DD'
 
         # Find the UserWorkshift object to delete
-        user_wks_association = db_session.query(UserWorkshift).filter_by(user_id=user_id, wks_id=wks_id, date=mysql_date).first()
-
+        user_wks_association = UserWorkshift.query.filter_by(user_id=user_id, wks_id=wks_id, date=date).first()
+        print(user_wks_association)
         if user_wks_association:
             # If the association is found, delete it
+            # Si el objeto no está asociado con la sesión actual, se usa merge
+            user_wks_association = db_session.merge(user_wks_association)
             db_session.delete(user_wks_association)
             db_session.commit()
             return jsonify({"message": "Workshift removed from user successfully."}), 200

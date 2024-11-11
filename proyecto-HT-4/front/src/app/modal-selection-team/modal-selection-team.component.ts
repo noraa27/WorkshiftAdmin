@@ -130,7 +130,9 @@ export class ModalSelectionTeamComponent {
          });
        } else {  // Solo añadimos un turno para un solo día
          console.log("Recibo un solo día");
-         let singleDate = this.data.selectedDates[0].start; // Aquí debería ser el 'start' si solo hay un día
+         let singleDate = new Date(this.data.selectedDates[0].start);  // Crear el objeto Date a partir del string de la fecha
+         // Sumar un día
+         singleDate.setDate(singleDate.getDate() + 1);  // Esto le suma un día a la fecha
          this.workshiftService.addWorkshiftToUser(this.selectedShift.id, this.selectedUser.id, singleDate).subscribe(
            (response) => {
              setTimeout(() => {
