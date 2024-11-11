@@ -210,6 +210,7 @@ export class CalendarComponent{
     this.cdr.detectChanges(); // workaround for pressionChangedAfterItHasBeenCheckedError
   }
 
+
   loadEvents() {
     this.isLoading = true;
     this.events = [];  // Limpiar eventos actuales
@@ -218,6 +219,13 @@ export class CalendarComponent{
     let userId = Number(sessionStorage.getItem('user_id'));
     console.log("USER ID:", userId);
 
+    // Función para ajustar la fecha a UTC y evitar la zona horaria
+    const adjustToUTC = (date: Date) => {
+      const localDate = new Date(date);
+      localDate.setMinutes(localDate.getMinutes() - localDate.getTimezoneOffset());  // Ajustar al UTC
+      return localDate.toISOString().split('T')[0];  // Retornar la fecha en formato YYYY-MM-DD
+    };
+
     // Cargar las vacaciones del usuario logado
     const holidaysObservable = this.holidayService.getHolidaybyUserId(userId).pipe(
       tap((holidays: Holiday[]) => {
@@ -225,15 +233,19 @@ export class CalendarComponent{
           const startDate = new Date(holiday.start_date);
           const endDate = new Date(holiday.end_date);
 
+          // Ajustar las fechas a UTC antes de agregar al calendario
+          const startDateStr = adjustToUTC(startDate);
+          const endDateStr = adjustToUTC(endDate);
+
           // Verificar si el evento ya existe antes de agregarlo
-          if (!this.events.some(event => event.start === startDate.toISOString().split('T')[0] &&
-                                          event.end === endDate.toISOString().split('T')[0] &&
+          if (!this.events.some(event => event.start === startDateStr &&
+                                          event.end === endDateStr &&
                                           event.id === holiday.id.toString())) {
             this.events.push({
               id: holiday.id.toString(),
               title: 'Vacaciones',
-              start: startDate.toISOString().split('T')[0],
-              end: endDate.toISOString().split('T')[0],
+              start: startDateStr,
+              end: endDateStr,
               allDay: true,
             });
           }
@@ -252,19 +264,22 @@ export class CalendarComponent{
               if (workshiftType) {
                 const start_hour = workshiftType.starting_hour;
                 const end_hour = workshiftType.ending_hour;
-                const date = new Date(shift.date).toISOString().split('T')[0];
+                const date = new Date(shift.date);
+
+                // Ajustar la fecha al UTC antes de usarla
+                const dateStr = adjustToUTC(date);
 
                 // Verificar si el evento ya existe antes de agregarlo
-                if (!this.events.some(event => event.start === new Date(`${date}T${start_hour}:00`).toISOString() &&
-                                                event.end === new Date(`${date}T${end_hour}:00`).toISOString() &&
+                if (!this.events.some(event => event.start === new Date(`${dateStr}T${start_hour}:00`).toISOString() &&
+                                                event.end === new Date(`${dateStr}T${end_hour}:00`).toISOString() &&
                                                 event.id === shift.wks_id.toString())) {
                   this.events.push({
                     user_id: shift.user_id.toString(),
                     id: shift.wks_id.toString(),
                     title: workshiftType.name,
-                    date: date,
-                    start: new Date(`${date}T${start_hour}:00`).toISOString(),
-                    end: new Date(`${date}T${end_hour}:00`).toISOString(),
+                    date: dateStr,
+                    start: new Date(`${dateStr}T${start_hour}:00`).toISOString(),
+                    end: new Date(`${dateStr}T${end_hour}:00`).toISOString(),
                     allDay: false,
                   });
                 }
