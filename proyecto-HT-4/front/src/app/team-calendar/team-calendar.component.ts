@@ -189,7 +189,8 @@ export class TeamCalendarComponent implements AfterViewInit{
 
        endDate.setDate(endDate.getDate() - 1); // Restar un día
        console.log('today ', today);
-       console.log(startDate)
+       console.log("start ", startDate)
+       console.log("end ", endDate)
 
        if (startDate < today|| endDate < today) {
            this.toastr.warning('No admite fechas pasadas');
@@ -207,8 +208,11 @@ export class TeamCalendarComponent implements AfterViewInit{
 
           // Verifica si ambas fechas son válidas
           if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+            // Formatea startDate y endDate en "YYYY-MM-DD"
+            const formattedStartDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            const formattedEndDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
             // Almacena el rango de fechas en selectedDates
-            this.selectedDates.push({ start: startDate, end: endDate });
+            this.selectedDates.push({ start: formattedStartDate, end: formattedEndDate });
           } else {
             console.error("Rango de fechas inválido seleccionado:", event);
           }

@@ -98,25 +98,24 @@ export class ModalSelectionTeamComponent {
 */
 
    onConfirm(): void {
-     if (this.selectedUser && this.selectedShift) {  // Si se selecciona usuario y turno
-       // Cerrar el modal con los datos seleccionados
+     if (this.selectedUser && this.selectedShift) {
        this.dialogRef.close({ user: this.selectedUser, selectedShift: this.selectedShift });
 
-       //this.toastr.success('Usuario: ' + this.selectedUser.name + ' , Turno: ' + this.selectedShift.name);
-
-       console.log("Fechas recibidas ",this.data.selectedDates)
+       console.log("Fechas recibidas ", this.data.selectedDates);
 
        const start = this.data.selectedDates[0].start;
        const end = this.data.selectedDates[0].end;
 
        // Comprobamos si hay más de un día seleccionado
-       if (start != end) {
+       if (start.getTime() !== end.getTime()) {
          let range_dates = this.getDatesInRange(start, end);
          console.log("Recibo más de un día");
+
          range_dates.forEach((date) => {
-           // Aquí ajustamos la fecha en caso de que sea necesario
-           // Verificamos si el turno ya existe para esa fecha
-           this.workshiftService.addWorkshiftToUser(this.selectedShift.id, this.selectedUser.id, date).subscribe(
+           // Convertir a formato string 'YYYY-MM-DD'
+           const localDateString = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+
+           this.workshiftService.addWorkshiftToUser(this.selectedShift.id, this.selectedUser.id, localDateString).subscribe(
              (response) => {
                setTimeout(() => {
                  this.toastr.success('Turno añadido correctamente');
@@ -128,12 +127,12 @@ export class ModalSelectionTeamComponent {
              }
            );
          });
-       } else {  // Solo añadimos un turno para un solo día
+       } else {
          console.log("Recibo un solo día");
-         let singleDate = new Date(this.data.selectedDates[0].start);  // Crear el objeto Date a partir del string de la fecha
-         // Sumar un día
-         singleDate.setDate(singleDate.getDate() + 1);  // Esto le suma un día a la fecha
-         this.workshiftService.addWorkshiftToUser(this.selectedShift.id, this.selectedUser.id, singleDate).subscribe(
+
+         const singleDateString = `${start.getFullYear()}-${(start.getMonth() + 1).toString().padStart(2, '0')}-${start.getDate().toString().padStart(2, '0')}`;
+
+         this.workshiftService.addWorkshiftToUser(this.selectedShift.id, this.selectedUser.id, singleDateString).subscribe(
            (response) => {
              setTimeout(() => {
                this.toastr.success('Turno añadido correctamente');
@@ -146,11 +145,12 @@ export class ModalSelectionTeamComponent {
          );
        }
      } else {
-       // Si no se selecciona usuario o turno
        this.toastr.warning('Debe seleccionar un usuario y un tipo de turno');
        console.log(this.data);
      }
    }
+
+
 
 
    onCancel(): void {
@@ -163,11 +163,13 @@ export class ModalSelectionTeamComponent {
 
      // Asegurarnos de que la fecha de inicio esté al menos igual que la fecha de fin
      while (currentDate <= endDate) {
+       const formattedDate = currentDate.toISOString().split('T')[0];
        // Agregar la fecha al array
-       dates.push(new Date(currentDate));
-       // Incrementar un día
+       dates.push(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()));
+       // Incrementa el día
        currentDate.setDate(currentDate.getDate() + 1);
      }
+     console.log("rango de fechas ", dates)
      return dates;
    }
 

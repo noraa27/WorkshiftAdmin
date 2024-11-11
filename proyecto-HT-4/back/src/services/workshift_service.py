@@ -178,7 +178,7 @@ def add_wks_to_user():
     wks_id = data.get('wksID')
     user_id = data.get('userID')
     date = data.get('date')
-    logging.debug(f"Received start_date: {date}")
+    print(f"Received start_date: {date}")
     wks = Workshift.get_workshift_by_id(wks_id)
     user = User.get_user_by_id(user_id)
     wks.user_id = user_id
