@@ -425,120 +425,137 @@ export class TeamCalendarComponent implements AfterViewInit{
      });
    }
 */
+    loadEvents(): void {
+      this.isLoading = true;
+      this.events = []; // Limpiar eventos actuales
 
-   loadEvents() {
-     this.isLoading = true;
-     this.events = [];  // Limpiar eventos actuales
+      let userId = Number(sessionStorage.getItem('user_id'));
 
-     let userId = Number(sessionStorage.getItem('user_id'));
+      // Obtener información del equipo
+      this.teamService.getTeamById(this.teamID).subscribe((data) => {
+        this.team = data;
+      });
 
-     // Obtener información del equipo (suponiendo que ya tienes `teamID` disponible)
-     this.teamService.getTeamById(this.teamID).subscribe((data) => {
-       this.team = data;
-     });
+      // Obtener miembros del equipo
+      this.teamService.getMembers(this.teamID).subscribe((members: any) => {
+        const holidaysObservables = [];
+        const workshiftsObservables = [];
 
-     // Obtener miembros del equipo
-     this.teamService.getMembers(this.teamID).subscribe((members: any) => {
-       const holidaysObservables = [];
-       const workshiftsObservables = [];
+        // Para cada miembro, agregar las solicitudes de vacaciones y los turnos
+        members.forEach((member) => {
+          // Agregar solicitudes de vacaciones de cada miembro
+          holidaysObservables.push(
+            this.holidayService.getHolidaybyUserId(Number(member.id)).pipe(
+              tap((holidays: Holiday[]) => {
+                holidays.forEach((holiday) => {
+                  const startDate = new Date(holiday.start_date);
+                  const endDate = new Date(holiday.end_date);
 
-       // Para cada miembro, agregar las solicitudes de vacaciones y los turnos
-       members.forEach((member) => {
-         // Agregar solicitudes de vacaciones de cada miembro
-         holidaysObservables.push(
-           this.holidayService.getHolidaybyUserId(Number(member.id)).pipe(
-             tap((holidays: Holiday[]) => {
-               holidays.forEach((holiday) => {
-                 const startDate = new Date(holiday.start_date);
-                 const endDate = new Date(holiday.end_date);
+                  // Asegurarse de que las fechas sean en UTC
+                  const startUTC = this.toUTCDate(startDate);
+                  const endUTC = this.toUTCDate(endDate);
 
-                 // Verificar si el evento ya existe antes de agregarlo
-                 if (!this.events.some(event => event.start === startDate.toISOString().split('T')[0] &&
-                                                 event.end === endDate.toISOString().split('T')[0] &&
-                                                 event.id === holiday.id.toString())) {
-                   this.events.push({
-                     id: holiday.id.toString(),
-                     title: 'Vacaciones',
-                     start: startDate.toISOString().split('T')[0],
-                     end: endDate.toISOString().split('T')[0],
-                     allDay: true,
-                     teamID: this.teamID,
-                   });
-                 }
-               });
-             })
-           )
-         );
+                  // Verificar si el evento ya existe antes de agregarlo
+                  if (!this.events.some(event => event.start === startUTC &&
+                                                   event.end === endUTC &&
+                                                   event.id === holiday.id.toString())) {
+                    this.events.push({
+                      id: holiday.id.toString(),
+                      title: 'Vacaciones',
+                      start: startUTC,
+                      end: endUTC,
+                      allDay: true,
+                      teamID: this.teamID,
+                    });
+                  }
+                });
+              })
+            )
+          );
 
-         // Agregar turnos de cada miembro
-         workshiftsObservables.push(
-           this.workshiftService.listWorkshiftsByUserId(Number(member.id)).pipe(
-             switchMap((shifts: UserWorkshift[]) =>
-               this.workshiftService.listWorkshifts().pipe(
-                 tap((workshiftTypes) => {
-                   this.workshiftTypes = workshiftTypes;
-                   shifts.forEach((shift) => {
-                     const workshiftType = this.workshiftTypes.find(type => type.id === shift.wks_id);
-                     if (workshiftType) {
-                       const start_hour = workshiftType.starting_hour;
-                       const end_hour = workshiftType.ending_hour;
-                       const date = new Date(shift.date).toISOString().split('T')[0];
+          // Agregar turnos de cada miembro
+          workshiftsObservables.push(
+            this.workshiftService.listWorkshiftsByUserId(Number(member.id)).pipe(
+              switchMap((shifts: UserWorkshift[]) =>
+                this.workshiftService.listWorkshifts().pipe(
+                  tap((workshiftTypes) => {
+                    this.workshiftTypes = workshiftTypes;
+                    shifts.forEach((shift) => {
+                      const workshiftType = this.workshiftTypes.find(type => type.id === shift.wks_id);
+                      if (workshiftType) {
+                        const start_hour = workshiftType.starting_hour;
+                        const end_hour = workshiftType.ending_hour;
+                        let date = new Date(shift.date);
+                        console.log("Original date:", date);
 
-                       // Verificar si el evento ya existe antes de agregarlo
-                       if (!this.events.some(event => event.start === new Date(`${date}T${start_hour}:00`).toISOString() &&
-                                                       event.end === new Date(`${date}T${end_hour}:00`).toISOString() &&
+                        // Ajustar la fecha a la zona horaria local sin cambios automáticos a UTC
+                        const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000); // Ajusta la fecha a la zona horaria local
+
+                        // Extraer la fecha en formato YYYY-MM-DD
+                        const formattedDate = localDate.toISOString().split('T')[0];
+
+                        console.log("Formatted date:", formattedDate); // Resultado esperado: 2025-01-07
+
+                        const dateStr = this.toUTCDate(date);  // Convertir fecha a UTC
+
+                        // Verificar si el evento ya existe antes de agregarlo
+                        if (!this.events.some(event => event.start === new Date(`${formattedDate}T${start_hour}:00`).toISOString() &&
+                                                       event.end === new Date(`${formattedDate}T${end_hour}:00`).toISOString() &&
                                                        event.id === shift.wks_id.toString())) {
-                         this.events.push({
-                           user_id: shift.user_id.toString(),
-                           id: shift.wks_id.toString(),
-                           title: workshiftType.name,
-                           date: date,
-                           start: new Date(`${date}T${start_hour}:00`).toISOString(),
-                           end: new Date(`${date}T${end_hour}:00`).toISOString(),
-                           allDay: false,
-                           teamID: this.teamID,
-                         });
-                       }
-                     }
-                   });
-                 })
-               )
-             )
-           )
-         );
-       });
+                          this.events.push({
+                            user_id: shift.user_id.toString(),
+                            id: shift.wks_id.toString(),
+                            title: workshiftType.name,
+                            date: date,
+                            start: new Date(`${formattedDate}T${start_hour}:00`).toISOString(),
+                            end: new Date(`${formattedDate}T${end_hour}:00`).toISOString(),
+                            allDay: false,
+                            teamID: this.teamID,
+                          });
+                        }
+                      }
+                    });
+                  })
+                )
+              )
+            )
+          );
+        });
 
-       // Esperar a que todas las observables de vacaciones y turnos se completen
-       forkJoin([...holidaysObservables, ...workshiftsObservables]).subscribe({
-         next: () => {
-           // Este bloque se ejecuta cuando todas las observables se completan
-         },
-         complete: () => {
-           //console.log("Eventos después de la carga:", this.events);
-           console.log("Eventos antes de asignar a calendarOptions:", this.events);
+        // Esperar a que todas las observables de vacaciones y turnos se completen
+        forkJoin([...holidaysObservables, ...workshiftsObservables]).subscribe({
+          next: () => {},
+          complete: () => {
+            console.log("Eventos antes de asignar a calendarOptions:", this.events);
 
-           // Usar set() para actualizar los eventos en la configuración del calendario
-           this.calendarOptions.set({
-             ...this.calendarOptions(),  // Usar el valor actual del calendario
-             events: this.events  // Actualizamos los eventos
-           });
+            // Usar set() para actualizar los eventos en la configuración del calendario
+            this.calendarOptions.set({
+              ...this.calendarOptions(),  // Usar el valor actual del calendario
+              events: this.events  // Actualizamos los eventos
+            });
 
-           this.cdr.detectChanges();  // Forzar la detección de cambios
+            this.cdr.detectChanges();  // Forzar la detección de cambios
 
-           //console.log('Todos los eventos han sido cargados:', this.events);
-           console.log('Eventos en calendarOptions:', this.calendarOptions().events);
+            console.log('Eventos en calendarOptions:', this.calendarOptions().events);
 
-           // Cambiar el indicador de carga a falso una vez que se ha completado
-           this.isLoading = false;
-         },
-         error: (err) => {
-           console.error('Error al cargar eventos:', err);
-           this.isLoading = false;  // Cambiar el estado de carga en caso de error
-         }
-       });
-     });
-   }
+            // Cambiar el indicador de carga a falso una vez que se ha completado
+            this.isLoading = false;
+          },
+          error: (err) => {
+            console.error('Error al cargar eventos:', err);
+            this.isLoading = false;  // Cambiar el estado de carga en caso de error
+          }
+        });
+      });
+    }
 
+    // Función para convertir las fechas a formato UTC sin hora
+    toUTCDate(date: Date): string {
+      const year = date.getUTCFullYear();
+      const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Meses de 0-11 a 1-12
+      const day = String(date.getUTCDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
 
     updateCalendarOptions() {
       // Usar el API de Signals para actualizar los eventos
@@ -613,7 +630,6 @@ export class TeamCalendarComponent implements AfterViewInit{
           */
       }
     }
-
 
     back(){
         this.location.back();
