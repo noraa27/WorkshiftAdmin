@@ -222,7 +222,7 @@ def get_wks_user(wks_id):
     return jsonify(wks_dict)
 
 
-@blp.route('/delete_wks_to_user', methods=['GET', 'DELETE'])
+@blp.route('/delete_wks_to_user', methods=['DELETE'])
 def delete_wks_to_user():
     """
     Deletes a workshift assigned to a user in the database
@@ -252,6 +252,10 @@ def delete_wks_to_user():
         # Find the specific UserWorkshift entry
         dt_object = datetime.fromisoformat(date.replace("Z", "+00:00"))
         mysql_date = dt_object.date().strftime('%Y-%m-%d')
+
+        # Asegúrate de que el formato de la fecha es el correcto
+        dt_object = datetime.strptime(date, '%Y-%m-%d')  # Parse date as 'YYYY-MM-DD'
+        mysql_date = dt_object.date().strftime('%Y-%m-%d')  # Format as 'YYYY-MM-DD'
 
         # Find the UserWorkshift object to delete
         user_wks_association = db_session.query(UserWorkshift).filter_by(user_id=user_id, wks_id=wks_id, date=mysql_date).first()

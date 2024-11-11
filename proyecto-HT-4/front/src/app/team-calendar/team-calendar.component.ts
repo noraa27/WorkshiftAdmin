@@ -230,8 +230,8 @@ export class TeamCalendarComponent implements AfterViewInit{
         dialogRef.afterClosed().subscribe(result => {
             console.log('El modal se cerró con resultado:', result);
             // Limpiar `selectedDates` después de cerrar el modal
-            window.location.reload()
-            //this.loadEvents();
+            //window.location.reload()
+            this.loadEvents();
             this.selectedDates = [];
         });
     }

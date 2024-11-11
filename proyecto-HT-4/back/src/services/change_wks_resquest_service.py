@@ -84,6 +84,67 @@ def insert_change_wks_request():
     return jsonify({'error': 'There is no work shift on the requested date, or the workshift IDs are the same'}), 400
 
 
+@blp.route('/all-by-username', methods=['GET'])
+def get_workshift_requests():
+    """
+    Obtiene las solicitudes de cambio de turno de acuerdo al rol del usuario (manager o trabajador).
+    """
+    from database import ChangeWKSRequest, User, Team, Workshift, UserRole
+    username = request.args.get('username')
+
+    # Obtener el usuario logueado
+    user = User.query.filter_by(username=username).first()
+
+    if not user:
+        return jsonify({"message": "User not found"}), 404
+
+    # Consultar las solicitudes dependiendo de si es manager o no
+    if user.role == UserRole.MANAGER:
+        # Obtener los equipos que el usuario gestiona
+        teams_managed = Team.query.filter_by(manager_id=user.id).all()
+        team_ids = [team.id for team in teams_managed]
+
+        # Obtener los IDs de los usuarios pertenecientes a los equipos que gestiona
+        subordinate_users = User.get_managed_users(username=username)  # Asegúrate de que devuelve una lista de objetos User
+        subordinate_user_ids = [subordinate.id for subordinate in subordinate_users]
+
+        # Comprobación: imprimir los IDs de los subordinados
+        print("IDs de los usuarios subordinados:", subordinate_user_ids)
+
+        # Si no hay subordinados, devolver una respuesta vacía
+        if not subordinate_user_ids:
+            return jsonify({"message": "No subordinates found for this manager."}), 404
+
+        # Filtrar solicitudes de cambio de turno de los usuarios subordinados
+        workshift_requests = ChangeWKSRequest.query.filter(ChangeWKSRequest.user_id.in_(subordinate_user_ids)).all()
+
+        # Comprobación: imprimir las solicitudes obtenidas
+        print("Solicitudes obtenidas para los subordinados:", workshift_requests)
+    else:
+        # Si es trabajador, obtener solo sus propias solicitudes
+        workshift_requests = ChangeWKSRequest.query.filter_by(user_id=user.id).all()
+
+    # Convertir los resultados en un formato JSON, incluyendo el formato específico para los campos
+    requests_list = []
+    for change_wks in workshift_requests:
+        # Obtener los nombres de los turnos antiguos y nuevos
+        wks_old = Workshift.get_workshift_by_id(change_wks.wks_id_old).name
+        wks_new = Workshift.get_workshift_by_id(change_wks.wks_id_new).name
+
+        # Crear el diccionario de la solicitud con los valores requeridos
+        change_wks_request_dict = {
+            'id': change_wks.id,
+            'user_id': change_wks.user_id,
+            'date': change_wks.date.strftime('%Y-%m-%d'),  # Formateo de fecha
+            'wks_old': wks_old,
+            'wks_new': wks_new,
+            'status': change_wks.status.name  # Convertir Enum a nombre
+        }
+        requests_list.append(change_wks_request_dict)
+
+    # Retornar la lista de solicitudes en formato JSON
+    return jsonify(requests_list), 200
+
 
 @blp.route('/all-by-status', methods=['POST', 'GET'])
 def all_change_wks_requests_by_status():

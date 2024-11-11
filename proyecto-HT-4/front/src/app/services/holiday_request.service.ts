@@ -32,7 +32,7 @@ export class HolidayRequestService {
 
    listHolidayRequestByUser(user: any){
             const params = new HttpParams().set('username', sessionStorage.getItem('username')!);
-             return this.httpClient.get<HolidayRequest[]>(this.baseUrl+'/all-by-username', { params });
+             return this.httpClient.get<HolidayRequest[]>(this.baseUrl+'/all-holidays-by-username', { params });
       }
 
      acceptHolidayRequest(id: any): Observable<any>{

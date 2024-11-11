@@ -45,7 +45,9 @@ export class AddHolidayRequestComponent {
       subscribe( res => {
           this.toastr.success('New holiday request added');
           this.route.navigate(['list-holiday-requests']);
-      });
+      }, error => {
+        this.toastr.error('Error. Try with another data');
+        });
     }
     else{
       this.toastr.warning('Please introduce date');

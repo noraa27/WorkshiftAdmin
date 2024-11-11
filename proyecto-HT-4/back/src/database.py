@@ -129,9 +129,23 @@ class User(db.Model):
         else:
             return True
 
-    def get_managed_users(user_id):
-        user = User.get_user_by_id(user_id)
-        #if user:
+    def get_managed_users(username):
+        from app import db_session
+        manager = db_session.query(User).filter_by(username=username).first()
+        if not manager:
+            return []
+
+        if manager.role != UserRole.MANAGER:
+            print(f"{manager.username} no es un manager.")
+            return []
+
+        # Usuarios de los equipos gestionados por el manager
+        managed_users = []
+        for team in manager.managed_teams:
+            managed_users.extend(team.members)
+
+        return managed_users
+
 
 class Team(db.Model):
     __tablename__ = 'teams'

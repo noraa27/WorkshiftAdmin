@@ -250,3 +250,62 @@ def reject_holiday_request():
         return jsonify({'error': 'Failed to update the status'}), 400
     return jsonify(hr_dict)
 
+@blp.route('/all-holidays-by-username', methods=['GET'])
+def get_holiday_requests():
+    """
+    Obtiene las solicitudes de vacaciones de acuerdo al rol del usuario (manager o trabajador).
+    """
+    from database import HolidayRequest, User, Team, UserRole
+    username = request.args.get('username')
+
+    # Obtener el usuario logueado
+    user = User.query.filter_by(username=username).first()
+
+    if not user:
+        return jsonify({"message": "User not found"}), 404
+
+    # Consultar las solicitudes dependiendo de si es manager o no
+    if user.role == UserRole.MANAGER:
+        # Obtener los equipos que el usuario gestiona
+        teams_managed = Team.query.filter_by(manager_id=user.id).all()
+        team_ids = [team.id for team in teams_managed]
+
+        # Obtener los IDs de los usuarios pertenecientes a los equipos que gestiona
+        subordinate_users = User.get_managed_users(username=username)  # Asegúrate de que devuelve una lista de objetos User
+        subordinate_user_ids = [subordinate.id for subordinate in subordinate_users]
+
+        # Comprobación: imprimir los IDs de los subordinados
+        print("IDs de los usuarios subordinados:", subordinate_user_ids)
+
+        # Si no hay subordinados, devolver una respuesta vacía
+        if not subordinate_user_ids:
+            return jsonify({"message": "No subordinates found for this manager."}), 404
+
+        # Filtrar solicitudes de vacaciones de los usuarios subordinados
+        holiday_requests = HolidayRequest.query.filter(HolidayRequest.user_id.in_(subordinate_user_ids)).all()
+
+        # Comprobación: imprimir las solicitudes obtenidas
+        print("Solicitudes de vacaciones obtenidas para los subordinados:", holiday_requests)
+    else:
+        # Si es trabajador, obtener solo sus propias solicitudes
+        holiday_requests = HolidayRequest.query.filter_by(user_id=user.id).all()
+
+    # Convertir los resultados en un formato JSON, incluyendo el formato específico para los campos
+    requests_list = []
+    for holiday_request in holiday_requests:
+        # Obtener las fechas de inicio y fin de las vacaciones
+        start_date = holiday_request.start_date.strftime('%Y-%m-%d')  # Formateo de fecha
+        end_date = holiday_request.end_date.strftime('%Y-%m-%d')  # Formateo de fecha
+
+        # Crear el diccionario de la solicitud con los valores requeridos
+        holiday_request_dict = {
+            'id': holiday_request.id,
+            'user_id': holiday_request.user_id,
+            'start_date': start_date,
+            'end_date': end_date,
+            'status': holiday_request.status.name  # Convertir Enum a nombre
+        }
+        requests_list.append(holiday_request_dict)
+
+    # Retornar la lista de solicitudes en formato JSON
+    return jsonify(requests_list), 200

@@ -62,7 +62,7 @@ export class WorkshiftService {
       };
 
       // Make the DELETE request and pass the data as the body of the request
-      return this.httpClient.delete<any>(this.baseUrl, { body });
+      return this.httpClient.delete<any>(this.baseUrl+ "delete_wks_to_user", { body });
     }
 
 }

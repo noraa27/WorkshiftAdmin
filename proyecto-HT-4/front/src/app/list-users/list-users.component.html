@@ -80,7 +80,7 @@
         <!-- <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator> -->
     </table>
 
-    <button mat-raised-button color="primary" [routerLink]="['/add-user']">
+    <button *ngIf="isManager" mat-raised-button color="primary" [routerLink]="['/add-user']">
       <mat-icon>add_circle</mat-icon>
       <span>Add new user</span>
     </button>

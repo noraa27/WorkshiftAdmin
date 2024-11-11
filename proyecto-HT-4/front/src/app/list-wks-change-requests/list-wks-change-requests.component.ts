@@ -39,12 +39,14 @@ export class ListWksChangeRequestsComponent {
   }
 
   async ngOnInit(): Promise<void> {
-      this.loadData();
       await this.checkIfManager();
+      this.loadData();
   };
 
   loadData() {
-    this.service.listChangeWKSRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
+    let username = sessionStorage.getItem('username');
+    console.log("ismanager ", this.isManager)
+       this.service.listChangeWKSRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
       const userNames = {};  // Objeto para almacenar los nombres de usuario
 
       // Utilizamos un array de observables para cargar todos los nombres de usuario
@@ -53,7 +55,6 @@ export class ListWksChangeRequestsComponent {
           tap((user) => {
             // Guardamos el nombre del usuario con su user_id como clave
             userNames[wks.user_id] = user.name + " " + user.lastName;
-            console.log(userNames[wks.user_id]);
 
             // Actualizamos el nombre del usuario en la solicitud
             wks.user_name = user.name + " " + user.lastName;
@@ -64,9 +65,16 @@ export class ListWksChangeRequestsComponent {
       // Esperamos a que todos los observables se completen
       forkJoin(userObservables).subscribe({
         next: () => {
-          // Ahora que todos los nombres de usuario han sido cargados, actualizamos los datos
-          this.change_wks_requests = new MatTableDataSource<ChangeWKSRequest>(data);
-          this.change_wks_requests.paginator = this.paginator;
+           // Ahora que todos los nombres de usuario han sido cargados, actualizamos los datos
+            data.forEach((wks) => {
+              // Convertimos las fechas a un formato adecuado
+              const date = new Date(wks.date);
+              wks.date = this.datePipe.transform(date, 'dd/MM/yyyy', 'es');
+            });
+
+            // Actualizamos la tabla con los datos finales
+            this.change_wks_requests = new MatTableDataSource<any>(data);
+            this.change_wks_requests.paginator = this.paginator;
         },
         error: (err) => {
           console.error('Error al cargar los nombres de los usuarios:', err);
@@ -91,8 +99,8 @@ export class ListWksChangeRequestsComponent {
        (data) =>
        {
          console.log(data);
+         this.loadData(); // Recarga la lista de solicitudes
        });
-     this.loadData();
   }
 
   reject(id: any){
@@ -100,8 +108,8 @@ export class ListWksChangeRequestsComponent {
       (data) =>
       {
         console.log(data);
+        this.loadData(); // Recarga la lista de solicitudes
       });
-    this.loadData();
   }
 
    async checkIfManager() {

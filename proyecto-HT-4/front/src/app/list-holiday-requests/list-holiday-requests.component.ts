@@ -44,43 +44,51 @@ export class ListHolidayRequestsComponent {
   };
 
   loadData() {
-      this.holidayRequestService.listHolidayRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
-        const userNames = {};  // Objeto para almacenar los nombres de usuario
-        const userObservables = data.map((holiday) => {
-          return this.UsersService.getUserbyId(holiday.user_id).pipe(
-            tap((user) => {
-              // Guardamos el nombre del usuario con su user_id como clave
-              this.userNames[holiday.user_id] = user.name + " " + user.lastName;
-              console.log(this.userNames[holiday.user_id]);
+    this.holidayRequestService.listHolidayRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
+      const userNames = {};  // Objeto para almacenar los nombres de usuario
+      const userObservables = data.map((holiday) => {
+        return this.UsersService.getUserbyId(holiday.user_id).pipe(
+          tap((user) => {
+            // Guardamos el nombre del usuario con su user_id como clave
+            this.userNames[holiday.user_id] = user.name + " " + user.lastName;
+            console.log(this.userNames[holiday.user_id]);
 
-              // Actualizamos el nombre del usuario en la solicitud de vacaciones
-              holiday.user_name = user.name + " " + user.lastName;
-            })
-          );
-        });
-
-        // Esperamos a que todos los observables se completen
-        forkJoin(userObservables).subscribe({
-          next: () => {
-            // Ahora que todos los nombres de usuario han sido cargados, actualizamos los datos
-            data.forEach((holiday) => {
-              // Convertimos las fechas a un formato adecuado
-              const startDate = new Date(holiday.start_time);
-              const endDate = new Date(holiday.end_time);
-              holiday.start_time = this.datePipe.transform(startDate, 'dd/MM/yyyy', 'es');
-              holiday.end_time = this.datePipe.transform(endDate, 'dd/MM/yyyy', 'es');
-            });
-
-            // Actualizamos la tabla con los datos finales
-            this.holiday_requests = new MatTableDataSource<any>(data);
-            this.holiday_requests.paginator = this.paginator;
-          },
-          error: (err) => {
-            console.error('Error al cargar los nombres de los usuarios:', err);
-          }
-        });
+            // Actualizamos el nombre del usuario en la solicitud de vacaciones
+            holiday.user_name = user.name + " " + user.lastName;
+          })
+        );
       });
-    }
+
+      // Esperamos a que todos los observables se completen
+      forkJoin(userObservables).subscribe({
+        next: () => {
+          // Ahora que todos los nombres de usuario han sido cargados, actualizamos los datos
+          data.forEach((holiday) => {
+            // Convertimos las fechas a un objeto Date
+            const startDate = new Date(holiday.start_date);
+            const endDate = new Date(holiday.end_date);
+
+            // Comprobamos si las fechas son válidas
+            if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+              // Usamos DatePipe para formatear las fechas a 'dd/MM/yyyy'
+              holiday.start_date = this.datePipe.transform(startDate, 'dd/MM/yyyy');
+              holiday.end_date = this.datePipe.transform(endDate, 'dd/MM/yyyy');
+            } else {
+              console.error('Fecha no válida:', holiday.start_date, holiday.end_date);
+            }
+          });
+
+          // Actualizamos la tabla con los datos finales
+          this.holiday_requests = new MatTableDataSource<any>(data);
+          this.holiday_requests.paginator = this.paginator;
+        },
+        error: (err) => {
+          console.error('Error al cargar los nombres de los usuarios:', err);
+        }
+      });
+    });
+  }
+
 
   // Custom filter predicate to filter across all columns
   applyFilter(event: Event) {
@@ -97,8 +105,8 @@ export class ListHolidayRequestsComponent {
        (data) =>
        {
          console.log(data);
+         this.loadData();
        });
-     this.loadData();
   }
 
   reject(id: any){
@@ -106,8 +114,8 @@ export class ListHolidayRequestsComponent {
       (data) =>
       {
         console.log(data);
+        this.loadData();
       });
-    this.loadData();
   }
 
   async checkIfManager() {
