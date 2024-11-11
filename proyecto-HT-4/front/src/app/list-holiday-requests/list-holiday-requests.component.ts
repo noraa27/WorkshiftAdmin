@@ -8,9 +8,10 @@ import { HolidayRequest } from '../models/holiday_request';
 import { ToastrService } from 'ngx-toastr';
 import { MaterialModule } from '../material.module';
 import { HolidayRequestService } from '../services/holiday_request.service';
-import { DatePipe } from '@angular/common';
 import { UsersService } from '../services/users.service';
-
+import { forkJoin } from 'rxjs';  // Importa forkJoin
+import { tap } from 'rxjs/operators';  // Importa tap
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-list-holiday-requests',
@@ -27,7 +28,9 @@ export class ListHolidayRequestsComponent {
 
   isManager: Boolean = false;
 
-  displayedColumns: string[] = [ /*'id', 'user_id',*/ 'start_time', 'end_time', 'status', 'accept', 'reject'];
+  userNames: { [key: number]: string } = {};
+
+  displayedColumns: string[] = [ /*'id', 'user_id',*/ 'user_name', 'start_time', 'end_time', 'status', 'accept', 'reject'];
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
@@ -40,28 +43,44 @@ export class ListHolidayRequestsComponent {
     await this.checkIfManager();
   };
 
-  loadData(){
-    this.holidayRequestService.listHolidayRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
-      console.log(data)
-       data.forEach((holiday) => {
-               console.log(holiday.start_time);
-               // Convertimos los strings a fechas si es necesario
-                const startDate = new Date(holiday.start_time);
-                const endDate = new Date(holiday.end_time);
+  loadData() {
+      this.holidayRequestService.listHolidayRequestByUser(sessionStorage.getItem('username')).subscribe((data) => {
+        const userNames = {};  // Objeto para almacenar los nombres de usuario
+        const userObservables = data.map((holiday) => {
+          return this.UsersService.getUserbyId(holiday.user_id).pipe(
+            tap((user) => {
+              // Guardamos el nombre del usuario con su user_id como clave
+              this.userNames[holiday.user_id] = user.name + " " + user.lastName;
+              console.log(this.userNames[holiday.user_id]);
 
-                // Formateamos las fechas como día, mes y año
-                holiday.start_time = this.datePipe.transform(startDate, 'dd/MM/yyyy', 'es');
-                holiday.end_time = this.datePipe.transform(endDate, 'dd/MM/yyyy', 'es');
-            }
-        );
-       //data.forEach((holiday) => {
-       //       holiday.start_time = this.datePipe.transform(holiday.start_time, 'EEEE', 'UTC', 'es');
-       //       holiday.end_time = this.datePipe.transform(holiday.end_time, 'EEEE', 'UTC', 'es');
-       //});
-      this.holiday_requests = new MatTableDataSource<HolidayRequest>(data);
-      this.holiday_requests.paginator = this.paginator;
-    });
-  }
+              // Actualizamos el nombre del usuario en la solicitud de vacaciones
+              holiday.user_name = user.name + " " + user.lastName;
+            })
+          );
+        });
+
+        // Esperamos a que todos los observables se completen
+        forkJoin(userObservables).subscribe({
+          next: () => {
+            // Ahora que todos los nombres de usuario han sido cargados, actualizamos los datos
+            data.forEach((holiday) => {
+              // Convertimos las fechas a un formato adecuado
+              const startDate = new Date(holiday.start_time);
+              const endDate = new Date(holiday.end_time);
+              holiday.start_time = this.datePipe.transform(startDate, 'dd/MM/yyyy', 'es');
+              holiday.end_time = this.datePipe.transform(endDate, 'dd/MM/yyyy', 'es');
+            });
+
+            // Actualizamos la tabla con los datos finales
+            this.holiday_requests = new MatTableDataSource<any>(data);
+            this.holiday_requests.paginator = this.paginator;
+          },
+          error: (err) => {
+            console.error('Error al cargar los nombres de los usuarios:', err);
+          }
+        });
+      });
+    }
 
   // Custom filter predicate to filter across all columns
   applyFilter(event: Event) {

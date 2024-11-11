@@ -21,6 +21,13 @@
       <th mat-header-cell *matHeaderCellDef> User ID </th>
       <td mat-cell *matCellDef="let change_wks_request"> {{change_wks_request.user_id}} </td>
     </ng-container>
+    <!-- User Name Column -->
+    <ng-container matColumnDef="user_name">
+      <th mat-header-cell *matHeaderCellDef> User Name </th>
+      <td mat-cell *matCellDef="let change_wks_request">
+        {{ change_wks_request.user_name || 'Loading...' }}
+      </td>
+    </ng-container>
     <!-- Start Date Column -->
     <ng-container matColumnDef="date">
       <th mat-header-cell *matHeaderCellDef> Date </th>

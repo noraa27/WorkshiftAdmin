@@ -10,7 +10,7 @@ export class ChangeWKSRequest{
   /**
    * user ID requester
   */
-  @autoserializeAs(() => Number) user_id_requester?: number;
+  @autoserializeAs(() => Number) user_id?: number;
 
   /**
    * Date
@@ -31,5 +31,10 @@ export class ChangeWKSRequest{
   * status
   */
    @autoserializeAs(() => String, 'status') status?: string;
+
+   /**
+   * user name
+   */
+    @autoserializeAs(() => String, 'user_name') user_name?: string;
 
 }

@@ -62,17 +62,26 @@ export class AddWksChangeRequestComponent  implements OnInit{
 
 
   postdata(){
-      if(this.angForm.valid){
-        this.service.addChangeWKSRequest(sessionStorage.getItem('username') , this.angForm.value.date, this.angForm.value.wks_old, this.angForm.value.wks_new).
-        subscribe( res => {
-            this.toastr.success('New change workshift request added');
-            this.route.navigate(['list-wks-change-requests']);
-        });
-      }
-      else{
-        this.toastr.warning('Please introduce date');
-      }
+    if(this.angForm.valid){
+      this.service.addChangeWKSRequest(
+        sessionStorage.getItem('username'),
+        this.angForm.value.date,
+        this.angForm.value.wks_old,
+        this.angForm.value.wks_new
+      ).subscribe(
+        res => {
+          this.toastr.success('New change workshift request added');
+          this.route.navigate(['list-wks-change-requests']);
+        },
+        error => {
+          this.toastr.error('Error: Invalid data');
+        }
+      );
     }
+    else{
+      this.toastr.warning('Please introduce date');
+    }
+  }
 
 
 

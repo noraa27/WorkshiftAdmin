@@ -22,7 +22,7 @@ def insert_change_wks_request():
     from app import db_session
     from datetime import datetime, timedelta
 
-    # Create a new user instance
+    # Create a new change request instance
     change_request = ChangeWKSRequest()
 
     # Get the data to be inserted
@@ -40,36 +40,49 @@ def insert_change_wks_request():
     # Check if there is already a user workshift on the requested date
     existing_shift = db_session.query(UserWorkshift).filter(
         UserWorkshift.user_id == user.id,
-        UserWorkshift.date == change_request_date.date() + timedelta(days=1),  # Ensuring we're checking the exact date (not time)
+        UserWorkshift.date == change_request_date.date(),  # Checking for the exact date (not time)
         UserWorkshift.wks_id == change_request_data.get('wks_old')
     ).first()
 
+    print("fecha solicitada: ", change_request_date.date())
     if existing_shift:
-        return jsonify({'error': 'There is already a work shift assigned to this user on the requested date'}), 400
+        print("El turno existe en la fecha solicitada.")
+    else:
+        print("No existe un turno asignado en la fecha solicitada.")
 
-    # Assign the data for the change request
-    change_request.user_id = user.id
-    change_request.date = change_request_date
-    change_request.wks_id_old = change_request_data.get('wks_old')
-    change_request.wks_id_new = change_request_data.get('wks_new')
-    change_request.status = RequestStatus.PENDING
+    # Validación adicional para asegurarse de que el ID del turno antiguo es diferente al nuevo
+    if change_request_data.get('wks_old') == change_request_data.get('wks_new'):
+        return jsonify({'error': 'The old workshift ID cannot be the same as the new workshift ID'}), 400
 
-    # Add to the session and commit the transaction
-    db_session.add(change_request)
-    db_session.commit()
+    # If a shift exists and the shift IDs are different, proceed with the change request insertion
+    if existing_shift and change_request_data.get('wks_old') != change_request_data.get('wks_new'):
+        # Assign the data for the change request
+        change_request.user_id = user.id
+        change_request.date = change_request_date
+        change_request.wks_id_old = change_request_data.get('wks_old')
+        change_request.wks_id_new = change_request_data.get('wks_new')
+        change_request.status = RequestStatus.PENDING
 
-    # Prepare the response data
-    change_request_dict = {
-        'id': change_request.id,
-        'user_id': change_request.user_id,
-        'date': change_request.date,
-        'wks_old': change_request.wks_id_old,
-        'wks_new': change_request.wks_id_new,
-        'status': str(change_request.status)
-    }
+        # Add to the session and commit the transaction
+        db_session.add(change_request)
+        db_session.commit()
 
-    # Return the change request as JSON response
-    return jsonify({'change_wks_request': change_request_dict})
+        # Prepare the response data
+        change_request_dict = {
+            'id': change_request.id,
+            'user_id': change_request.user_id,
+            'date': change_request.date,
+            'wks_old': change_request.wks_id_old,
+            'wks_new': change_request.wks_id_new,
+            'status': str(change_request.status)
+        }
+
+        # Return the change request as JSON response
+        return jsonify({'change_wks_request': change_request_dict})
+
+    # If no shift exists or if the workshift IDs are the same, return an error
+    return jsonify({'error': 'There is no work shift on the requested date, or the workshift IDs are the same'}), 400
+
 
 
 @blp.route('/all-by-status', methods=['POST', 'GET'])

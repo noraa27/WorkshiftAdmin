@@ -10,7 +10,7 @@ export class HolidayRequest{
   /**
    * user ID requester
   */
-  @autoserializeAs(() => Number) user_id_requester?: number;
+  @autoserializeAs(() => Number) user_id?: number;
 
   /**
    * start date
@@ -26,5 +26,10 @@ export class HolidayRequest{
   * status
   */
    @autoserializeAs(() => String, 'hr_status') hr_status?: string;
+
+ /**
+   * user name
+  */
+  @autoserializeAs(() => String) user_name?: string;
 
 }
