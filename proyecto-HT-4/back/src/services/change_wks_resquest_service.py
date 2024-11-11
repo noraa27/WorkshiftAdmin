@@ -251,39 +251,52 @@ def accept_change_wks_request():
     from database import ChangeWKSRequest, RequestStatus, UserWorkshift, Workshift
     from app import db_session
     id = request.json.get('id')  # Get the request ID from the JSON payload
-    change_wks = db_session.query(ChangeWKSRequest).with_for_update().filter_by(id=id).one_or_none()  # Lock the selected row for update
-    print("Before changes -> change_wks.id: " + str(change_wks.id) + ", user_id: " + str(change_wks.user_id) +
-          ", date: " + str(change_wks.date) + ", old_wks_id: " + str(change_wks.wks_id_old) +
-          ", new_wks_id: " + str(change_wks.wks_id_new) + " ,status: " + str(change_wks.status))
 
-    hr_dict = {}
+    # Get the change workshift request object from the database
+    change_wks = db_session.query(ChangeWKSRequest).with_for_update().filter_by(id=id).one_or_none()
 
     if change_wks:
+        print("Before changes -> change_wks.id: " + str(change_wks.id) +
+              ", user_id: " + str(change_wks.user_id) + ", date: " + str(change_wks.date) +
+              ", old_wks_id: " + str(change_wks.wks_id_old) + ", new_wks_id: " +
+              str(change_wks.wks_id_new) + " ,status: " + str(change_wks.status))
+
+        hr_dict = {}
+
         # Step 1: Update the status of the change workshift request to APPROVED
         change_wks.status = RequestStatus.APPROVED
         db_session.flush()  # Force flush to push changes
         db_session.merge(change_wks)  # Ensure object is attached to the session
 
         # Step 2: Delete the old UserWorkshift entry
-        db_session.query(UserWorkshift).filter(
+        # Adjust the date comparison to ignore time part by truncating the time
+        date_only = change_wks.date.date()  # Only use the date part (no time)
+
+        user_workshift_to_delete = db_session.query(UserWorkshift).filter(
             UserWorkshift.user_id == change_wks.user_id,
-            UserWorkshift.date == change_wks.date,  # Make sure we delete the workshift on the specific date
+            UserWorkshift.date == date_only,  # Compare only the date part (ignores time)
             UserWorkshift.wks_id == change_wks.wks_id_old  # Check for the old workshift ID
-        ).delete(synchronize_session='fetch')  # Delete the old workshift entry
+        ).one_or_none()  # Use one_or_none to check if the record exists
+
+        if user_workshift_to_delete:
+            print(f"Deleting old UserWorkshift: {user_workshift_to_delete}")
+            db_session.delete(user_workshift_to_delete)  # Delete the old workshift entry
+        else:
+            print("No old UserWorkshift found to delete.")
 
         # Step 3: Add the new UserWorkshift with the new workshift ID
         new_workshift = Workshift.get_workshift_by_id(change_wks.wks_id_new)  # Assuming `Workshift` has a method to get workshift by ID
         if new_workshift:
             new_user_workshift = UserWorkshift()
             new_user_workshift.user_id = change_wks.user_id
-            new_user_workshift.date = change_wks.date
+            new_user_workshift.date = change_wks.date  # Assuming this is a datetime object, keep it as is
             new_user_workshift.wks_id = change_wks.wks_id_new
 
             db_session.add(new_user_workshift)
-            db_session.commit()  # Commit the transaction to save the new workshift
+            print(f"Added new UserWorkshift: {new_user_workshift}")
 
-        # Step 4: Commit the changes for the ChangeWKSRequest
-        db_session.commit()  # Commit the transaction for the workshift change
+        # Step 4: Commit the changes for the ChangeWKSRequest and the UserWorkshift changes
+        db_session.commit()  # Commit the transaction for both workshift changes and request update
 
         # Step 5: Return the updated change workshift request details
         hr_dict = {
@@ -291,11 +304,10 @@ def accept_change_wks_request():
             'status': change_wks.status.name  # Get the updated status of the change request
         }
         print("Change Workshift Request Updated: ", hr_dict)
+
+        return jsonify(hr_dict)
     else:
         return jsonify({'error': 'Failed to update the status'}), 400
-
-    return jsonify(hr_dict)
-
 
 
 @blp.route('/reject', methods=['POST', 'GET'])
