@@ -95,7 +95,7 @@ def update_team(team_id):
     # Get the team that is goig to be updated
     team = Team.get_team_by_id(team_id)
     old_manager = User.get_user_by_id(team.manager_id)
-
+    print(request.json)
     all_managers = all_team_managers()
     count = 0
     for m in all_managers:

@@ -76,6 +76,7 @@ export class EditTeamComponent implements OnInit{
   }
 
   editData(){
+      console.log("new name ", this.editForm.value.name);
     if(this.editForm.valid){
       this.teamService.updateTeam(this.team.id, this.editForm.value.name, 1)
       .subscribe(

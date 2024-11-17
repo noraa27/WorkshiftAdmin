@@ -33,6 +33,7 @@ export class ListMembersComponent implements OnInit{
   displayedColumns: string[] = ['name', 'last_name', 'action'];
   @ViewChild(MatPaginator) paginator: MatPaginator;
   editForm: FormGroup;
+  teamNameNew: any;
 
 
   constructor(
@@ -138,6 +139,7 @@ console.log(this.teamName)
   }
 
   editData(){
+    console.log("new name2 ", this.teamNameNew);
     //if(this.editForm.valid){
     /*
       const teamData = {
@@ -147,7 +149,7 @@ console.log(this.teamName)
       //console.log(this.editForm.value.managerID);
       //console.log(teamData);
 
-      this.teamService.updateTeam(this.team.id, this.teamName, this.selectedManager)
+      this.teamService.updateTeam(this.team.id, this.teamNameNew, this.selectedManager)
       .subscribe(
         res => { setTimeout(() => {
           this.team = res;

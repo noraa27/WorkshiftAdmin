@@ -98,30 +98,34 @@
     color: white !important; /* Maintain text color */
 }
 
+/* Contenedor del calendario y botón */
+.calendar-container {
+  display: flex;
+  flex-direction: column; /* Coloca los elementos en columna */
+  align-items: center;    /* Asegura que los elementos estén centrados horizontalmente */
+  gap: 20px;              /* Espaciado entre los elementos */
+}
 
 /* Contenedor del botón */
 .button-container {
-  position: absolute;          /* Lo posicionamos de forma absoluta dentro del body */
-  bottom: 20px;                /* Lo colocamos en la parte inferior de la pantalla */
-  left: 50%;                   /* Lo colocamos en el centro de la pantalla horizontalmente */
-  transform: translateX(-50%); /* Lo ajustamos para que se centre exactamente */
-  z-index: 1000;               /* Asegura que el botón esté por encima de otros elementos */
-  width: 100%;                 /* El contenedor ocupa todo el ancho */
-  text-align: center;          /* Asegura que el contenido dentro esté centrado */
+  display: flex;
+  justify-content: center; /* Centra el botón horizontalmente */
+  margin-top: 20px;        /* Espaciado superior opcional */
 }
 
 /* Estilos del botón */
 .back-btn {
-  background-color: #0056b3;  /* Color de fondo azul */
-  color: white;                /* Color del texto */
-  border: none;                /* Sin borde */
-  border-radius: 5px;          /* Bordes redondeados */
-  padding: 10px 20px;          /* Espaciado interno */
+  background-color: #0056b3; /* Color de fondo azul */
+  color: white;             /* Color del texto */
+  border: none;             /* Sin borde */
+  border-radius: 5px;       /* Bordes redondeados */
+  padding: 10px 20px;       /* Espaciado interno */
   transition: background-color 0.3s; /* Transición suave */
+  cursor: pointer;          /* Cambia el cursor al pasar por encima */
 }
 
 .back-btn:hover {
-  background-color: #007bff;  /* Color más oscuro al pasar el ratón */
+  background-color: #007bff; /* Color más claro al pasar el ratón */
 }
 
 .small-dialog-container {
