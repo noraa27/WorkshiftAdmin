@@ -24,7 +24,7 @@ export class VacationDetailsComponent implements OnInit {
   endDate: any;
   holidayID: any;
   user: any;
-  isManager: Boolean = false;
+  isManager = sessionStorage.getItem('isManager') === 'true';
 
   constructor(
                private toastr: ToastrService,
@@ -52,7 +52,6 @@ export class VacationDetailsComponent implements OnInit {
       this.user = await this.userService.getPromiseUserbyId(this.vacation.user_id);
       //console.log(this.user.name, this.user.last_name)
       console.log("user:", this.user);
-      await this.checkIfManager();
     } catch (error) {
       console.error("Error al cargar los datos:", error);
     }
@@ -78,15 +77,6 @@ export class VacationDetailsComponent implements OnInit {
    backToCalendar(){
      console.log('Cerrando modal con éxito');
      this.dialogRef.close({ success: true });
-   }
-
-   async checkIfManager() {
-     try {
-         const data = await this.userService.checkIfManager(sessionStorage['username']).toPromise();
-         this.isManager = data.is_manager;
-     } catch (error) {
-         console.error("Error checking if manager:", error);
-     }
    }
 
 }

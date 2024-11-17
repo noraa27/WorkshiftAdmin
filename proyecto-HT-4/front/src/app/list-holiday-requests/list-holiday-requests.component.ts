@@ -26,7 +26,7 @@ export class ListHolidayRequestsComponent {
 
   holiday_requests = new MatTableDataSource<HolidayRequest>();
 
-  isManager: Boolean = false;
+  isManager = sessionStorage.getItem('isManager') === 'true';
 
   userNames: { [key: number]: string } = {};
 
@@ -38,9 +38,8 @@ export class ListHolidayRequestsComponent {
       this.holiday_requests.filter = '';
   }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit() {
     this.loadData();
-    await this.checkIfManager();
   };
 
   loadData() {
@@ -116,15 +115,6 @@ export class ListHolidayRequestsComponent {
         console.log(data);
         this.loadData();
       });
-  }
-
-  async checkIfManager() {
-        try {
-            const data = await this.UsersService.checkIfManager(sessionStorage['username']).toPromise();
-            this.isManager = data.is_manager;
-        } catch (error) {
-            console.error("Error checking if manager:", error);
-        }
   }
 
 }

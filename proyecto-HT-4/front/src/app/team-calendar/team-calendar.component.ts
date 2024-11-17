@@ -82,19 +82,18 @@ export class TeamCalendarComponent implements AfterViewInit{
      events: EventInput[] = [];  // Aquí almacenaremos los eventos del calendario
      workshiftTypes: Workshift[] = [];
 
-     isManager: Boolean = false;
-
      isLoading = true;  // Indicador de carga
+
+     isManager = sessionStorage.getItem('isManager') === 'true';
 
      team: any;
 
-    async ngOnInit(): Promise<void> {
+    ngOnInit(){
       this.activateRoute.paramMap.subscribe(params => {
                                     this.teamID = params.get('id');
                                   })
       // Cargar las solicitudes de vacaciones y cambio de turno
       this.loadEvents();
-      await this.checkIfManager();
     }
 
 
@@ -633,15 +632,6 @@ export class TeamCalendarComponent implements AfterViewInit{
 
     back(){
         this.location.back();
-    }
-
-    async checkIfManager() {
-        try {
-            const data = await this.userService.checkIfManager(sessionStorage['username']).toPromise();
-            this.isManager = data.is_manager;
-        } catch (error) {
-            console.error("Error checking if manager:", error);
-        }
     }
 
 }

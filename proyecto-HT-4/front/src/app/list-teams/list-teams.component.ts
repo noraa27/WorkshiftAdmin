@@ -34,15 +34,14 @@ export class ListTeamsComponent implements OnInit{
 
   displayedColumns: string[] = ['name', 'members', 'manager', 'team_calendar','members_action', 'delete'];
 
-  isManager: Boolean = false;
+  isManager = sessionStorage.getItem('isManager') === 'true';
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
   constructor(private teamService: TeamsService, private userService: UsersService, private route: Router, private toastr: ToastrService) { }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(){
     this.loadData();
-    await this.checkIfManager();
   };
 
   loadData(){
@@ -103,14 +102,5 @@ export class ListTeamsComponent implements OnInit{
       }
     );;
   }
-
-  async checkIfManager() {
-        try {
-            const data = await this.userService.checkIfManager(sessionStorage['username']).toPromise();
-            this.isManager = data.is_manager;
-        } catch (error) {
-            console.error("Error checking if manager:", error);
-        }
-    }
 
 }

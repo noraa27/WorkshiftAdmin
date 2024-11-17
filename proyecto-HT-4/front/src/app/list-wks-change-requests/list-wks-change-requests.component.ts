@@ -28,7 +28,7 @@ export class ListWksChangeRequestsComponent {
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  isManager: Boolean = false;
+  isManager = sessionStorage.getItem('isManager') === 'true';
 
    userNames: { [key: number]: string } = {};
 
@@ -38,8 +38,7 @@ export class ListWksChangeRequestsComponent {
         this.change_wks_requests.filter = '';
   }
 
-  async ngOnInit(): Promise<void> {
-      await this.checkIfManager();
+  ngOnInit(){
       this.loadData();
   };
 
@@ -111,15 +110,5 @@ export class ListWksChangeRequestsComponent {
         this.loadData(); // Recarga la lista de solicitudes
       });
   }
-
-   async checkIfManager() {
-        try {
-          const data = await this.userService.checkIfManager(sessionStorage['username']).toPromise();
-          this.isManager = data.is_manager;
-      } catch (error) {
-          console.error("Error checking if manager:", error);
-      }
-   }
-
 
 }

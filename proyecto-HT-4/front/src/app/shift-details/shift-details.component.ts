@@ -26,7 +26,8 @@ export class ShiftDetailsComponent {
   userID: any;
   wksID: any;
   user: any;
-  isManager: Boolean = false;
+  isManager = sessionStorage.getItem('isManager') === 'true';
+
 
 
   constructor(
@@ -57,7 +58,6 @@ export class ShiftDetailsComponent {
       this.user = await this.userService.getPromiseUserbyId(this.userID);
       //console.log(this.user.name, this.user.last_name)
       //console.log("user:", this.user);
-      await this.checkIfManager();
     }catch (error) {
       console.error("Error al cargar los datos:", error);
     }
@@ -111,15 +111,6 @@ export class ShiftDetailsComponent {
   backToCalendar(){
     console.log('Cerrando modal con éxito');
     this.dialogRef.close({ success: true });
-  }
-
-  async checkIfManager() {
-      try {
-          const data = await this.userService.checkIfManager(sessionStorage['username']).toPromise();
-          this.isManager = data.is_manager;
-      } catch (error) {
-          console.error("Error checking if manager:", error);
-      }
   }
 
 }

@@ -45,9 +45,14 @@ export class TeamsService {
   }
 
   addMember(teamID: number, userID: number){
+      return this.httpClient.post<Team>(this.baseUrl+'insert_user', {teamID, userID});
+  }
+/*
+  addMember(teamID: number, userID: number){
     const url = this.baseUrl+teamID+'/insert_member/'+userID
     return this.httpClient.post(url,{});
   }
+*/
 
   deleteMember(teamID: number, userID: number){
     const url = this.baseUrl+teamID+'/delete_member/'+userID

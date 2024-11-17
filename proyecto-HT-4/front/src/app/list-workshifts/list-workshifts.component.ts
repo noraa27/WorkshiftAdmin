@@ -21,8 +21,9 @@ import { UsersService } from '../services/users.service';
 export class ListWorkshiftsComponent implements OnInit{
 
   workshifts = new MatTableDataSource<Workshift>();
-  isManager: Boolean = false;
 
+
+  isManager = sessionStorage.getItem('isManager') === 'true';
 
   displayedColumns: string[] = ['name', 'startingHour', 'endingHour', 'edit', 'delete'];
 
@@ -30,10 +31,8 @@ export class ListWorkshiftsComponent implements OnInit{
 
   constructor(private UsersService: UsersService, private workshiftService: WorkshiftService, private route: Router, private toastr: ToastrService) { }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(){
     this.loadData();
-    await this.checkIfManager();
-    console.log("Es MANAGER? " + this.isManager);
   };
 
   loadData(){
@@ -70,15 +69,6 @@ export class ListWorkshiftsComponent implements OnInit{
       return values.some(value => value.includes(filter));
     };
     this.workshifts.filter = filterValue;
-  }
-
-  async checkIfManager() {
-      try {
-          const data = await this.UsersService.checkIfManager(sessionStorage['username']).toPromise();
-          this.isManager = data.is_manager;
-      } catch (error) {
-          console.error("Error checking if manager:", error);
-      }
   }
 
 }

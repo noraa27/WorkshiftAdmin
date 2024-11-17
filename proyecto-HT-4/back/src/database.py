@@ -146,7 +146,6 @@ class User(db.Model):
 
         return managed_users
 
-
 class Team(db.Model):
     __tablename__ = 'teams'
     id = Column(Integer, primary_key=True)
@@ -154,8 +153,6 @@ class Team(db.Model):
     members = relationship('User', secondary='user_team_association', back_populates='teams')
     # Foreign key to the User who is the manager of the team
     manager_id = db.Column(db.Integer, db.ForeignKey('users.id'))  # Clave foránea apuntando a 'users.id'
-
-    manager = relationship('User', back_populates='managed_teams')
 
     # Relationship to the manager
     manager = relationship('User', back_populates='managed_teams')

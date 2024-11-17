@@ -28,16 +28,14 @@ export class ListUsersComponent implements OnInit{
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  isManager: Boolean = false;
+  isManager = sessionStorage.getItem('isManager') === 'true';
 
   constructor(private UsersService: UsersService, private route: Router, private toastr: ToastrService, private wksService: WorkshiftService) {
     this.users.filter = '';
   }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(){
     this.loadData();
-    await this.checkIfManager();
-    console.log("Es MANAGER? " + this.isManager);
   };
 
   loadData(){
@@ -77,15 +75,6 @@ export class ListUsersComponent implements OnInit{
       return values.some(value => value.includes(filter));
     };
     this.users.filter = filterValue;
-  }
-
-  async checkIfManager() {
-      try {
-          const data = await this.UsersService.checkIfManager(sessionStorage['username']).toPromise();
-          this.isManager = data.is_manager;
-      } catch (error) {
-          console.error("Error checking if manager:", error);
-      }
   }
 
   addWks(userID: any){

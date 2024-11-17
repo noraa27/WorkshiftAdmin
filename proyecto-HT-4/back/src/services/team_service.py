@@ -1,4 +1,6 @@
 from audioop import error
+from datetime import datetime
+
 from flask import Blueprint, jsonify, request
 
 api_url = '/api' + '/team'
@@ -169,47 +171,49 @@ def delete_team(team_id):
     return jsonify(team_dict)
 
 
-@blp.route('/new', methods=['POST', 'GET'])
+@blp.route('/insert_user', methods=['POST'])
 def insert_user():
     """
-    Inserta un nuevo usuario en la base de datos. Verifica si ya existe un usuario con el mismo nombre de usuario o correo electrónico.
+    Asocia un usuario existente a un equipo existente. Verifica si los IDs proporcionados existen.
     """
-    from database import User, AccountStatus, UserRole
+    from database import User, Team, user_team_association  # Importar también la tabla de asociación
     from app import db_session
     from sqlalchemy.exc import IntegrityError
     import traceback
 
     try:
-        # Crear una nueva instancia de usuario
-        user = User()
-        user_data = request.json
+        # Obtener los datos de la solicitud (solo team_id y user_id)
+        data = request.json
+        user_id = data.get('userID')
+        team_id = data.get('teamID')
 
-        # Verificar si ya existe un usuario con el mismo nombre de usuario o correo electrónico
-        existing_user = db_session.query(User).filter(
-            (User.username == user_data.get('username')) |
-            (User.mail == user_data.get('mail'))
-        ).first()
+        # Verificar que los valores necesarios estén presentes
+        if not user_id or not team_id:
+            return jsonify({'error': 'Se debe proporcionar tanto user_id como team_id.'}), 400  # 400 Bad Request
 
-        if existing_user:
-            return jsonify({
-                'error': 'El nombre de usuario o el correo electrónico ya están registrados. Intenta con otros datos.'
-            }), 409  # 409 Conflict
+        # Buscar el usuario y el equipo en la base de datos
+        user = User.query.get(user_id)
+        team = Team.query.get(team_id)
 
-        # Asignar los datos del nuevo usuario
-        user.name = user_data.get('name')
-        user.last_name = user_data.get('lastName')
-        user.username = user_data.get('username')
-        user.mail = user_data.get('mail')
-        user.password = user_data.get('password')
-        user.dni = user_data.get('dni')
-        user.date_of_birth = datetime.strptime(user_data.get('dateOfBirth'), "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(days=1)
-        user.phone = user_data.get('phone')
-        user.account_status = AccountStatus.ACTIVATED
-        user.role = UserRole.REGULAR_WORKER
+        # Verificar si el usuario o el equipo no existen
+        if not user:
+            return jsonify({'error': 'El usuario con el ID proporcionado no existe.'}), 404  # 404 Not Found
+        if not team:
+            return jsonify({'error': 'El equipo con el ID proporcionado no existe.'}), 404  # 404 Not Found
 
-        # Agregar el nuevo usuario a la base de datos
-        db_session.add(user)
-        db_session.commit()
+        # Verificar si la asociación ya existe
+        existing_association = user_team_association.query.filter_by(user_id=user_id, team_id=team_id).first()
+        if existing_association:
+            return jsonify({'message': 'El usuario ya está asociado a este equipo.'}), 200  # 200 OK
+
+        # Crear la nueva asociación
+        new_association = user_team_association(user_id=user_id, team_id=team_id)
+        db_session.add(new_association)  # Añadir la asociación
+        db_session.commit()  # Guardar cambios
+
+        # Recargar el equipo y usuario para asegurarse de que las relaciones se actualizan
+        team = Team.query.get(team_id)
+        user = User.query.get(user_id)
 
         # Crear el diccionario del usuario para confirmar la creación
         user_dict = {
@@ -225,12 +229,19 @@ def insert_user():
             'role': str(user.role)
         }
 
-        return jsonify({'user': user_dict}), 201  # 201 Created
+        # Crear el diccionario del equipo con la lista de miembros
+        team_dict = {
+            'id': team.id,
+            'name': team.name,
+            'members': [{'id': m.id, 'name': m.name} for m in team.members]  # Lista de usuarios del equipo
+        }
+
+        return jsonify({'user': user_dict, 'team': team_dict, 'message': 'Usuario asociado al equipo exitosamente.'}), 200  # 200 OK
 
     except IntegrityError:
         db_session.rollback()
         return jsonify({
-            'error': 'Ocurrió un error de integridad al intentar crear el usuario. Revisa los datos ingresados.'
+            'error': 'Ocurrió un error de integridad al intentar asociar al usuario con el equipo.'
         }), 500  # 500 Internal Server Error
 
     except Exception as e:
@@ -239,7 +250,6 @@ def insert_user():
         return jsonify({
             'error': f'Error inesperado: {str(e)}'
         }), 500  # 500 Internal Server Error
-
 
 
 @blp.route('<int:team_id>/delete_member/<int:user_id>', methods=['GET', 'POST'])
