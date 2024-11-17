@@ -139,7 +139,9 @@ console.log(this.teamName)
   }
 
   editData(){
-    console.log("new name2 ", this.teamNameNew);
+    const updatedTeamName = this.teamNameNew?.trim() ? this.teamNameNew : this.teamName;
+
+    console.log("new name2 ", updatedTeamName);
     //if(this.editForm.valid){
     /*
       const teamData = {
@@ -149,7 +151,7 @@ console.log(this.teamName)
       //console.log(this.editForm.value.managerID);
       //console.log(teamData);
 
-      this.teamService.updateTeam(this.team.id, this.teamNameNew, this.selectedManager)
+      this.teamService.updateTeam(this.team.id, updatedTeamName, this.selectedManager)
       .subscribe(
         res => { setTimeout(() => {
           this.team = res;
